@@ -5,3 +5,10 @@
 - Input files and downloadable output remained browser-local; media library is vendored and lazy-loaded, no runtime third-party script, ads, analytics or remote processing.
 - Auto-scan is a heuristic; test with real owned media before claiming quality across model versions. Unblending cannot promise exact recovery of compressed/opaque overlays, and MP4 is re-encoded.
 - Real-world user-provided Gemini/Veo files were not supplied, so validation used a directly synthesized alpha-overlay sample and a short video fixture.
+
+## V2 validation
+- Two-file cap: selected three mixed files, accepted exactly two; one image + one MP4 batch produced a valid ZIP containing PNG and H.264 MP4, AAC present. Mixed queue runs sequentially; output can also be downloaded individually. 
+- Separate metadata utility: JPEG EXIF artist, PNG author text, WebP EXIF removed. Decoded pixels before/after identical for all three fixtures. MP4 fixture title/artist/comment and creation dates cleared; encoded video and audio stream SHA-256 checksums matched exactly, file size preserved (metadata payload replaced with free-space). This does not establish removal of every proprietary tag or guarantee compatibility with all containers. MOV support uses the same ISO/QuickTime box parser; WebM metadata cleaning remains out of scope.
+- ROI benchmark (headless Chromium, 3840×2160, 135×135 mask, 30 repeated updates, warm-up completed): old whole-canvas redraw 211.2 ms vs ROI-only redraw 25.4 ms (~8.3× faster for the isolated preview operation). Not a guarantee of end-to-end video export speed.
+- Video: H.264/AAC test still 21 frames, original resolution, duration within 0.1s; no real-time frame dropping. Balanced quality option defaults; High selectable.
+- Sponsor configuration tested enabled in a temporary QA copy with a placeholder HTTPS destination: modal appears after file download and closes normally without visiting the sponsor; committed configuration remains disabled and blank. No advertising network linked.

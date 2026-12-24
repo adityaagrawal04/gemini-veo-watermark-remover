@@ -54,15 +54,14 @@ export async function processRegion(ctx,box){
  const alpha=await alphaFor(box.size),px=ctx.getImageData(box.x,box.y,box.size,box.size);
  invertPixels(px.data,alpha,box.gain);ctx.putImageData(px,box.x,box.y);return box;
 }
-// Lightweight multiscale match: whitened mask correlation after removing a
-// fitted local luminance plane. It is intentionally heuristic and non-destructive.
-function score(ctx,box,mask){
+// Lightweight multiscale match: whitened mask correlation using the
+// local luminance correlation. It is intentionally heuristic and non-destructive.
+function score(data,region,box,mask){
  const {x,y,size}=box;
- const data=ctx.getImageData(x,y,size,size).data;
  let n=0,sA=0,sL=0,sAA=0,sLL=0,sAL=0;
  const stride=Math.max(1,Math.round(size/55));
  for(let row=0;row<size;row+=stride)for(let col=0;col<size;col+=stride){
-  const i=row*size+col,j=4*i,a=mask[i],l=(.2126*data[j]+.7152*data[j+1]+.0722*data[j+2])/255;
+  const i=row*size+col,j=4*((y-region.y+row)*region.width+x-region.x+col),a=mask[i],l=(.2126*data[j]+.7152*data[j+1]+.0722*data[j+2])/255;
   n++;sA+=a;sL+=l;sAA+=a*a;sLL+=l*l;sAL+=a*l;
  }
  const va=sAA-sA*sA/n,vl=sLL-sL*sL/n;
@@ -72,13 +71,16 @@ function score(ctx,box,mask){
 export async function detect(ctx,w,h,kind){
  const kinds=kind==='video'?['veo','videoCorner','classic','inset']:['classic','inset','veo','videoCorner'];
  let best={score:-1,box:presetFor(kinds[0],w,h)};
+ const side=Math.min(w,h,Math.max(1,Math.ceil(Math.min(w,h)*.35)));
+ const region={x:w-side,y:h-side,width:side,height:side};
+ const regionData=ctx.getImageData(region.x,region.y,side,side).data;
  for(const key of kinds){
   const base=presetFor(key,w,h);
   for(const scale of [.85,1,1.15]){
    const size=clamp(Math.round(base.size*scale),1,Math.min(w,h));const mask=await alphaFor(size),step=Math.max(2,Math.round(size*.18));
    for(const dx of [-step,0,step])for(const dy of [-step,0,step]){
     const b=boxFor(base,w,h,{scale,dx,dy,gain:base.gain});
-    const s=score(ctx,b,mask);
+    if(b.x<region.x||b.y<region.y||b.x+b.size>w||b.y+b.size>h)continue;const s=score(regionData,region,b,mask);
     if(s>best.score)best={score:s,box:{...b,key,base,scale,dx,dy}};
    }
   }

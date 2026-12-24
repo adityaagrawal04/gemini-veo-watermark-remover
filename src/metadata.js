@@ -1,0 +1,84 @@
+// ClearLayer personal metadata cleaner. Uses container edits, not image/video re-encoding.
+const ascii=(a,start,n)=>String.fromCharCode(...a.subarray(start,start+n));
+const dv=a=>new DataView(a.buffer,a.byteOffset,a.byteLength);
+const bytes=s=>Uint8Array.from(s,c=>c.charCodeAt(0));
+const concat=(parts)=>{const out=new Uint8Array(parts.reduce((n,x)=>n+x.byteLength,0));let offset=0;for(const x of parts){out.set(x,offset);offset+=x.byteLength;}return out;};
+const starts=(a,s)=>a.length>=s.length&&ascii(a,0,s.length)===s;
+function range(ok,msg='Invalid or unsupported media container.'){if(!ok)throw new Error(msg);}
+let crcTable;
+function crc32(a){crcTable??=Array.from({length:256},(_,i)=>{let v=i;for(let j=0;j<8;j++)v=v&1?0xedb88320^(v>>>1):v>>>1;return v>>>0;});let n=0xffffffff;for(const x of a)n=crcTable[(n^x)&255]^(n>>>8);return(n^0xffffffff)>>>0;}
+// Keep the orientation field so lossless metadata removal does not rotate a photo.
+export function getOrientation(tiff){
+ try{if(starts(tiff,'Exif\0\0'))tiff=tiff.subarray(6);if(tiff.length<8)return 1;
+ const le=starts(tiff,'II');if(!le&&!starts(tiff,'MM'))return 1;const d=dv(tiff);
+ if(d.getUint16(2,le)!==42)return 1;const start=d.getUint32(4,le);if(start+2>tiff.length)return 1;const n=d.getUint16(start,le);
+ for(let i=0;i<n;i++){const p=start+2+12*i;if(p+12>tiff.length)break;if(d.getUint16(p,le)===0x112&&d.getUint16(p+2,le)===3&&d.getUint32(p+4,le)===1){const v=d.getUint16(p+8,le);return v>=1&&v<=8?v:1;}}}catch{}return 1;
+}
+function orientationTiff(orientation){const t=new Uint8Array(26),d=dv(t);t.set(bytes('II'),0);d.setUint16(2,42,true);d.setUint32(4,8,true);d.setUint16(8,1,true);d.setUint16(10,0x112,true);d.setUint16(12,3,true);d.setUint32(14,1,true);d.setUint16(18,orientation,true);return t;}
+function jpegSegment(marker,data){const out=new Uint8Array(data.length+4);out[0]=255;out[1]=marker;dv(out).setUint16(2,data.length+2);out.set(data,4);return out;}
+export function stripJpeg(a){
+ range(a.length>3&&a[0]===255&&a[1]===216,'Not a JPEG file.');const p=[a.subarray(0,2)],removed=[];
+ let pos=2;while(pos<a.length){const start=pos;range(a[pos++]===255);while(a[pos]===255)pos++;const marker=a[pos++];
+ if(marker===0xda||marker===0xd9){p.push(a.subarray(start));return {data:concat(p),removed};}
+ if(marker===1||(marker>=0xd0&&marker<=0xd7)){p.push(a.subarray(start,pos));continue;}
+ range(pos+2<=a.length);const len=dv(a).getUint16(pos);range(len>=2&&pos+len<=a.length);const data=a.subarray(pos+2,pos+len),end=pos+len;
+ const isExif=marker===0xe1&&starts(data,'Exif\0\0');
+ const isXmp=marker===0xe1&&(starts(data,'http://ns.adobe.com/xap/1.0/\0')||starts(data,'http://ns.adobe.com/xmp/extension/\0'));
+ if(isExif){const o=getOrientation(data);if(o!==1)p.push(jpegSegment(marker,concat([bytes('Exif\0\0'),orientationTiff(o)])));removed.push('EXIF (orientation retained if needed)');}
+ else if(isXmp)removed.push('XMP');else if(marker===0xed)removed.push('IPTC / Photoshop APP13');else if(marker===0xfe)removed.push('JPEG comment');else p.push(a.subarray(start,end));
+ pos=end;
+ }throw new Error('Incomplete JPEG.');
+}
+function pngChunk(type,data){const out=new Uint8Array(data.length+12),d=dv(out);d.setUint32(0,data.length);out.set(bytes(type),4);out.set(data,8);d.setUint32(data.length+8,crc32(out.subarray(4,data.length+8)));return out;}
+export function stripPng(a){
+ const sig=[137,80,78,71,13,10,26,10];range(a.length>=8&&sig.every((v,i)=>a[i]===v),'Not a PNG file.');let pos=8;const p=[a.subarray(0,8)],removed=[];while(pos+12<=a.length){const len=dv(a).getUint32(pos),type=ascii(a,pos+4,4),end=pos+12+len;range(end<=a.length);
+ if(type==='eXIf'){const orientation=getOrientation(a.subarray(pos+8,end-4));if(orientation!==1)p.push(pngChunk('eXIf',orientationTiff(orientation)));removed.push('EXIF (orientation retained if needed)');}
+ else if(['tEXt','zTXt','iTXt','tIME'].includes(type))removed.push(type);else p.push(a.subarray(pos,end));
+ pos=end;if(type==='IEND')return {data:concat(p),removed};
+ }throw new Error('Incomplete PNG.');
+}
+function webpChunk(type,data){const out=new Uint8Array(8+data.length+(data.length&1));out.set(bytes(type));dv(out).setUint32(4,data.length,true);out.set(data,8);return out;}
+export function stripWebp(a){
+ range(a.length>=12&&starts(a,'RIFF')&&ascii(a,8,4)==='WEBP','Not a WebP file.');const end=dv(a).getUint32(4,true)+8;range(end<=a.length&&end>=12);let pos=12,hasExif=false;const chunks=[],removed=[];while(pos+8<=end){const type=ascii(a,pos,4),len=dv(a).getUint32(pos+4,true),next=pos+8+len+(len&1);range(next<=end);const data=a.subarray(pos+8,pos+8+len);
+ if(type==='EXIF'){const o=getOrientation(data);if(o!==1){chunks.push([type,orientationTiff(o)]);hasExif=true;}removed.push('EXIF (orientation retained if needed)');}
+ else if(type==='XMP ')removed.push('XMP');else chunks.push([type,data]);pos=next;
+ }range(pos===end);
+ const rebuilt=chunks.map(([type,data])=>{if(type==='VP8X'&&data.length>=10){data=data.slice();data[0]&=~0x0c;if(hasExif)data[0]|=0x08;}return webpChunk(type,data);});
+ const body=concat([bytes('WEBP'),...rebuilt]),header=new Uint8Array(8);header.set(bytes('RIFF'));dv(header).setUint32(4,body.length,true);return {data:concat([header,body]),removed};
+}
+// MP4/MOV atoms are replaced in-place by free space; mdat bytes and all track
+// offsets, encoded audio/video, edit lists, rotations and timestamps stay intact.
+async function mp4Edits(blob){
+ const edits=[],removed=[];let foundMovie=false,foundMedia=false;
+ const read=async (start,n)=>new Uint8Array(await blob.slice(start,start+n).arrayBuffer());
+ async function walk(start,end,parent,depth){
+  range(depth<7,'Unsupported nested video container.');let p=start;
+  while(p+8<=end){
+   const h=await read(p,16);range(h.length>=8);const d=dv(h),type=ascii(h,4,4);let size=d.getUint32(0),header=8;
+   if(size===1){range(h.length>=16);const v=d.getBigUint64(8);range(v<=BigInt(Number.MAX_SAFE_INTEGER));size=Number(v);header=16;}else if(size===0)size=end-p;
+   range(size>=header&&p+size<=end,'Malformed video atom.');
+   if(depth===0&&type==='moov')foundMovie=true;if(depth===0&&type==='mdat')foundMedia=true;
+   // Descriptive metadata in known movie/user-data and track user-data containers.
+   if(['udta','meta'].includes(type)&&['root','moov','trak','mdia'].includes(parent)){
+    const replacement=new Uint8Array(header);replacement.set(h.subarray(0,header));replacement.set(bytes('free'),4);
+    edits.push({start:p,end:p+size,parts:[replacement,new Uint8Array(size-header)]});removed.push(type+' container');
+   }else if(['mvhd','tkhd','mdhd'].includes(type)&&['moov','trak','mdia'].includes(parent)){
+    const version=(await read(p+header,1))[0],stamp=version===1?16:version===0?8:0;
+    if(stamp&&size>=header+4+stamp){const q=p+header+4,original=await read(q,stamp);if(original.some(x=>x!==0)){edits.push({start:q,end:q+stamp,parts:[new Uint8Array(stamp)]});removed.push(type+' creation/modification dates');}}
+   }else if(['moov','trak','mdia'].includes(type)&&['root','moov','trak'].includes(parent))await walk(p+header,p+size,type,depth+1);
+   p+=size;
+  }
+  range(p===end,'Unexpected bytes in video container.');
+ }
+ await walk(0,blob.size,'root',0);range(foundMovie&&foundMedia,'Only ordinary MP4/MOV video containers with media data are supported.');
+ edits.sort((a,b)=>a.start-b.start);const parts=[];let offset=0;for(const e of edits){range(e.start>=offset);parts.push(blob.slice(offset,e.start),...e.parts);offset=e.end;}parts.push(blob.slice(offset));return{blob:new Blob(parts,{type:blob.type||'video/mp4'}),removed};
+}
+export async function cleanMetadata(file){
+ const ext=file.name.split('.').pop().toLowerCase(),type=file.type;
+ if(file.size>250*1024*1024)throw new Error('Choose a file under 250 MB.');
+ if(['mp4','mov','m4v'].includes(ext)||/video\/(mp4|quicktime)/.test(type))return mp4Edits(file);
+ if(ext==='webm'||type==='video/webm')throw new Error('Metadata tool currently supports MP4/MOV videos. WebM is supported by the overlay editor.');
+ const a=new Uint8Array(await file.arrayBuffer());
+ let result,mime;if(a[0]===255&&a[1]===216){result=stripJpeg(a);mime='image/jpeg';}else if(a[0]===137&&ascii(a,1,3)==='PNG'){result=stripPng(a);mime='image/png';}else if(starts(a,'RIFF')&&ascii(a,8,4)==='WEBP'){result=stripWebp(a);mime='image/webp';}else throw new Error('Supported metadata formats: JPEG, PNG, WebP, MP4 and MOV.');
+ return {blob:new Blob([result.data],{type:mime}),removed:[...new Set(result.removed)]};
+}

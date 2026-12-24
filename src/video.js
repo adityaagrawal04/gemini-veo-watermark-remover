@@ -4,7 +4,7 @@ const library=()=>import('../vendor/mediabunny.min.mjs');
 export function videoSupported(){return typeof VideoEncoder!=='undefined'&&typeof VideoDecoder!=='undefined';}
 export async function renderVideo(file,box,options={}){
  if(!videoSupported())throw new Error('Local MP4 export needs WebCodecs. Use a current Chrome or Edge browser on desktop.');
- const {Input,BlobSource,ALL_FORMATS,Output,Mp4OutputFormat,BufferTarget,CanvasSource,VideoSampleSink,EncodedAudioPacketSource,EncodedPacketSink,canEncodeVideo,QUALITY_HIGH}=await library();
+ const {Input,BlobSource,ALL_FORMATS,Output,Mp4OutputFormat,BufferTarget,CanvasSource,VideoSampleSink,EncodedAudioPacketSource,EncodedPacketSink,canEncodeVideo,QUALITY_HIGH,QUALITY_MEDIUM}=await library();
  if(!(await canEncodeVideo('avc')))throw new Error('This browser cannot encode H.264 MP4 locally.');
  const input=new Input({source:new BlobSource(file),formats:ALL_FORMATS});
  let output;
@@ -17,8 +17,8 @@ export async function renderVideo(file,box,options={}){
   let fps=30;try{const stats=await vt.computePacketStats(120);if(stats.averagePacketRate)fps=stats.averagePacketRate;}catch{}
   const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});
   const target=new BufferTarget();output=new Output({target,format:new Mp4OutputFormat()});
-  const video=new CanvasSource(c,{codec:'avc',bitrate:QUALITY_HIGH,keyFrameInterval:2});
-  output.addVideoTrack(video,{frameRate:fps});
+  const video=new CanvasSource(c,{codec:'avc',bitrate:options.quality==='high'?QUALITY_HIGH:QUALITY_MEDIUM,keyFrameInterval:2,latencyMode:'quality'});
+  output.addVideoTrack(video);
   const at=await input.getPrimaryAudioTrack();let audio=null,codecConfig=null;
   if(at){
    const codec=await at.getCodec();codecConfig=await at.getDecoderConfig();
