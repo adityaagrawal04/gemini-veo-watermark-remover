@@ -127,7 +127,7 @@ docs/                Architecture, deployment and actual previews
 
 ## License & credits
 
-Original application code: [MIT](LICENSE). The reverse-alpha-blending method and reference sparkle masks are based on [ishara-madu/gemini-watermark-remover](https://github.com/ishara-madu/gemini-watermark-remover), copyright Ishara Madushanka; the original MIT notice is preserved. [MediaBunny](https://github.com/Vanilagy/mediabunny) uses MPL-2.0. The sample photo is credited to NASA / Don Pettit. See [third-party notices](THIRD-PARTY-NOTICES.md).
+ClearLayer’s original application code is licensed under [MIT](LICENSE). Third-party components, reference assets, attribution and applicable licenses are documented in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 Use only media you own or have permission to edit. Respect copyright, platform terms and AI disclosure requirements.
 
