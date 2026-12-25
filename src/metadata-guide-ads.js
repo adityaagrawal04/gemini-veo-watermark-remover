@@ -1,21 +1,84 @@
-// The user-supplied Monetag In-Page Push tag is invoked only after an affirmative choice,
-// and only on the metadata information page. Do not load in a document with a file picker.
-const allow=document.getElementById('cl-ads-allow');
-const deny=document.getElementById('cl-ads-deny');
-const reset=document.getElementById('cl-ads-reset');
-const status=document.getElementById('cl-ads-status');
-let loaded=false;
-if(allow&&deny&&reset&&status){
-  const change=message=>{status.textContent=message;};
-  const gpc=navigator.globalPrivacyControl===true;
-  if(gpc){allow.disabled=true;change('Global Privacy Control is enabled; optional advertising is off.');}
-  deny.addEventListener('click',()=>{if(!loaded)change('Advertising declined. The private editor remains available.');});
-  reset.addEventListener('click',()=>location.reload());
-  allow.addEventListener('click',()=>{
-    if(gpc || loaded || document.querySelector('input[type=file]') || !location.pathname.endsWith('/metadata.html'))return;
-    loaded=true; allow.disabled=true;deny.disabled=true;reset.hidden=false;
-    change('Optional advertising enabled for this guide view.');
-    (function(s){s.dataset.zone='12564262',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')));
-  });
+// ClearLayer: standard Monetag In-Page Push, information guide only.
+// No file data, cookies or credentials are sent to the country-only lookup.
+export const AD_ZONE = '12564262';
+export const CHOICE_KEY = 'clearlayer.metadata.ads.v2';
+const CONSENT_MS = 180 * 86400000;
+// India's main DPDP consent provisions are scheduled to commence 2027-05-13.
+// At that point all locations require consent unless a reviewed rule replaces this one.
+const INDIA_AUTOMATIC_UNTIL = Date.parse('2027-05-13T00:00:00+05:30');
+export function allowAutomatic(country, now=Date.now()) {
+  return country === 'IN' && now < INDIA_AUTOMATIC_UNTIL;
 }
-
+export function readChoice(storage, now=Date.now()) {
+  try {
+    const value=JSON.parse(storage.getItem(CHOICE_KEY));
+    if (value?.choice==='deny') return 'deny';
+    if (value?.choice==='allow' && Number.isFinite(value.expires) && value.expires > now && value.expires <= now+CONSENT_MS) return 'allow';
+  } catch {}
+  return null;
+}
+export function saveChoice(storage, choice, now=Date.now()) {
+  try { storage.setItem(CHOICE_KEY, JSON.stringify({choice,expires:now+CONSENT_MS})); return true; } catch { return false; }
+}
+function canRemember(storage) { try { const key=CHOICE_KEY+'.test'; storage.setItem(key,'1'); storage.removeItem(key); return true; } catch { return false; } }
+export async function detectCountry(fetcher, signal) {
+  try {
+    const response=await fetcher('https://api.country.is/', {method:'GET',mode:'cors',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal});
+    if (!response.ok) return null;
+    const {country}=await response.json();
+    return typeof country==='string' && /^[A-Z]{2}$/.test(country) ? country : null;
+  } catch { return null; }
+}
+export function initAds({doc=document,nav=navigator,loc=location,storage,fetcher=fetch,now=()=>Date.now()}={}) {
+  if (!loc.pathname.endsWith('/metadata.html') || doc.querySelector('input[type=file]')) return;
+  const allow=doc.getElementById('cl-ads-allow'), deny=doc.getElementById('cl-ads-deny'),
+    reset=doc.getElementById('cl-ads-reset'), status=doc.getElementById('cl-ads-status');
+  if(!allow || !deny || !reset || !status) return;
+  if(!storage) { try { storage=window.localStorage; } catch {} }
+  let loaded=false, settled=false, currentChoice=null;
+  const noAdsUrl=()=>new URL(loc.href).searchParams.get('ads')==='off';
+  const blocked=()=>nav.globalPrivacyControl===true || noAdsUrl() || doc.querySelector('input[type=file]');
+  const show=(message,choices=false,canDisable=false)=>{
+    status.textContent=message; allow.hidden=!choices; deny.hidden=!choices; reset.hidden=!canDisable;
+  };
+  const load=()=>{
+    if(loaded || blocked() || currentChoice==='deny') return;
+    loaded=true;
+    const tag=doc.createElement('script'); tag.dataset.zone=AD_ZONE;
+    tag.src='https://nap5k.com/tag.min.js'; tag.async=true; tag.id='cl-ad-tag';
+    tag.addEventListener('error',()=>show('The advertising network could not load. You can keep using the free tools.',false,true),{once:true});
+    doc.head.appendChild(tag);
+    show('Sponsored banners help keep ClearLayer free.',false,true);
+  };
+  const controller=new AbortController();
+  const remember=(choice)=>saveChoice(storage,choice,now());
+  const decline=()=>{
+    currentChoice='deny'; settled=true; controller.abort(); remember('deny');
+    if(loaded) { const url=new URL(loc.href); url.searchParams.set('ads','off'); loc.replace(url.href); }
+    else show('Advertising cookies declined on this browser.',true,false);
+  };
+  deny.addEventListener('click',decline);
+  reset.addEventListener('click',decline);
+  allow.addEventListener('click',()=>{
+    if(blocked()) return;
+    currentChoice='allow'; settled=true; controller.abort(); remember('allow'); load();
+  });
+  if(blocked()){
+    show('Advertising is off for this page or browser.'); return;
+  }
+  currentChoice=readChoice(storage,now());
+  if(currentChoice==='deny'){ show('Advertising cookies declined on this browser.',true,false); return; }
+  if(currentChoice==='allow'){ load(); return; }
+  show('Checking regional advertising requirements…');
+  const timeout=setTimeout(()=>controller.abort(),3000);
+  const ready=Promise.race([
+    detectCountry(fetcher,controller.signal),
+    new Promise(resolve=>controller.signal.addEventListener('abort',()=>resolve(null),{once:true}))
+  ]).then(country=>{
+    if(settled || blocked()) return;
+    if(allowAutomatic(country,now()) && canRemember(storage)) load();
+    else show('Choose whether to allow advertising cookies. You can keep using the tools either way.',true,false);
+  }).finally(()=>clearTimeout(timeout));
+  return ready;
+}
+if(typeof document!=='undefined') initAds();

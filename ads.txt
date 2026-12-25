@@ -1,1 +1,2 @@
-# No active advertising partners.
+# Standard Monetag In-Page Push is configured on the metadata guide.
+# No authorized-seller records have been supplied by the network.
