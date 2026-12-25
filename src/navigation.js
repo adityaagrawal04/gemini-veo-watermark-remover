@@ -1,0 +1,29 @@
+// Shared navigation. Only public repository information is requested; no media or file names.
+const toggle=document.querySelector('.mobile-menu'),nav=document.getElementById('globalLinks');
+if(toggle&&nav){toggle.onclick=()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));nav.classList.toggle('menu-open',open);};nav.addEventListener('click',()=>{toggle.setAttribute('aria-expanded','false');nav.classList.remove('menu-open');});}
+const menu=document.querySelector('.tools-menu');document.addEventListener('click',e=>{if(menu?.open&&!menu.contains(e.target))menu.open=false;});menu?.addEventListener('click',e=>{if(e.target.closest('a'))menu.open=false;});
+const stars=document.getElementById('starsCount');
+if(stars){try{const cached=JSON.parse(sessionStorage.getItem('cl-stars')||'null');if(cached&&Date.now()-cached.time<3600000)stars.textContent=cached.n.toLocaleString()+' stars';else fetch('https://api.github.com/repos/adityaagrawal04/gemini-veo-watermark-remover',{credentials:'omit',referrerPolicy:'no-referrer',headers:{Accept:'application/vnd.github+json'}}).then(r=>r.ok?r.json():null).then(data=>{if(Number.isInteger(data?.stargazers_count)){stars.textContent=data.stargazers_count.toLocaleString()+' stars';sessionStorage.setItem('cl-stars',JSON.stringify({n:data.stargazers_count,time:Date.now()}));}}).catch(()=>{});}catch{}}
+let currentVideo=document.body.classList.contains('video-page');
+function updateMode(){
+ if(!document.body.classList.contains('watermark-page'))return;
+ const hash=location.hash;if(hash==='#video')currentVideo=true;else if(hash==='#image')currentVideo=false;const video=currentVideo;
+ document.body.classList.toggle('video-page',video);document.body.classList.toggle('image-page',!video);
+ const head=document.querySelector('.desk-heading');head.querySelector('h1').textContent=video?'Free Veo & Flow Video Watermark Remover':'Free Gemini Watermark & Logo Remover';
+ head.querySelector('p').textContent=video?'Google Flow · Veo · compatible video overlays':'Gemini · Nano Banana · compatible image overlays';
+ const upload=document.getElementById('emptyUpload');if(upload)upload.innerHTML='<span class="plus-bubble">+</span> '+(video?'Choose videos':'Choose images');
+ const helper=document.querySelector('.desk-upload p');if(helper)helper.textContent=video?'Drag & drop MP4, WebM or MOV':'Drag & drop PNG, JPG or WebP';
+ const proof=document.getElementById('videoProof');if(proof){proof.hidden=!video;document.getElementById('imageProof').hidden=video;if(video&&!proof.getAttribute('src'))proof.src=proof.dataset.src;if(!video)proof.pause();}
+ const desc=document.querySelector('.desk-demo .demo-title');if(desc){desc.querySelector('h2').textContent=video?'Preview a video frame':'Compare before & after';desc.querySelector('p').textContent=video?'Try a short synthetic-overlay clip, then scrub through your own video.':'Preview the correction before exporting your own image.';}
+ const sample=document.getElementById('heroDemo');if(sample)sample.innerHTML='<span class="play-dot">▷</span> Try sample '+(video?'video':'image')+' <span>→</span>';
+ const demo=document.getElementById('demo');if(demo)demo.textContent='Use a sample '+(video?'video':'image');
+ const label=document.querySelector('.workspace-label div');if(label)label.innerHTML='<span class="online-dot"></span> YOUR WORKSPACE / '+(video?'VIDEO EDITOR':'IMAGE EDITOR');
+ for(const a of nav.querySelectorAll('[data-nav]')){const active=a.dataset.nav===(video?'video':'image');a.classList.toggle('active',active);active?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');}
+ const actual=document.getElementById('files');if(actual)actual.accept=video?'video/mp4,video/webm,video/quicktime,.mov,.mp4,.webm':'image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp';
+ if(hash==='#image'||hash==='#video')window.scrollTo({top:0,behavior:'auto'});
+}
+// Both routes operate on the same local queue; switching never discards selected files.
+if(document.body.classList.contains('watermark-page')){
+ for(const a of document.querySelectorAll('a[href="./#video"],a[href="./#image"]'))a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();location.hash=a.getAttribute('href').split('#')[1];updateMode();});
+ window.addEventListener('hashchange',updateMode);updateMode();
+}

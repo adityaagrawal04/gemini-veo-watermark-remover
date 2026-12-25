@@ -1,18 +1,41 @@
-import {cleanMetadata} from './metadata.js';
+import {cleanMetadata,inspectMetadata} from './metadata.js';
 import {zipFiles,download} from './zip.js';
-import {initSponsor,maybeOfferSponsor} from './sponsor.js';
-const $=id=>document.getElementById(id);let queue=[],results=[],busy=false;
+import {initSponsor} from './sponsor.js';
+const $=id=>document.getElementById(id);
+let queue=[],results=[],busy=false,inspecting=false;const maxFile=250*1048576,maxBatch=500*1048576;
 const status=(text,kind='')=>{$('metaStatus').textContent=text;$('metaStatus').dataset.kind=kind;};
 const formatName=f=>f.name.replace(/\.[^.]+$/,'')+'-metadata-clean'+(f.name.match(/\.[^.]+$/)?.[0]||'');
+const list=s=>s?.length?s.join(', '):'None detected';
 function refresh(){
- $('metaCount').textContent=queue.length+' / 2 selected';$('deskCount').textContent=queue.length;$('deskPercent').textContent=Math.round(queue.length/2*100)+'%';document.body.style.setProperty('--desk-fill',queue.length/2*360+'deg');$('metaFiles').disabled=busy||queue.length>=2;$('metaFrontAdd').disabled=busy||queue.length>=2;$('metaClear').disabled=busy;$('metaRun').disabled=busy||!queue.length;$('metaZip').disabled=busy||results.length!==2;
- $('metaQueue').replaceChildren();for(const [i,f] of queue.entries()){const item=document.createElement('div');item.className='metadata-item';const info=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('small');title.textContent=f.name;detail.textContent=(f.size/1048576).toFixed(2)+' MB';info.append(title,detail);const button=document.createElement('button');button.textContent='Remove';button.className='btn outline';button.disabled=busy;button.onclick=()=>{queue.splice(i,1);results=[];$('metaResults').replaceChildren();refresh()};item.append(info,button);$('metaQueue').append(item);}
+ const bytes=queue.reduce((n,x)=>n+x.file.size,0);$('metaCount').textContent=queue.length+' selected · '+(bytes/1048576).toFixed(1)+' MB';$('deskCount').textContent=queue.length;$('deskPercent').textContent=Math.round(bytes/maxBatch*100)+'%';document.body.style.setProperty('--desk-fill',Math.min(360,bytes/maxBatch*360)+'deg');
+ $('metaFiles').disabled=busy||inspecting||bytes>=maxBatch;$('metaFrontAdd').disabled=busy||inspecting||bytes>=maxBatch;$('metaClear').disabled=busy||inspecting;$('metaRun').disabled=busy||inspecting||!queue.some(x=>x.inspection);$('metaZip').disabled=busy||inspecting||results.length<2;
+ $('metaQueue').replaceChildren();
+ for(const [i,x] of queue.entries()){
+  const item=document.createElement('div');item.className='metadata-item';const info=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('small'),tags=document.createElement('span');title.textContent=x.file.name;detail.textContent=(x.file.size/1048576).toFixed(2)+' MB';tags.className='meta-tags';
+  tags.textContent=x.error?'Inspection failed: '+x.error:x.inspection?'Detected: '+list(x.inspection.detected)+' · Preserved: '+list(x.inspection.preserved):'Inspecting metadata locally…';info.append(title,detail,tags);
+  const button=document.createElement('button');button.textContent='Remove';button.className='btn outline';button.disabled=busy||inspecting;button.onclick=()=>{queue.splice(i,1);results=[];$('metaResults').replaceChildren();refresh();};item.append(info,button);$('metaQueue').append(item);
+ }
 }
-function add(files){if(busy)return;const valid=[...files].filter(f=>/\.(jpe?g|png|webp|mp4|mov|m4v)$/i.test(f.name));if(!valid.length){status('Choose JPEG, PNG, WebP, MP4 or MOV.','error');return;}
- const slots=2-queue.length;queue.push(...valid.slice(0,slots));results=[];$('metaResults').replaceChildren();refresh();status(valid.length>slots?'Queue limited to two files.':'Ready to clean.');}
-function resultItem(result){const item=document.createElement('div');item.className='metadata-item';const info=document.createElement('div'),title=document.createElement('strong'),details=document.createElement('small');title.textContent=result.name;details.textContent=result.error?'Not processed: '+result.error:result.removed.length?'Removed: '+[...new Set(result.removed)].join(', '):'No targeted metadata detected.';
- info.append(title,details);item.append(info);if(result.blob){const b=document.createElement('button');b.className='btn primary';b.textContent='Download';b.onclick=()=>{download(result.blob,result.name);maybeOfferSponsor()};item.append(b);}return item;}
-async function run(){if(busy||!queue.length)return;busy=true;results=[];refresh();$('metaResults').replaceChildren();$('metaProgress').hidden=false;$('metaProgress').value=0;
- for(const [i,file] of queue.entries()){status('Cleaning '+(i+1)+' / '+queue.length+'…');let result;try{const cleaned=await cleanMetadata(file);result={name:formatName(file),...cleaned};if(results.some(r=>r.name===result.name))result.name=(i+1)+'-'+result.name;results.push(result);}catch(e){result={name:file.name,error:e.message||String(e)};}$('metaResults').append(resultItem(result));$('metaProgress').value=(i+1)/queue.length;}
- busy=false;$('metaProgress').hidden=true;refresh();status(results.length+' / '+queue.length+' file(s) ready. Review the removal report.');}
-$('metaFiles').onchange=e=>{add(e.target.files);e.target.value='';};$('metaFrontAdd').onclick=()=>$('metaFiles').click();const hub=document.querySelector('.desk-card');for(const type of ['dragenter','dragover'])hub.addEventListener(type,e=>{e.preventDefault();hub.classList.add('drag');});for(const type of ['dragleave','drop'])hub.addEventListener(type,e=>{e.preventDefault();hub.classList.remove('drag');});hub.addEventListener('drop',e=>add(e.dataTransfer.files));const drop=$('metaDrop');['dragenter','dragover'].forEach(e=>drop.addEventListener(e,event=>{event.preventDefault();drop.classList.add('drag');}));['dragleave','drop'].forEach(e=>drop.addEventListener(e,event=>{event.preventDefault();drop.classList.remove('drag');}));drop.addEventListener('drop',e=>add(e.dataTransfer.files));$('metaClear').onclick=()=>{queue=[];results=[];$('metaResults').replaceChildren();refresh();status('Queue cleared. Choose files.');};$('metaRun').onclick=run;$('metaZip').onclick=async()=>{if(busy||results.length!==2)return;busy=true;refresh();try{status('Packaging two cleaned files…');download(await zipFiles(results),'clearlayer-metadata.zip');status('ZIP ready.');maybeOfferSponsor();}catch(e){status(e.message,'error');}finally{busy=false;refresh();}};refresh();initSponsor();
+async function add(files){
+ if(busy||inspecting)return;const valid=[...files].filter(f=>/\.(jpe?g|png|webp|mp4|mov|m4v)$/i.test(f.name));if(!valid.length){status('Choose JPEG, PNG, WebP, MP4 or MOV. WebM is watermark-editor only.','error');return;}
+ let bytes=queue.reduce((n,x)=>n+x.file.size,0),skipped=files.length-valid.length;const added=[];
+ for(const f of valid){if(f.size>maxFile||bytes+f.size>maxBatch){skipped++;continue;}const x={file:f};queue.push(x);added.push(x);bytes+=f.size;}
+ if(!added.length){status('Batch memory limit reached. Use files up to 250 MB and 500 MB total.','error');return;}
+ inspecting=true;results=[];$('metaResults').replaceChildren();refresh();
+ for(const [i,x] of added.entries()){status('Inspecting '+(i+1)+' / '+added.length+' locally…');try{x.inspection=await inspectMetadata(x.file);}catch(e){x.error=e.message||String(e);}refresh();}
+ inspecting=false;refresh();status('Inspection complete. Review detected fields before cleaning.'+(skipped?' '+skipped+' unsupported or oversized file(s) skipped.':''));
+}
+function resultItem(result){
+ const item=document.createElement('div');item.className='metadata-item';const info=document.createElement('div'),title=document.createElement('strong'),details=document.createElement('small'),diff=document.createElement('span');title.textContent=result.name;details.textContent=result.error?'Not processed: '+result.error:result.removed.length?'Removed: '+list(result.removed):'No targeted metadata detected.';diff.className='meta-tags';diff.textContent=result.error?'':'Preserved: '+list(result.preserved);
+ info.append(title,details,diff);item.append(info);if(result.blob){const b=document.createElement('button');b.className='btn primary';b.textContent='Download';b.onclick=()=>download(result.blob,result.name);item.append(b);}return item;
+}
+async function run(){
+ if(busy||inspecting||!queue.length)return;busy=true;results=[];refresh();$('metaResults').replaceChildren();$('metaProgress').hidden=false;$('metaProgress').value=0;
+ for(const [i,x] of queue.entries()){const file=x.file;status('Cleaning '+(i+1)+' / '+queue.length+'…');let result;try{if(x.error)throw new Error(x.error);const cleaned=await cleanMetadata(file);result={name:formatName(file),...cleaned};const after=await inspectMetadata(new File([cleaned.blob],result.name,{type:cleaned.blob.type}));result.preserved=after.preserved;result.removed=[...new Set([...cleaned.removed,...x.inspection.detected.filter(tag=>!after.detected.includes(tag))])];if(results.some(r=>r.name===result.name))result.name=(i+1)+'-'+result.name;results.push(result);}catch(e){result={name:file.name,error:e.message||String(e)};}$('metaResults').append(resultItem(result));$('metaProgress').value=(i+1)/queue.length;}
+ busy=false;$('metaProgress').hidden=true;refresh();status(results.length+' / '+queue.length+' file(s) ready. Review the removal report.');
+}
+$('metaFiles').onchange=e=>{add(e.target.files);e.target.value='';};$('metaFrontAdd').onclick=()=>$('metaFiles').click();
+for(const drop of [document.querySelector('.desk-card'),$('metaDrop')]){for(const type of ['dragenter','dragover'])drop.addEventListener(type,e=>{e.preventDefault();drop.classList.add('drag');});for(const type of ['dragleave','drop'])drop.addEventListener(type,e=>{e.preventDefault();drop.classList.remove('drag');});drop.addEventListener('drop',e=>add(e.dataTransfer.files));}
+$('metaClear').onclick=()=>{queue=[];results=[];$('metaResults').replaceChildren();refresh();status('Queue cleared. Choose files.');};$('metaRun').onclick=run;
+$('metaZip').onclick=async()=>{if(busy||results.length<2)return;busy=true;refresh();try{status('Packaging cleaned files…');download(await zipFiles(results),'clearlayer-metadata.zip');status('ZIP ready.');}catch(e){status(e.message,'error');}finally{busy=false;refresh();}};
+refresh();initSponsor();

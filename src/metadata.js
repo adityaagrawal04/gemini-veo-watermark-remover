@@ -82,3 +82,32 @@ export async function cleanMetadata(file){
  let result,mime;if(a[0]===255&&a[1]===216){result=stripJpeg(a);mime='image/jpeg';}else if(a[0]===137&&ascii(a,1,3)==='PNG'){result=stripPng(a);mime='image/png';}else if(starts(a,'RIFF')&&ascii(a,8,4)==='WEBP'){result=stripWebp(a);mime='image/webp';}else throw new Error('Supported metadata formats: JPEG, PNG, WebP, MP4 and MOV.');
  return {blob:new Blob([result.data],{type:mime}),removed:[...new Set(result.removed)]};
 }
+
+// Inspect only recognized metadata groups and technical fields, never display private values.
+// The cleaning planner validates containers and identifies the exact groups it can remove.
+function tiffFields(tiff){
+ const fields=new Set();try{
+ if(starts(tiff,'Exif\0\0'))tiff=tiff.subarray(6);
+ if(tiff.length<8)return fields;const le=starts(tiff,'II');if(!le&&!starts(tiff,'MM'))return fields;
+ const d=dv(tiff);if(d.getUint16(2,le)!==42)return fields;
+ const pos=d.getUint32(4,le);if(pos+2>tiff.length)return fields;
+ const count=d.getUint16(pos,le);for(let i=0;i<count;i++){const p=pos+2+i*12;if(p+12>tiff.length)break;const tag=d.getUint16(p,le);
+ if(tag===0x8825&&d.getUint32(p+8,le)>0)fields.add('GPS IFD');
+ if(tag===0x10f)fields.add('Camera make');if(tag===0x110)fields.add('Camera model');if(tag===0x13b)fields.add('Artist');if(tag===0x132)fields.add('Date/time');if(tag===0x8298)fields.add('Copyright');if(tag===0x8769)fields.add('EXIF camera fields');}
+ }catch{}return fields;
+}
+async function imageTechnicalFields(file){
+ const a=new Uint8Array(await file.arrayBuffer()),details=new Set(),preserved=new Set();
+ const exif=t=>{for(const field of tiffFields(t))details.add(field);const o=getOrientation(t);if(o!==1)preserved.add('Orientation ('+o+')');};
+ if(a[0]===255&&a[1]===216){let p=2;while(p+4<=a.length&&a[p]===255){while(a[p]===255)p++;const marker=a[p++];if(marker===0xda||marker===0xd9)break;if(marker===1||(marker>=0xd0&&marker<=0xd7))continue;const n=dv(a).getUint16(p);if(n<2||p+n>a.length)break;const data=a.subarray(p+2,p+n);if(marker===0xe1&&starts(data,'Exif\0\0'))exif(data);if(marker===0xe2&&starts(data,'ICC_PROFILE\0'))preserved.add('ICC color profile');p+=n;}}
+ else if(a[0]===137&&ascii(a,1,3)==='PNG'){let p=8;while(p+12<=a.length){const n=dv(a).getUint32(p),t=ascii(a,p+4,4);if(p+n+12>a.length)break;const d=a.subarray(p+8,p+8+n);if(t==='eXIf')exif(d);if(t==='iCCP')preserved.add('ICC color profile');if(['sRGB','gAMA','cHRM','cICP'].includes(t))preserved.add('Color information ('+t+')');if(['tEXt','zTXt','iTXt'].includes(t)){const z=d.indexOf(0);if(z>0&&z<80){const key=ascii(d,0,z);if(key==='XML:com.adobe.xmp')details.add('XMP');else details.add('PNG text: '+key);}}p+=n+12;}}
+ else if(starts(a,'RIFF')&&ascii(a,8,4)==='WEBP'){let p=12;while(p+8<=a.length){const t=ascii(a,p,4),n=dv(a).getUint32(p+4,true);if(p+8+n>a.length)break;if(t==='EXIF')exif(a.subarray(p+8,p+8+n));if(t==='ICCP')preserved.add('ICC color profile');p+=8+n+(n&1);}}
+ preserved.add('Encoded image data');return{details:[...details],preserved:[...preserved]};
+}
+export async function inspectMetadata(file){
+ const plan=await cleanMetadata(file);
+ const video=/\.(mp4|mov|m4v)$/i.test(file.name)||/^video\/(mp4|quicktime)$/.test(file.type);
+ if(video)return {detected:[...new Set(plan.removed)],preserved:['Encoded video and audio packets','Track timing, rotation and color information']};
+ const info=await imageTechnicalFields(file);
+ return {detected:[...new Set([...plan.removed,...info.details])],preserved:info.preserved};
+}
