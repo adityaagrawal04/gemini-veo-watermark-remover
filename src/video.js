@@ -2,13 +2,15 @@
 import {alphaFor,invertPixels} from './engine.js';
 import {createVideoMatcher,constrainFlatEdge,videoSearchRegion} from './video-match.js?v=54';
 import {videoOutputSize} from './crop.js?v=53';
+import {videoLimits,validateVideoLimits} from './video-limits.js?v=55';
+import {createBlobWriter} from './blob-writer.js?v=55';
 const library=()=>import('../vendor/mediabunny.min.mjs');
 export function videoSupported(){return typeof VideoEncoder!=='undefined'&&typeof VideoDecoder!=='undefined';}
 export async function renderVideo(file,box,options={}){
  if(!videoSupported())throw new Error('Local MP4 export needs WebCodecs. Use a current Chrome or Edge browser on desktop.');
- const {Input,BlobSource,ALL_FORMATS,Output,Mp4OutputFormat,BufferTarget,CanvasSource,VideoSampleSink,EncodedAudioPacketSource,EncodedPacketSink,canEncodeVideo,QUALITY_HIGH,QUALITY_MEDIUM}=await library();
+ const {Input,BlobSource,ALL_FORMATS,Output,Mp4OutputFormat,StreamTarget,CanvasSource,VideoSampleSink,EncodedAudioPacketSource,EncodedPacketSink,canEncodeVideo,QUALITY_HIGH,QUALITY_MEDIUM}=await library();
  const input=new Input({source:new BlobSource(file),formats:ALL_FORMATS});
- let output,c,patchCanvas,phase='Preparing export';
+ let output,writer,c,patchCanvas,phase='Preparing export';
  const report=(p,label)=>{phase=label;options.onProgress?.(p,label);};
  const check=()=>{if(options.signal?.aborted)throw new DOMException('Export cancelled','AbortError');};
  report(0,phase);
@@ -21,7 +23,7 @@ export async function renderVideo(file,box,options={}){
   const crop=options.crop||null;if(crop&&(crop.x<0||crop.y<0||crop.width<2||crop.height<2||crop.x+crop.width>w||crop.y+crop.height>h))throw new Error('Crop dimensions are invalid.');const sourceW=crop?.width||w,sourceH=crop?.height||h;const {width:ow,height:oh}=videoOutputSize(sourceW,sourceH,options.quality);
   if(ow%2||oh%2)throw new Error('H.264 export requires even video dimensions. Convert the source to even dimensions first.');
   const duration=await input.computeDuration();
-  if(!Number.isFinite(duration)||duration<=0||duration>180||file.size>250*1024*1024)throw new Error('For browser memory safety, export videos up to 3 minutes and 250 MB at a time.');
+  const limits=videoLimits();validateVideoLimits(file,duration,limits);
   let fps=30;try{const stats=await vt.computePacketStats(120);if(stats.averagePacketRate)fps=stats.averagePacketRate;}catch{}
   const fidelity=['fast','quick'].includes(options.quality)?{bitrate:Math.max(500000,Math.min(8000000,Math.round(ow*oh*fps*.065)))}:{quality:options.quality==='high'?QUALITY_HIGH:QUALITY_MEDIUM};
   const config={...fidelity,latencyMode:'quality'};
@@ -38,7 +40,7 @@ export async function renderVideo(file,box,options={}){
   const region=!crop&&box.gain>0?(options.autoMatch?videoSearchRegion(w,h):{x:box.x,y:box.y,size:box.size}):null;
   let patchCtx=null;if(region){patchCanvas=document.createElement('canvas');patchCanvas.width=patchCanvas.height=region.size;patchCtx=patchCanvas.getContext('2d',{alpha:false,willReadFrequently:true});}
   // Ordinary MP4 with metadata at the end: avoid double-buffering encoded frames for Fast Start.
-  const format=new Mp4OutputFormat({fastStart:false}),target=new BufferTarget();output=new Output({target,format});
+  const format=new Mp4OutputFormat({fastStart:false});writer=createBlobWriter(limits.outputBytes);const target=new StreamTarget(writer.stream,{chunked:true,chunkSize:4*1024*1024});output=new Output({target,format});
   const video=new CanvasSource(c,{codec:'avc',...config,hardwareAcceleration,keyFrameInterval:2});
   output.addVideoTrack(video);
   let audio=null,codecConfig=null;
@@ -92,8 +94,8 @@ export async function renderVideo(file,box,options={}){
   }
   if(!frames)throw new Error('No presentable video frames were decoded.');
   check();report(.93,'Flushing video encoder');video.close();
-  check();report(.95,'Finalizing MP4');await output.finalize();check();if(!target.buffer)throw new Error('No video data was exported.');
-  report(.97,'MP4 encoded');return new Blob([target.buffer],{type:'video/mp4'});
+  check();report(.95,'Finalizing MP4');await output.finalize();check();const blob=writer.finish();
+  report(.97,'MP4 encoded');return blob;
  }catch(error){try{await output?.cancel();}catch{}if(error.name==='AbortError')throw error;throw new Error(phase+': '+(error.message||String(error)),{cause:error});}
- finally{input.dispose?.();if(patchCanvas)patchCanvas.width=patchCanvas.height=1;if(c)c.width=c.height=1;}
+ finally{writer?.clear();input.dispose?.();if(patchCanvas)patchCanvas.width=patchCanvas.height=1;if(c)c.width=c.height=1;}
 }

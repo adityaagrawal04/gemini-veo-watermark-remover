@@ -3,6 +3,7 @@ import {createVideoMatcher,constrainFlatEdge} from './video-match.js?v=54';
 import {cropBox,videoOutputSize} from './crop.js?v=53';
 import {zipFiles,download} from './zip.js';
 import {initSponsor,maybeOfferSponsor} from './sponsor.js?v=31';
+import {videoLimits,videoLimitText,validateVideoLimits} from './video-limits.js?v=55';
 const $=id=>document.getElementById(id);
 const before=$('beforeCanvas'),after=$('afterCanvas'),stage=$('stage');
 const bctx=before.getContext('2d',{willReadFrequently:true}),actx=after.getContext('2d',{willReadFrequently:true});
@@ -65,7 +66,8 @@ async function prepare(item){
   let bitmap=null,video=null,url=null;
   try{
    if(item.removed)throw new DOMException('File removed','AbortError');
-   if(item.file.size>250*1024*1024)throw new Error('Choose files under 250 MB.');
+   if(item.kind==='image'&&item.file.size>250*1024*1024)throw new Error('Choose images under 250 MB.');
+   if(item.kind==='video'&&item.file.size>videoLimits().inputBytes)throw new Error('Choose a video '+videoLimitText()+'.');
    if(item.kind==='image'){
     bitmap=await createImageBitmap(item.file);dimensions(bitmap.width,bitmap.height);
     if(item.removed)throw new DOMException('File removed','AbortError');
@@ -74,7 +76,7 @@ async function prepare(item){
     video=document.createElement('video');video.preload='auto';video.muted=true;video.playsInline=true;url=URL.createObjectURL(item.file);
     await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>finish(new Error('Video preview timed out.')),18000);function finish(error){clearTimeout(timeout);video.onloadeddata=video.onerror=null;error?reject(error):resolve();}video.onloadeddata=()=>finish();video.onerror=()=>finish(new Error('Video could not be decoded by this browser.'));video.src=url;});
     dimensions(video.videoWidth,video.videoHeight);
-    if(!Number.isFinite(video.duration)||video.duration<=0||video.duration>180)throw new Error('Choose a video with a finite duration of 3 minutes or less.');
+    validateVideoLimits(item.file,video.duration);
     if(item.removed)throw new DOMException('File removed','AbortError');
     item.video=video;item.url=url;item.w=video.videoWidth;item.h=video.videoHeight;video=null;url=null;
    }
@@ -95,7 +97,7 @@ async function select(item){
  try{await prepare(item);if(token!==loadToken||item.removed)return;sync();drawSource(item);$('empty').hidden=true;$('canvasWrap').hidden=false;fit();if(item.kind==='video'){$('seek').max=item.video.duration||1;$('seek').value=item.video.currentTime;$('seekVal').textContent=item.video.currentTime.toFixed(2)+'s';}
  if(!isCrop(item)){loupeOpen=true;$('loupe').hidden=false;$('zoomToggle').setAttribute('aria-expanded','true');$('zoomToggle').textContent='Close detail';}await render();if(token===loadToken){
  if(item.kind==='video'&&(typeof VideoEncoder==='undefined'||typeof VideoDecoder==='undefined'))status('Video preview is available. MP4 export requires WebCodecs in a compatible desktop browser.','warn');
- else if(item.kind==='video'&&(navigator.deviceMemory&&navigator.deviceMemory<=4)&&item.file.size>100*1048576)status('This device has limited memory. For long or large clips use a desktop browser.','warn');
+ else if(item.kind==='video'&&(navigator.deviceMemory&&navigator.deviceMemory<=4)&&item.file.size>100*1048576)status('Large video on this device. Fast or Quick encoding reduces memory and processing time; keep the tab open.','warn');
  else if(isCrop(item))status('Shaded area is discarded on export.');
  else if(autoVideo(item))status('Automatic frame-by-frame detection. Uncertain frames are left unchanged; scrub to check other scenes.');
  else if(item.preset==='auto')status(imageAutoMessage(item),item.autoConfidence?'':'warn');
@@ -139,7 +141,7 @@ function completeExport(message){
  showProgress(1,'Ready to download');$('progressWrap').dataset.state='complete';status(message);maybeOfferSponsor();
 }
 async function doExport(){if(!current?.ready||aborter||loading)return;const item=current,mime=$('format').value;busy(true);
- try{let blob;if(item.kind==='image'){blob=await exportImage(item,mime,Number($('quality').value)/100);}else{const {renderVideo}=await import('./video.js?v=54');blob=await renderVideo(item.file,boxFor(item.base,item.w,item.h,item.settings),{width:item.w,height:item.h,quality:$('videoQuality').value,autoMatch:autoVideo(item),crop:isCrop(item)?getCrop(item):null,signal:aborter.signal,onProgress:showProgress});}
+ try{let blob;if(item.kind==='image'){blob=await exportImage(item,mime,Number($('quality').value)/100);}else{const {renderVideo}=await import('./video.js?v=55');blob=await renderVideo(item.file,boxFor(item.base,item.w,item.h,item.settings),{width:item.w,height:item.h,quality:$('videoQuality').value,autoMatch:autoVideo(item),crop:isCrop(item)?getCrop(item):null,signal:aborter.signal,onProgress:showProgress});}
  if(aborter.signal.aborted)throw new DOMException('Cancelled','AbortError');
  if(item.stripMeta)showProgress(.98,'Cleaning metadata');
  try{blob=await maybeStrip(item,blob,mime);}catch(error){
@@ -160,7 +162,7 @@ async function batch(){
   const update=(p,phase)=>showProgress((index+p)/list.length*.94,'File '+(index+1)+' of '+list.length+' · '+phase);
   update(0,'Preparing');
   let blob;if(i.kind==='image'){blob=await exportImage(i,mime,(i.quality??95)/100);}else{
-   const {renderVideo}=await import('./video.js?v=54');
+   const {renderVideo}=await import('./video.js?v=55');
    blob=await renderVideo(i.file,boxFor(i.base,i.w,i.h,i.settings),{width:i.w,height:i.h,quality:i.videoQuality||defaultVideoQuality,autoMatch:autoVideo(i),crop:isCrop(i)?getCrop(i):null,signal:aborter.signal,onProgress:update});
   }
   if(i.stripMeta)update(.98,'Cleaning metadata');

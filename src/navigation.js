@@ -1,3 +1,4 @@
+import {videoLimitText} from './video-limits.js?v=55';
 import './appearance.js';
 // Shared navigation. Only public repository information is requested; no media or file names.
 const toggle=document.querySelector('.mobile-menu'),nav=document.getElementById('globalLinks');
@@ -13,7 +14,7 @@ function updateMode(){
  const head=document.querySelector('.desk-heading');head.querySelector('h1').textContent=video?'Remove Veo & Flow watermarks locally.':'Remove Gemini & Nano Banana watermarks locally.';
  head.querySelector('h1 + p').textContent=video?'Frame-by-frame correction for compatible Veo and Flow videos.\nPrivate preview and local MP4 export.':'Reverse-alpha correction for compatible PNG, JPG and WebP images.\nOriginal dimensions when not cropping. Zero media uploads.';
  const upload=document.getElementById('emptyUpload');if(upload){const name=upload.querySelector('span');if(name)name.textContent=video?'Choose video':'Choose image';else upload.textContent=video?'Choose video':'Choose image';}
- const helper=document.querySelector('.desk-upload p');if(helper)helper.textContent=video?'MP4, WebM, MOV · up to 250 MB / 3 min · batch up to 2 files':'PNG, JPG, WebP · up to 250 MB / 40 MP · batch up to 2 files';
+ const helper=document.querySelector('.desk-upload p');if(helper)helper.textContent=video?'MP4, WebM, MOV · '+videoLimitText()+' · batch up to 2 files':'PNG, JPG, WebP · up to 250 MB / 40 MP · batch up to 2 files';
  const proof=document.getElementById('videoProof');if(proof){proof.hidden=!video;document.getElementById('imageProof').hidden=video;if(video&&!proof.getAttribute('src'))proof.src=proof.dataset.src;if(!video)proof.pause();}
  const desc=document.querySelector('.desk-demo .demo-title');if(desc){desc.querySelector('h2').textContent=video?'Preview a video frame':'Compare before & after';desc.querySelector('p').textContent=video?'Try a short synthetic-overlay clip, then scrub through your own video.':'Preview the correction before exporting your own image.';}
  const sample=document.getElementById('heroDemo');if(sample){const label=sample.querySelector('.sample-label');if(label)label.textContent='Try sample '+(video?'video':'image');else sample.textContent='Try sample '+(video?'video':'image');}
