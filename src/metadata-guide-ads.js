@@ -1,4 +1,4 @@
-// ClearLayer: standard Monetag In-Page Push, information guide only.
+// ClearLayer: standard Monetag In-Page Push, static information guides only.
 // No file data, cookies or credentials are sent to the country-only lookup.
 export const AD_ZONE = '12564262';
 export const CHOICE_KEY = 'clearlayer.metadata.ads.v2';
@@ -30,7 +30,8 @@ export async function detectCountry(fetcher, signal) {
   } catch { return null; }
 }
 export function initAds({doc=document,nav=navigator,loc=location,storage,fetcher=fetch,now=()=>Date.now()}={}) {
-  if (!loc.pathname.endsWith('/metadata.html') || doc.querySelector('input[type=file]')) return;
+  const guideFile = loc.pathname.split('/').pop();
+  if (!['metadata.html','video-export-troubleshooting.html','remove-photo-location-metadata.html','image-format-guide.html'].includes(guideFile) || doc.querySelector('input[type=file]')) return;
   const allow=doc.getElementById('cl-ads-allow'), deny=doc.getElementById('cl-ads-deny'),
     reset=doc.getElementById('cl-ads-reset'), status=doc.getElementById('cl-ads-status');
   if(!allow || !deny || !reset || !status) return;

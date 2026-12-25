@@ -1,2 +1,2 @@
-# Standard Monetag In-Page Push is configured on the metadata guide.
+# Standard Monetag In-Page Push is configured on the static information guides.
 # No authorized-seller records have been supplied by the network.
