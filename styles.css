@@ -501,3 +501,14 @@ body.metadata-page:not(.dark-theme){background:#f1f4f1;background-image:linear-g
 .dark-theme.has-files .preview-tools .btn{background:#3b4b59;color:#f0f6fb}.dark-theme.has-files .workspace-label{background:#273038;color:#d6e8f5;border-color:#485c6a}.dark-theme.has-files .workspace-label a{color:#badcff}
 @media(max-width:700px){.utility-hero{margin:12px 0 20px}.utility-hero .utility-shell{padding:20px 15px}.utility-hero .desk-heading h1{font-size:28px}.utility-hero .desk-heading h1+p{font-size:13px;margin-bottom:14px}.utility-hero .upload-zone{min-height:175px;padding:12px}.utility-hero .hero-under{flex-wrap:wrap;justify-content:center;gap:3px}.utility-steps{gap:8px;font-size:10px;justify-content:space-between}.utility-steps b{width:16px;height:16px;font-size:10px}.has-files .studio{display:flex;flex-direction:column;padding:5px;gap:7px}.has-files .preview{order:0;min-height:250px}.has-files .preview-body{min-height:200px}.has-files .export{order:1}.has-files .controls{order:2}.has-files .export .privacy-note{width:100%}.has-files .workspace-label{margin-top:8px}}
 body.watermark-page.has-files:has(#canvasWrap:not([hidden])) .utility-hero{display:none!important}
+/* Keep the current result and status above the fold; no duplicate empty editor. */
+.metadata-page:not(.meta-has-files) #metadata-tool{display:none}
+.has-files .preview{align-self:start;min-height:0;display:flex;flex-direction:column}
+.has-files .preview-top{order:0}
+.has-files .preview-bottom{order:1;flex:none;min-height:35px;border-top:0;border-bottom:1px solid #d7e1e8}
+.has-files .preview-body{order:2;flex:none;min-height:0;padding:14px;display:flex;justify-content:center;align-items:flex-start}
+.has-files .preview-body .canvas-wrap{margin:0 auto;align-self:flex-start}
+.has-files .video-frame{order:3}
+.has-files .export .fine{font-size:11px;line-height:1.45}
+.has-files .export .privacy-note{padding:8px}
+.utility-hero .desk-session::before{margin-right:0!important}

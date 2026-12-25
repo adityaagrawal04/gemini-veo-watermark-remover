@@ -7,7 +7,7 @@ const status=(text,kind='')=>{$('metaStatus').textContent=text;$('metaStatus').d
 const formatName=f=>f.name.replace(/\.[^.]+$/,'')+'-metadata-clean'+(f.name.match(/\.[^.]+$/)?.[0]||'');
 const list=s=>s?.length?s.join(', '):'None detected';
 function refresh(){
- const bytes=queue.reduce((n,x)=>n+x.file.size,0);$('metaCount').textContent=queue.length+' selected · '+(bytes/1048576).toFixed(1)+' MB';$('deskCount').textContent=queue.length;$('deskPercent').textContent=Math.round(bytes/maxBatch*100)+'%';document.body.style.setProperty('--desk-fill',Math.min(360,bytes/maxBatch*360)+'deg');
+ document.body.classList.toggle("meta-has-files",queue.length>0); const bytes=queue.reduce((n,x)=>n+x.file.size,0);$('metaCount').textContent=queue.length+' selected · '+(bytes/1048576).toFixed(1)+' MB';$('deskCount').textContent=queue.length;$('deskPercent').textContent=Math.round(bytes/maxBatch*100)+'%';document.body.style.setProperty('--desk-fill',Math.min(360,bytes/maxBatch*360)+'deg');
  $('metaFiles').disabled=busy||inspecting||bytes>=maxBatch;$('metaFrontAdd').disabled=busy||inspecting||bytes>=maxBatch;$('metaClear').disabled=busy||inspecting;$('metaRun').disabled=busy||inspecting||!queue.some(x=>x.inspection);$('metaZip').disabled=busy||inspecting||results.length<2;
  $('metaQueue').replaceChildren();
  for(const [i,x] of queue.entries()){

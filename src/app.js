@@ -22,7 +22,7 @@ function dimensions(w,h){if(!w||!h||w*h>maxPixels)throw new Error('Image is too 
 const autoVideo=item=>item?.kind==='video'&&item.preset==='auto';
 function pickPreset(item,key){const use=key==='auto'?(item.kind==='video'?'veo':'classic'):key;item.base=presetFor(use,item.w,item.h);item.settings={...defaultSettings(),gain:key==='auto'?(item.kind==='video'?1:0):item.base.gain};item.preset=key;}
 async function setImageAuto(item,ctx){
- if(item.removed)return false;pickPreset(item,'auto');item.autoConfidence=null;
+ if(item.removed)return false;pickPreset(item,'auto');item.autoConfidence=null;if(Math.min(item.w,item.h)<24)return false;
  const matcher=await createVideoMatcher(item.w,item.h);
  const found=matcher.find(ctx);
  if(found&&found.gain>0&&found.score>=.88){
@@ -34,7 +34,7 @@ async function setImageAuto(item,ctx){
 function imageAutoMessage(item){return item.autoConfidence?'Detected a compatible overlay. Review the before/after preview before downloading.':'No confident sparkle match. Preview unchanged; use Advanced settings only if you recognize a visible mark.';}
 function sync(){if(!current)return;const s=current.settings;$('editMethod').value=current.method||'overlay';$('stripMeta').checked=!!current.stripMeta;for(const n of cropNames)$('crop'+n).value=current.crop?.[n.toLowerCase()]||0;syncMethod();const presetLabels=current.kind==='video'?{auto:'Gemini Omni & Flow (adaptive)',classic:'Classic corner (fixed)',inset:'Gemini inset',veo:'Veo / Flow (inset)',videoCorner:'Standard sparkle (corner)'}:{auto:'Gemini / Nano Banana (adaptive)',classic:'Classic corner (fixed)',inset:'Gemini inset sparkle',veo:'Veo / Flow inset',videoCorner:'Standard video corner'};for(const option of $('preset').options)option.textContent=presetLabels[option.value]||option.textContent;$('preset').value=current.preset;$('gain').value=Math.round(s.gain*100);$('size').value=Math.round(s.scale*100);
  const range=Math.max(40,Math.round(Math.min(current.w,current.h)*.35));for(const id of ['offsetX','offsetY']){$(id).min=-range;$(id).max=range;}
- $('offsetX').value=s.dx;$('offsetY').value=s.dy;labels();$('exportName').textContent=current.name;$('exportDetails').textContent=current.w+' × '+current.h+(current.kind==='video'?' · '+current.video.duration.toFixed(1)+' sec':' · full size');$('dimensions').textContent=current.w+' × '+current.h+' px';$('match').textContent=current.preset==='auto'&&current.kind==='image'?(current.autoConfidence?'Auto match '+current.autoConfidence.toFixed(2):'No confident match · unchanged'):'Mask preview';$('videoFrame').hidden=current.kind!=='video';
+ $('offsetX').value=s.dx;$('offsetY').value=s.dy;labels();$('export').textContent=current.kind==='video'?'Download MP4':current.preset==='auto'&&!current.autoConfidence?'Download copy':'Download cleaned file';$('exportName').textContent=current.name;$('exportDetails').textContent=current.w+' × '+current.h+(current.kind==='video'?' · '+current.video.duration.toFixed(1)+' sec':' · full size');$('dimensions').textContent=current.w+' × '+current.h+' px';$('match').textContent=current.preset==='auto'&&current.kind==='image'?(current.autoConfidence?'Auto match '+current.autoConfidence.toFixed(2):'No confident match · unchanged'):'Mask preview';$('videoFrame').hidden=current.kind!=='video';
  $('videoQualityWrap').hidden=current.kind!=='video';$('format').replaceChildren();for(const [val,label] of (current.kind==='video'?[['video/mp4','MP4 · H.264']]:[['image/png','PNG · lossless encoding'],['image/jpeg','JPEG · compact'],['image/webp','WebP · compact']])){$('format').add(new Option(label,val));}
  $('format').value=current.format||(current.kind==='video'?'video/mp4':'image/png');$('quality').value=current.quality??95;$('videoQuality').value=current.videoQuality||'balanced';$('qualityWrap').hidden=!['image/jpeg','image/webp'].includes($('format').value);labels();syncMethod();
 }
@@ -77,7 +77,7 @@ async function prepare(item){
    if(item.kind==='image'){
     const scanCanvas=document.createElement('canvas');scanCanvas.width=item.w;scanCanvas.height=item.h;const scanCtx=scanCanvas.getContext('2d',{willReadFrequently:true});
     scanCtx.drawImage(item.bitmap,0,0,item.w,item.h);
-    try{await setImageAuto(item,scanCtx);}finally{scanCanvas.width=scanCanvas.height=1;}
+    try{await setImageAuto(item,scanCtx);}catch{pickPreset(item,'auto');item.autoConfidence=null;}finally{scanCanvas.width=scanCanvas.height=1;}
    }
    if(item.removed)throw new DOMException('File removed','AbortError');item.ready=true;
   }finally{bitmap?.close();if(video){video.pause();video.removeAttribute('src');video.load();}if(url)URL.revokeObjectURL(url);}
