@@ -1,5 +1,5 @@
 import {presetFor,boxFor,alphaFor,processRegion,blendPixels,invertPixels} from './engine.js';
-import {createVideoMatcher,constrainFlatEdge} from './video-match.js?v=53';
+import {createVideoMatcher,constrainFlatEdge} from './video-match.js?v=54';
 import {cropBox,videoOutputSize} from './crop.js?v=53';
 import {zipFiles,download} from './zip.js';
 import {initSponsor,maybeOfferSponsor} from './sponsor.js?v=31';
@@ -28,7 +28,7 @@ const autoVideo=item=>item?.kind==='video'&&item.preset==='auto';
 function pickPreset(item,key){const use=key==='auto'?(item.kind==='video'?'veo':'classic'):key;item.base=presetFor(use,item.w,item.h);item.settings={...defaultSettings(),gain:key==='auto'?(item.kind==='video'?1:0):item.base.gain};item.preset=key;}
 async function setImageAuto(item,ctx){
  if(item.removed)return false;pickPreset(item,'auto');item.autoConfidence=null;if(Math.min(item.w,item.h)<24)return false;
- const matcher=await createVideoMatcher(item.w,item.h);
+ const matcher=await createVideoMatcher(item.w,item.h,{rescue:false});
  const found=matcher.find(ctx);
  if(found&&found.gain>0&&found.score>=.88){
   item.base={x:found.x,y:found.y,size:found.size,gain:found.gain,key:'auto'};
@@ -139,7 +139,7 @@ function completeExport(message){
  showProgress(1,'Ready to download');$('progressWrap').dataset.state='complete';status(message);maybeOfferSponsor();
 }
 async function doExport(){if(!current?.ready||aborter||loading)return;const item=current,mime=$('format').value;busy(true);
- try{let blob;if(item.kind==='image'){blob=await exportImage(item,mime,Number($('quality').value)/100);}else{const {renderVideo}=await import('./video.js?v=53');blob=await renderVideo(item.file,boxFor(item.base,item.w,item.h,item.settings),{width:item.w,height:item.h,quality:$('videoQuality').value,autoMatch:autoVideo(item),crop:isCrop(item)?getCrop(item):null,signal:aborter.signal,onProgress:showProgress});}
+ try{let blob;if(item.kind==='image'){blob=await exportImage(item,mime,Number($('quality').value)/100);}else{const {renderVideo}=await import('./video.js?v=54');blob=await renderVideo(item.file,boxFor(item.base,item.w,item.h,item.settings),{width:item.w,height:item.h,quality:$('videoQuality').value,autoMatch:autoVideo(item),crop:isCrop(item)?getCrop(item):null,signal:aborter.signal,onProgress:showProgress});}
  if(aborter.signal.aborted)throw new DOMException('Cancelled','AbortError');
  if(item.stripMeta)showProgress(.98,'Cleaning metadata');
  try{blob=await maybeStrip(item,blob,mime);}catch(error){
@@ -160,7 +160,7 @@ async function batch(){
   const update=(p,phase)=>showProgress((index+p)/list.length*.94,'File '+(index+1)+' of '+list.length+' · '+phase);
   update(0,'Preparing');
   let blob;if(i.kind==='image'){blob=await exportImage(i,mime,(i.quality??95)/100);}else{
-   const {renderVideo}=await import('./video.js?v=53');
+   const {renderVideo}=await import('./video.js?v=54');
    blob=await renderVideo(i.file,boxFor(i.base,i.w,i.h,i.settings),{width:i.w,height:i.h,quality:i.videoQuality||defaultVideoQuality,autoMatch:autoVideo(i),crop:isCrop(i)?getCrop(i):null,signal:aborter.signal,onProgress:update});
   }
   if(i.stripMeta)update(.98,'Cleaning metadata');

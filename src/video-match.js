@@ -2,13 +2,13 @@
 // A match must explain both the shape and the brightness of the local patch.
 // No confident candidate => no pixel changes.
 import {alphaFor,clamp,presetFor} from './engine.js';
-import {fitKnownPatch} from './patch-fit.js?v=53';
+import {fitKnownPatch} from './patch-fit.js?v=54';
 const L=(r,g,b)=>Math.min(r,g,b);
 export function videoSearchRegion(w,h){
  const side=Math.min(w,h,Math.max(1,Math.round(Math.min(w,h)*.36),...['classic','inset','veo','videoCorner'].map(key=>{const b=presetFor(key,w,h);return Math.max(w-b.x,h-b.y);})));
  return {x:w-side,y:h-side,size:side};
 }
-export async function createVideoMatcher(w,h){
+async function createMatcher(w,h,enhanced=false){
  const m=Math.min(w,h),region=videoSearchRegion(w,h),side=region.size;
  const small=document.createElement('canvas');const n=Math.min(side,120);small.width=small.height=n;
  const sc=small.getContext('2d',{willReadFrequently:true});const lum=new Float32Array(n*n);
@@ -17,7 +17,7 @@ export async function createVideoMatcher(w,h){
  // Exact common geometries: validate the contour at native resolution before
  // spending work on a broad search. Does not assume the watermark is present.
  const known=await Promise.all(['classic','inset','veo','videoCorner'].map(async key=>{const b=presetFor(key,w,h);return {...b,mask:await alphaFor(b.size)};}));
- function checkKnown(read,box){const pixels=read(box.x,box.y,box.size,box.size).data;const f=fitKnownPatch(pixels,box.mask,box.size);
+ function checkKnown(read,box){const pixels=read(box.x,box.y,box.size,box.size).data;const f=fitKnownPatch(pixels,box.mask,box.size,enhanced?{minGain:.07,minAgreement:.90}:{});
   if(!f||f.score<.88)return null;const {mask,...b}=box;return {...b,gain:f.gain,score:f.score};
  }
  function knownMatch(read){
@@ -37,9 +37,10 @@ export async function createVideoMatcher(w,h){
    const a=reference[Math.min(95,Math.floor(v*96))*96+Math.min(95,Math.floor(u*96))];
    points.push({u,v,a});avg+=a;
   }
-  avg/=points.length;let aa=0;
-  for(const p of points){p.d=p.a-avg;aa+=p.d*p.d;}
-  return {points,avg,aa,cache:new Map(),deviations:Float64Array.from(points,p=>p.d)};
+  avg/=points.length;let aa=0,xx=0,yy=0,ax=0,ay=0;
+  for(const p of points){p.x=p.u-.5;p.y=p.v-.5;xx+=p.x*p.x;yy+=p.y*p.y;ax+=(p.a-avg)*p.x;ay+=(p.a-avg)*p.y;}
+  for(const p of points){p.d=p.a-avg-(enhanced?ax/xx*p.x+ay/yy*p.y:0);aa+=p.d*p.d;}
+  return {points,avg,aa,xx,yy,cache:new Map(),deviations:Float64Array.from(points,p=>p.d),xs:Float64Array.from(points,p=>p.x),ys:Float64Array.from(points,p=>p.y)};
  }
  const coarse=grid(7),fine=grid(13),detail=grid(31);
  // A directional edge check is less sensitive to uneven backgrounds than
@@ -69,13 +70,13 @@ export async function createVideoMatcher(w,h){
   for(const p of compiled){
    if(x+p.minX<0||y+p.minY<0||x+p.maxX>=width||y+p.maxY>=height)continue;
    const inside=data[base+p.inside],outside=data[base+p.outside],d=inside-outside;
-   const g=d/Math.max(5,(255-outside)*p.da);gains.push(g);if(g<.13)tooLow++;if(g>1.5)tooHigh++;
+   const g=d/Math.max(5,(255-outside)*p.da);gains.push(g);if(g<(enhanced?.09:.13))tooLow++;if(g>1.5)tooHigh++;
   }
   if(gains.length<pairs.length*.9||tooLow>Math.floor(gains.length/2)||tooHigh>=gains.length-Math.floor(gains.length/2))return null;
   gains.sort((a,b)=>a-b);
   const gain=gains[Math.floor(gains.length/2)];
-  if(gain<.13||gain>1.5)return null;
-  const tol=Math.max(.10,gain*.27);
+  if(gain<(enhanced?.09:.13)||gain>1.5)return null;
+  const tol=Math.max(enhanced?.065:.10,gain*.27);
   for(const g of gains)if(Math.abs(g-gain)<=tol){count++;sum+=g;sq+=g*g;}
   if(count<gains.length*limit)return null;
   const score=(count/gains.length)*.85+.15*(1-Math.min(1,Math.sqrt(Math.max(0,sq/count-(sum/count)**2))/tol));
@@ -85,22 +86,54 @@ export async function createVideoMatcher(w,h){
  let previous=null;
  function evaluate(data,width,height,x,y,size,g){
   if(x<0||y<0||x+size>width||y+size>height)return null;
-  let sum=0,sq=0,cross=0;
+  let sum=0,sq=0,cross=0,sx=0,sy=0;
   const cacheKey=width*65536+size;let offsets=g.cache.get(cacheKey);
   if(!offsets){offsets=Int32Array.from(g.points,p=>Math.floor(p.v*size)*width+Math.floor(p.u*size));if(g.cache.size>=96)g.cache.delete(g.cache.keys().next().value);g.cache.set(cacheKey,offsets);}
-  const base=y*width+x,dev=g.deviations;
-  for(let i=0;i<offsets.length;i++){const l=data[base+offsets[i]];sum+=l;sq+=l*l;cross+=dev[i]*l;}
-  const count=g.points.length,variance=sq-sum*sum/count;
-  if(variance<36||cross<=0)return null;
+  const base=y*width+x,dev=g.deviations,xs=g.xs,ys=g.ys;
+  for(let i=0;i<offsets.length;i++){const l=data[base+offsets[i]];sum+=l;sq+=l*l;cross+=dev[i]*l;sx+=xs[i]*l;sy+=ys[i]*l;}
+  const count=g.points.length,variance=sq-sum*sum/count-(enhanced?sx*sx/g.xx+sy*sy/g.yy:0);
+  if(variance<(enhanced?24:36)||cross<=0)return null;
   const slope=cross/g.aa,background=sum/count-g.avg*slope;
   const gain=slope/Math.max(8,255-background),score=cross/Math.sqrt(g.aa*variance);
-  if(!Number.isFinite(gain)||gain<.10||gain>1.65||background<-10||background>248||slope<9)return null;
+  if(!Number.isFinite(gain)||gain<(enhanced?.085:.10)||gain>1.65||background<-10||background>248||slope<(enhanced?6:9))return null;
   return {x,y,size,gain,score};
  }
  function bestOf(now,c){return c&&(!now||c.score>now.score)?c:now;}
+ const nativeMasks=new Map();
+ function nativeMask(size){
+  let mask=nativeMasks.get(size);if(mask)return mask;mask=new Float32Array(size*size);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){const u=Math.max(0,Math.min(95,(x+.5)*96/size-.5)),v=Math.max(0,Math.min(95,(y+.5)*96/size-.5)),i=Math.floor(u),j=Math.floor(v),tx=u-i,ty=v-j;
+   const a=(ix,iy)=>reference[Math.min(95,iy)*96+Math.min(95,ix)];mask[y*size+x]=(a(i,j)*(1-tx)+a(i+1,j)*tx)*(1-ty)+(a(i,j+1)*(1-tx)+a(i+1,j+1)*tx)*ty;
+  }nativeMasks.set(size,mask);if(nativeMasks.size>24)nativeMasks.delete(nativeMasks.keys().next().value);return mask;
+ }
+ function nativeRescue(read,seed,tracked=false){
+  if(!seed)return null;let best=null,rank=-Infinity;
+  // Nearby candidate geometry is tested against actual pixels on EVERY frame.
+  // No correction is propagated to a scene without independent contour evidence.
+  const tryBox=(x,y,size)=>{
+   if(size<minSize||size>maxSize||x<rx||y<ry||x>=w||y>=h)return;
+   const validWidth=Math.min(size,w-x),validHeight=Math.min(size,h-y);
+   if(validWidth<size*.76||validHeight<size*.76)return;
+   const f=fitKnownPatch(read(x,y,size,size).data,nativeMask(size),size,{minGain:.065,minAgreement:.60,minCoverage:tracked?7:8,validWidth,validHeight});
+   if(!f||f.score<(tracked?.70:.68)||Math.abs(f.gain-seed.gain)>Math.max(.09,seed.gain*.50))return;
+   const merit=f.score-.002*(Math.abs(x-seed.x)+Math.abs(y-seed.y)+Math.abs(size-seed.size));
+   if(merit>rank){rank=merit;best={x,y,size,gain:f.gain,score:f.score};}
+  };
+  if(tracked){
+   tryBox(seed.x,seed.y,seed.size);
+   if(best&&best.score>=.91)return best;
+   for(const [dx,dy,ds] of [[-1,0,0],[1,0,0],[0,-1,0],[0,1,0],[0,0,-1],[0,0,1]])tryBox(seed.x+dx,seed.y+dy,seed.size+ds);
+   if(best&&best.score>=.83)return best;
+  }
+  const delta=tracked?4:6;
+  for(let ds=-2;ds<=2;ds+=2)for(let dy=-delta;dy<=delta;dy+=2)for(let dx=-delta;dx<=delta;dx+=2)tryBox(seed.x+dx,seed.y+dy,seed.size+ds);
+  if(best){const b=best;for(let ds=-1;ds<=1;ds++)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)tryBox(b.x+dx,b.y+dy,b.size+ds);}
+  return best;
+ }
  function find(ctx,originX=0,originY=0){
   const read=(x,y,width,height)=>ctx.getImageData(x-originX,y-originY,width,height);
   const exact=knownMatch(read);if(exact&&exact.score>=.94){previous=exact;return exact;}
+  if(enhanced&&previous){const tracked=nativeRescue(read,previous,true);if(tracked){previous=tracked;return tracked;}}
   // Draw only one small corner preview, not the entire full-resolution canvas.
   sc.drawImage(ctx.canvas,rx-originX,ry-originY,side,side,0,0,n,n);
   const rgba=sc.getImageData(0,0,n,n).data;
@@ -123,6 +156,8 @@ export async function createVideoMatcher(w,h){
     for(let y=0;y<=n-s;y+=2)for(let x=0;x<=n-s;x+=2)candidate=bestOf(candidate,edgeEvaluate(lum,n,n,x,y,s,edgesCoarse,.78));
   }
   if(!candidate){previous=exact;return exact;}
+  const coarseSeed={x:Math.round(rx+candidate.x*ratio),y:Math.round(ry+candidate.y*ratio),size:Math.round(candidate.size*ratio),gain:candidate.gain,score:candidate.score};
+  const fallback=()=>{const found=enhanced&&coarseSeed.score>=.79?nativeRescue(read,coarseSeed):null;previous=found||exact;return previous;};
   const x0=Math.round(rx+candidate.x*ratio),y0=Math.round(ry+candidate.y*ratio),s0=Math.round(candidate.size*ratio),pad=Math.ceil(ratio*4);
   const bx=Math.max(rx,x0-pad),by=Math.max(ry,y0-pad),bw=Math.min(w-bx,s0+2*pad+Math.ceil(ratio*3)),bh=Math.min(h-by,s0+2*pad+Math.ceil(ratio*3));
   const full=read(bx,by,bw,bh).data,flum=new Float32Array(bw*bh);
@@ -138,14 +173,14 @@ export async function createVideoMatcher(w,h){
     for(let y=old.y-step;y<=old.y+step;y++)
      for(let x=old.x-step;x<=old.x+step;x++)best=bestOf(best,evaluate(flum,bw,bh,x,y,s,fine));
   }
-  if(!best||best.score<.94){
+  if(!best||best.score<(enhanced?.90:.94)){
    // Conservative fallback: require consistent color contrast along most
    // of the actual star contour, not just a bright area or the prior location.
    best=null;
    for(let s=Math.max(minSize,s0-delta);s<=Math.min(maxSize,s0+delta);s+=step)
     for(let y=Math.max(0,yy-delta);y<=yy+delta;y+=step)
      for(let x=Math.max(0,xx-delta);x<=xx+delta;x+=step)best=bestOf(best,edgeEvaluate(flum,bw,bh,x,y,s,edgesFine,.82));
-   if(!best||best.score<.82){previous=exact;return exact;}
+   if(!best||best.score<.82)return fallback();
    let seed=best;
    for(let s=seed.size-step;s<=seed.size+step;s++)
     for(let y=seed.y-step;y<=seed.y+step;y++)
@@ -156,10 +191,33 @@ export async function createVideoMatcher(w,h){
   for(let s=seed.size-2;s<=seed.size+2;s++)
    for(let y=seed.y-2;y<=seed.y+2;y++)
     for(let x=seed.x-2;x<=seed.x+2;x++)best=bestOf(best,evaluate(flum,bw,bh,x,y,s,detail));
-  if(!best||best.score<.94){previous=exact;return exact;}
+  if(!best)return fallback();
+  if(best.score<.94){
+   if(!enhanced){previous=exact;return exact;}
+   const contour=edgeEvaluate(flum,bw,bh,best.x,best.y,best.size,edgesFine,.84);
+   if(best.score<.90||!contour||contour.score<.85||Math.abs(contour.gain-best.gain)>Math.max(.08,best.gain*.40))return fallback();
+  }
   previous={x:bx+best.x,y:by+best.y,size:best.size,gain:clamp(best.gain,0,1.5),score:best.score};if(exact&&exact.score>previous.score)previous=exact;return previous;
  }
- return {find};
+ return {find,seed:b=>{previous=b;},track(ctx,x,y,seed){
+  const read=(px,py,w,h)=>ctx.getImageData(px-x,py-y,w,h);
+  const tracked=nativeRescue(read,seed,true);return tracked&&tracked.score>=.78?tracked:null;
+ }};
+}
+// Preserve the original strict detector; the more expensive faint/moving
+// contour path runs only on misses, and never overwrites a strict match.
+export async function createVideoMatcher(w,h,options={}){
+ const base=await createMatcher(w,h,false);if(options.rescue===false)return base;const rescue=await createMatcher(w,h,true);
+ let last=null,misses=0,trackedRun=false;
+ return {find(ctx,x=0,y=0){
+  if(trackedRun&&last&&misses===0){const tracked=rescue.track(ctx,x,y,last);if(tracked){last=tracked;base.seed(tracked);return tracked;}}
+  const strict=base.find(ctx,x,y);
+  if(strict){last=strict;misses=0;trackedRun=false;return strict;}
+  rescue.seed(misses<=3?last:null);const found=rescue.find(ctx,x,y);
+  if(found){last=found;misses=0;trackedRun=true;base.seed(found);return found;}
+  if(++misses>3){last=null;trackedRun=false;}
+  return null;
+ }};
 }
 
 // On an almost uniform surrounding field only, constrain residual edge

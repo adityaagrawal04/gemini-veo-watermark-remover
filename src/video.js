@@ -1,6 +1,6 @@
 // Independent WebCodecs/MediaBunny adapter. MediaBunny v1.52.3 (MPL-2.0).
 import {alphaFor,invertPixels} from './engine.js';
-import {createVideoMatcher,constrainFlatEdge,videoSearchRegion} from './video-match.js?v=53';
+import {createVideoMatcher,constrainFlatEdge,videoSearchRegion} from './video-match.js?v=54';
 import {videoOutputSize} from './crop.js?v=53';
 const library=()=>import('../vendor/mediabunny.min.mjs');
 export function videoSupported(){return typeof VideoEncoder!=='undefined'&&typeof VideoDecoder!=='undefined';}
@@ -81,7 +81,7 @@ export async function renderVideo(file,box,options={}){
        const patch=patchCtx.getImageData(x,y,candidate.size,candidate.size);
        const a=matcher?await alphaFor(candidate.size):mask;invertPixels(patch.data,a,matcher?candidate.gain*box.gain:candidate.gain);
        if(matcher&&candidate.score>.975&&box.gain===1)constrainFlatEdge(patch.data,a);
-       patchCtx.putImageData(patch,x,y);ctx.drawImage(patchCanvas,x,y,candidate.size,candidate.size,candidate.x*ow/w,candidate.y*oh/h,candidate.size*ow/w,candidate.size*oh/h);
+       patchCtx.putImageData(patch,x,y);const vw=Math.min(candidate.size,w-candidate.x),vh=Math.min(candidate.size,h-candidate.y);ctx.drawImage(patchCanvas,x,y,vw,vh,candidate.x*ow/w,candidate.y*oh/h,vw*ow/w,vh*oh/h);
       }
      }
     }
