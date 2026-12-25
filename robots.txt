@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /tests/
+Sitemap: https://adityaagrawal04.github.io/gemini-veo-watermark-remover/sitemap.xml
