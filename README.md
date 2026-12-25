@@ -1,5 +1,5 @@
 # ClearLayer
-A fresh browser-based visible overlay editing tool for authorized Gemini, Nano Banana, Flow and Veo media. Original dark/light-accent studio UI, live split comparison, tuned preset geometry, experimental auto-scan, local full-resolution image exports, two-file mixed image/video ZIP, local MP4 processing and audio passthrough when supported. No server, account, analytics, CDN script or paid API. Optional publisher-owned sponsor dialog is disabled by default.
+A fresh browser-based visible overlay editing tool for authorized Gemini, Nano Banana, Flow and Veo media. Original compact, editor-first light UI, live split comparison, tuned preset geometry, experimental auto-scan, local full-resolution image exports, two-file mixed image/video ZIP, local MP4 processing and audio passthrough when supported. No server, account, analytics, CDN script or paid API. Optional publisher-owned sponsor dialog is disabled by default.
 
 ## Run
 ```sh

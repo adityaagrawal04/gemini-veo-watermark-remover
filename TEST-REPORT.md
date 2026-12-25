@@ -12,3 +12,8 @@
 - ROI benchmark (headless Chromium, 3840×2160, 135×135 mask, 30 repeated updates, warm-up completed): old whole-canvas redraw 211.2 ms vs ROI-only redraw 25.4 ms (~8.3× faster for the isolated preview operation). Not a guarantee of end-to-end video export speed.
 - Video: H.264/AAC test still 21 frames, original resolution, duration within 0.1s; no real-time frame dropping. Balanced quality option defaults; High selectable.
 - Sponsor configuration tested enabled in a temporary QA copy with a placeholder HTTPS destination: modal appears after file download and closes normally without visiting the sponsor; committed configuration remains disabled and blank. No advertising network linked.
+
+## V2.1 editor-first redesign
+- Removed decorative landing hero, synthetic landscape banner, oversized marketing headline, neon gradients and badge-heavy layout. Replaced with compact persistent tool navigation, white panels, accessible blue controls, direct preview drop zone, larger media view and separate metadata page.
+- Browser QA rerun: image demo, split, mask detail, PNG download, two-file queue, mixed ZIP, H.264/AAC export and metadata byte/pixel preservation passed. Sample now uses a real NASA astronaut photograph with an explicitly artificial test overlay. Changed 2,376 pixels in the expected region only; zero changes outside it.
+- Desktop 1440 px and mobile 390 px layouts visually reviewed; no horizontal page overflow. Existing ad integration remains disabled.
