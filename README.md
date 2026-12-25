@@ -139,3 +139,9 @@ Use only media you own or have permission to edit. Respect copyright, platform t
 
 [Report a bug](https://github.com/adityaagrawal04/gemini-veo-watermark-remover/issues) · [Changelog](CHANGELOG.md) · [Contribute](CONTRIBUTING.md)
 
+## License & Copyright
+
+![License: All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-red.svg)
+
+Copyright © 2026 **Aditya Sanjay Agrawal**. All rights reserved.  
+This project is proprietary software. Copying, modifying, distributing, sublicensing, reverse-engineering, or creating derivative works without prior written permission is strictly prohibited. See [LICENSE](LICENSE) for full terms.
