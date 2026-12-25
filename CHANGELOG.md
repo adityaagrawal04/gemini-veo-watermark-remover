@@ -1,0 +1,18 @@
+# Changelog
+
+## 2.2.0 — 2026-12-25
+- Block stale preview updates and export during loading; release failed/removed file resources; preserve per-file format and quality.
+- Check unsupported video tracks and dimensions; preserve relative audio/video timing instead of resetting audio to the first video frame.
+- Validate malformed metadata containers, retain orientation and handle canceled ZIP work.
+- Add local test runner, metadata unit tests, edge-case browser tests and static SEO validation.
+- Refresh README, real screenshots, architecture, deployment, security and contribution guides.
+- Static distribution build with noindex staging and verified-URL production canonical/sitemap.
+
+## 2.1.0 — 2026-12-25
+- Compact editor-first light UI, separate metadata layout and a real credited photographic demo.
+
+## 2.0.0 — 2026-12-25
+- Two-file mixed batch, streaming ZIP checksums, ROI previews, metadata tool and optional disabled sponsor dialog.
+
+## 1.0.0 — 2026-12-25
+- Initial independent editor, inverse alpha blending, local export and MIT attribution.

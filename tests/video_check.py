@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     src=tmp+"/fixture.mp4";out=tmp+"/output.mp4"
     subprocess.run(["ffmpeg","-v","error","-f","lavfi","-i","testsrc2=size=320x240:rate=15:duration=1.4","-f","lavfi","-i","anullsrc=r=48000:cl=stereo","-shortest","-c:v","libx264","-pix_fmt","yuv420p","-c:a","aac","-y",src],check=True)
-    browser=p.chromium.launch(executable_path=os.environ.get("CHROMIUM","/usr/bin/chromium"),headless=True,args=["--no-sandbox"])
+    browser=p.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None,headless=True,args=["--no-sandbox"])
     pg=browser.new_page(accept_downloads=True);pg.goto(os.environ.get("CLEARLAYER_URL","http://127.0.0.1:8000"))
     pg.locator("#files").set_input_files(src)
     pg.locator("#export:not([disabled])").wait_for(state="visible")

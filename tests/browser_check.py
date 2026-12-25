@@ -2,7 +2,7 @@ import os, tempfile, time, pathlib, zipfile
 from playwright.sync_api import sync_playwright
 url=os.environ.get("CLEARLAYER_URL","http://127.0.0.1:8000")
 with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
-    browser=p.chromium.launch(executable_path=os.environ.get("CHROMIUM","/usr/bin/chromium"),headless=True,args=["--no-sandbox"])
+    browser=p.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None,headless=True,args=["--no-sandbox"])
     page=browser.new_page(viewport={"width":1440,"height":1000},accept_downloads=True)
     errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
     page.goto(url);page.locator("#heroDemo").click()
@@ -28,11 +28,11 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         assert len(z.namelist())==2 and z.testzip() is None
     page.locator("#clear").click();assert page.locator("#empty").is_visible()
     page.locator("#heroDemo").click();page.locator("#export:not([disabled])").wait_for(state="visible")
-    page.evaluate("window.scrollTo(0,0)");page.wait_for_timeout(300);page.screenshot(path="/tmp/clearlayer-desktop.png",full_page=True)
+    page.evaluate("window.scrollTo(0,0)");page.wait_for_timeout(300);page.screenshot(path=os.path.join(tempfile.gettempdir(),"clearlayer-desktop.png"),full_page=True)
     mobile=browser.new_page(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
     mobile.goto(url);mobile.locator("#heroDemo").click();mobile.locator("#export:not([disabled])").wait_for(state="visible")
     assert mobile.evaluate("document.documentElement.scrollWidth<=window.innerWidth+2")
-    mobile.evaluate("window.scrollTo(0,0)");mobile.wait_for_timeout(300);mobile.screenshot(path="/tmp/clearlayer-mobile.png",full_page=True)
+    mobile.evaluate("window.scrollTo(0,0)");mobile.wait_for_timeout(300);mobile.screenshot(path=os.path.join(tempfile.gettempdir(),"clearlayer-mobile.png"),full_page=True)
     assert not errors,errors
     print("PASS browser: demo, split, tuning, mask region, PNG, batch ZIP, reset, mobile; changed pixels:",stats)
     print("WebCodecs:",page.evaluate("typeof VideoEncoder !== 'undefined'"))

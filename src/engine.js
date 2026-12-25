@@ -38,14 +38,14 @@ export async function alphaFor(size){
 export function invertPixels(rgba,alpha,gain=1){
  if(rgba.length!==alpha.length*4)throw new Error('Mask size does not match target pixels.');
  for(let i=0;i<alpha.length;i++){
-  const a=Math.min(.98,Math.max(0,alpha[i]*gain));if(a<.002)continue;
+  const raw=alpha[i]*gain;const a=Number.isFinite(raw)?Math.min(.98,Math.max(0,raw)):0;if(a<.002)continue;
   for(let k=0;k<3;k++)rgba[i*4+k]=clamp(Math.round((rgba[i*4+k]-255*a)/(1-a)),0,255);
  }
  return rgba;
 }
 export function blendPixels(rgba,alpha,gain=1){
  for(let i=0;i<alpha.length;i++){
-  const a=clamp(alpha[i]*gain,0,.98);
+  const a=clamp(Number.isFinite(alpha[i]*gain)?alpha[i]*gain:0,0,.98);
   for(let k=0;k<3;k++)rgba[4*i+k]=Math.round(rgba[4*i+k]*(1-a)+255*a);
  }
  return rgba;

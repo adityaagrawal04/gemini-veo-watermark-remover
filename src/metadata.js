@@ -17,9 +17,9 @@ export function getOrientation(tiff){
 function orientationTiff(orientation){const t=new Uint8Array(26),d=dv(t);t.set(bytes('II'),0);d.setUint16(2,42,true);d.setUint32(4,8,true);d.setUint16(8,1,true);d.setUint16(10,0x112,true);d.setUint16(12,3,true);d.setUint32(14,1,true);d.setUint16(18,orientation,true);return t;}
 function jpegSegment(marker,data){const out=new Uint8Array(data.length+4);out[0]=255;out[1]=marker;dv(out).setUint16(2,data.length+2);out.set(data,4);return out;}
 export function stripJpeg(a){
- range(a.length>3&&a[0]===255&&a[1]===216,'Not a JPEG file.');const p=[a.subarray(0,2)],removed=[];
+ range(a.length>3&&a[0]===255&&a[1]===216,'Not a JPEG file.');range(a[a.length-2]===255&&a[a.length-1]===217,'JPEG appears truncated or has unsupported trailing data.');const p=[a.subarray(0,2)],removed=[];
  let pos=2;while(pos<a.length){const start=pos;range(a[pos++]===255);while(a[pos]===255)pos++;const marker=a[pos++];
- if(marker===0xda||marker===0xd9){p.push(a.subarray(start));return {data:concat(p),removed};}
+ if(marker===0xda){range(pos+2<=a.length);const scanLength=dv(a).getUint16(pos);range(scanLength>=2&&pos+scanLength<=a.length-2,'Malformed JPEG scan header.');p.push(a.subarray(start));return {data:concat(p),removed};}if(marker===0xd9){range(pos===a.length,'Unexpected bytes after JPEG end.');p.push(a.subarray(start));return {data:concat(p),removed};}
  if(marker===1||(marker>=0xd0&&marker<=0xd7)){p.push(a.subarray(start,pos));continue;}
  range(pos+2<=a.length);const len=dv(a).getUint16(pos);range(len>=2&&pos+len<=a.length);const data=a.subarray(pos+2,pos+len),end=pos+len;
  const isExif=marker===0xe1&&starts(data,'Exif\0\0');
@@ -31,7 +31,7 @@ export function stripJpeg(a){
 }
 function pngChunk(type,data){const out=new Uint8Array(data.length+12),d=dv(out);d.setUint32(0,data.length);out.set(bytes(type),4);out.set(data,8);d.setUint32(data.length+8,crc32(out.subarray(4,data.length+8)));return out;}
 export function stripPng(a){
- const sig=[137,80,78,71,13,10,26,10];range(a.length>=8&&sig.every((v,i)=>a[i]===v),'Not a PNG file.');let pos=8;const p=[a.subarray(0,8)],removed=[];while(pos+12<=a.length){const len=dv(a).getUint32(pos),type=ascii(a,pos+4,4),end=pos+12+len;range(end<=a.length);
+ const sig=[137,80,78,71,13,10,26,10];range(a.length>=8&&sig.every((v,i)=>a[i]===v),'Not a PNG file.');let pos=8;const p=[a.subarray(0,8)],removed=[];while(pos+12<=a.length){const len=dv(a).getUint32(pos),type=ascii(a,pos+4,4),end=pos+12+len;range(end<=a.length);if(pos===8)range(type==='IHDR'&&len===13,'Missing PNG image header.');if(type==='IEND')range(len===0,'Invalid PNG end chunk.');
  if(type==='eXIf'){const orientation=getOrientation(a.subarray(pos+8,end-4));if(orientation!==1)p.push(pngChunk('eXIf',orientationTiff(orientation)));removed.push('EXIF (orientation retained if needed)');}
  else if(['tEXt','zTXt','iTXt','tIME'].includes(type))removed.push(type);else p.push(a.subarray(pos,end));
  pos=end;if(type==='IEND')return {data:concat(p),removed};

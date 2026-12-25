@@ -5,32 +5,39 @@ export function videoSupported(){return typeof VideoEncoder!=='undefined'&&typeo
 export async function renderVideo(file,box,options={}){
  if(!videoSupported())throw new Error('Local MP4 export needs WebCodecs. Use a current Chrome or Edge browser on desktop.');
  const {Input,BlobSource,ALL_FORMATS,Output,Mp4OutputFormat,BufferTarget,CanvasSource,VideoSampleSink,EncodedAudioPacketSource,EncodedPacketSink,canEncodeVideo,QUALITY_HIGH,QUALITY_MEDIUM}=await library();
- if(!(await canEncodeVideo('avc')))throw new Error('This browser cannot encode H.264 MP4 locally.');
  const input=new Input({source:new BlobSource(file),formats:ALL_FORMATS});
  let output;
  try{
-  const vt=await input.getPrimaryVideoTrack();if(!vt)throw new Error('No supported video track.');
-  const w=vt.displayWidth??vt.codedWidth,h=vt.displayHeight??vt.codedHeight;
+  const tracks=await input.getTracks(),videoTracks=await input.getVideoTracks(),audioTracks=await input.getAudioTracks();
+  if(videoTracks.length!==1||audioTracks.length>1||tracks.length!==videoTracks.length+audioTracks.length)throw new Error('Overlay export requires one video track and at most one audio track. Multi-track/subtitle files are not supported; the metadata tool can preserve their original encoded data.');
+  const vt=videoTracks[0],at=audioTracks[0]||null;
+  const w=await vt.getDisplayWidth(),h=await vt.getDisplayHeight();
   if(w!==options.width||h!==options.height)throw new Error('Preview orientation differs from encoded video. Please convert the file to a standard MP4 first.');
+  if(w%2||h%2)throw new Error('H.264 export requires even video dimensions. Convert the source to even dimensions first.');
+  const quality=options.quality==='high'?QUALITY_HIGH:QUALITY_MEDIUM;
+  if(!(await canEncodeVideo('avc',{width:w,height:h,quality,latencyMode:'quality'})))throw new Error('This browser cannot encode H.264 MP4 at the original resolution. Try a recent desktop browser or a smaller video.');
   const duration=await input.computeDuration();
-  if(duration>180||file.size>250*1024*1024)throw new Error('For browser memory safety, export videos up to 3 minutes and 250 MB at a time.');
+  if(!Number.isFinite(duration)||duration<=0||duration>180||file.size>250*1024*1024)throw new Error('For browser memory safety, export videos up to 3 minutes and 250 MB at a time.');
   let fps=30;try{const stats=await vt.computePacketStats(120);if(stats.averagePacketRate)fps=stats.averagePacketRate;}catch{}
   const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});
-  const target=new BufferTarget();output=new Output({target,format:new Mp4OutputFormat()});
-  const video=new CanvasSource(c,{codec:'avc',bitrate:options.quality==='high'?QUALITY_HIGH:QUALITY_MEDIUM,keyFrameInterval:2,latencyMode:'quality'});
+  const format=new Mp4OutputFormat(),target=new BufferTarget();output=new Output({target,format});
+  const video=new CanvasSource(c,{codec:'avc',quality,keyFrameInterval:2,latencyMode:'quality'});
   output.addVideoTrack(video);
-  const at=await input.getPrimaryAudioTrack();let audio=null,codecConfig=null;
+  let audio=null,codecConfig=null;
   if(at){
    const codec=await at.getCodec();codecConfig=await at.getDecoderConfig();
-   if(!codec||!codecConfig)throw new Error('Audio codec cannot be passed through safely; convert to AAC before exporting.');
+   if(!codec||!codecConfig||!format.getSupportedAudioCodecs().includes(codec))throw new Error('Audio codec cannot be passed through safely to MP4; convert the source audio to AAC first. No silent output was generated.');
    audio=new EncodedAudioPacketSource(codec);output.addAudioTrack(audio);
   }
-  await output.start();const mask=await alphaFor(box.size);let first=null,last=-1,frames=0;
+  // Keep the relative time offset between the first presentable audio and video packets.
+  const vStart=await vt.getFirstTimestamp(),aStart=at?await at.getFirstTimestamp():vStart;
+  const origin=Math.max(0,Math.min(vStart,aStart));
+  await output.start();const mask=await alphaFor(box.size);let last=-1,frames=0;
   const check=()=>{if(options.signal?.aborted)throw new DOMException('Export cancelled','AbortError');};
   for await(const sample of new VideoSampleSink(vt).samples()){
    try{
-    check();first??=sample.timestamp;
-    const timestamp=Math.max(0,sample.timestamp-first,last+0.000001);
+    check();if(sample.timestamp<0)continue;
+    const timestamp=Math.max(0,sample.timestamp-origin,last+0.000001);
     const dur=sample.duration>0?sample.duration:1/fps;
     sample.draw(ctx,0,0,w,h);
     const patch=ctx.getImageData(box.x,box.y,box.size,box.size);
@@ -40,14 +47,16 @@ export async function renderVideo(file,box,options={}){
    }finally{sample.close();}
    if(frames%8===0)await new Promise(r=>setTimeout(r,0));
   }
+  if(!frames)throw new Error('No presentable video frames were decoded.');
   video.close();
   if(audio){
    let isFirst=true;
    for await(const packet of new EncodedPacketSink(at).packets()){
-    check();const ts=packet.timestamp-(first??0);if(ts<0)continue;
+    check();if(packet.timestamp<0)continue;const ts=Math.max(0,packet.timestamp-origin);
     const next=packet.clone({timestamp:ts});
     await audio.add(next,isFirst?{decoderConfig:codecConfig}:undefined);isFirst=false;
    }
+   if(isFirst)throw new Error('The audio track contained no presentable packets. Export stopped rather than producing a silent MP4.');
    audio.close();
   }
   await output.finalize();if(!target.buffer)throw new Error('No video data was exported.');
