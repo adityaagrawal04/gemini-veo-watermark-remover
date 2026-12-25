@@ -1,6 +1,6 @@
 // Independent WebCodecs/MediaBunny adapter. MediaBunny v1.52.3 (MPL-2.0).
 import {alphaFor,invertPixels} from './engine.js';
-import {createVideoMatcher,constrainFlatEdge} from './video-match.js';
+import {createVideoMatcher,constrainFlatEdge} from './video-match.js?v=40';
 const library=()=>import('../vendor/mediabunny.min.mjs');
 export function videoSupported(){return typeof VideoEncoder!=='undefined'&&typeof VideoDecoder!=='undefined';}
 export async function renderVideo(file,box,options={}){

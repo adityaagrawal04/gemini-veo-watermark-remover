@@ -1,7 +1,8 @@
 // Conservative per-frame visible-overlay alignment for auto video mode.
 // A match must explain both the shape and the brightness of the local patch.
 // No confident candidate => no pixel changes.
-import {alphaFor,clamp} from './engine.js';
+import {alphaFor,clamp,presetFor} from './engine.js';
+import {fitKnownPatch} from './patch-fit.js?v=40';
 const L=(r,g,b)=>Math.min(r,g,b);
 export async function createVideoMatcher(w,h){
  const m=Math.min(w,h), side=Math.min(m,Math.round(m*.36));
@@ -9,6 +10,15 @@ export async function createVideoMatcher(w,h){
  const sc=small.getContext('2d',{willReadFrequently:true});
  const rx=w-side,ry=h-side,ratio=side/n;
  const reference=await alphaFor(96);
+ // Exact common geometries: validate the contour at native resolution before
+ // spending work on a broad search. Does not assume the watermark is present.
+ const known=await Promise.all(['classic','inset','veo','videoCorner'].map(async key=>{const b=presetFor(key,w,h);return {...b,mask:await alphaFor(b.size)};}));
+ function knownMatch(ctx){
+  let best=null;for(const box of known){const pixels=ctx.getImageData(box.x,box.y,box.size,box.size).data;const f=fitKnownPatch(pixels,box.mask,box.size);
+   if(f&&f.score>=.88&&(!best||f.score>best.score)){const {mask,...b}=box;best={...b,gain:f.gain,score:f.score};}}
+  return best;
+ }
+
  function grid(count){
   const points=[];let avg=0;
   for(let j=0;j<count;j++)for(let i=0;i<count;i++){
@@ -73,6 +83,7 @@ export async function createVideoMatcher(w,h){
  }
  function bestOf(now,c){return c&&(!now||c.score>now.score)?c:now;}
  function find(ctx){
+  const exact=knownMatch(ctx);if(exact&&exact.score>=.94){previous=exact;return exact;}
   // Draw only one small corner preview, not the entire full-resolution canvas.
   sc.drawImage(ctx.canvas,rx,ry,side,side,0,0,n,n);
   const rgba=sc.getImageData(0,0,n,n).data,lum=new Float32Array(n*n);
@@ -94,7 +105,7 @@ export async function createVideoMatcher(w,h){
    for(let s=Math.max(5,Math.round(minSize/ratio));s<=Math.round(maxSize/ratio);s+=2)
     for(let y=0;y<=n-s;y+=2)for(let x=0;x<=n-s;x+=2)candidate=bestOf(candidate,edgeEvaluate(lum,n,n,x,y,s,edgesCoarse,.78));
   }
-  if(!candidate){previous=null;return null;}
+  if(!candidate){previous=exact;return exact;}
   const x0=Math.round(rx+candidate.x*ratio),y0=Math.round(ry+candidate.y*ratio),s0=Math.round(candidate.size*ratio),pad=Math.ceil(ratio*4);
   const bx=Math.max(rx,x0-pad),by=Math.max(ry,y0-pad),bw=Math.min(w-bx,s0+2*pad+Math.ceil(ratio*3)),bh=Math.min(h-by,s0+2*pad+Math.ceil(ratio*3));
   const full=ctx.getImageData(bx,by,bw,bh).data,flum=new Float32Array(bw*bh);
@@ -117,19 +128,19 @@ export async function createVideoMatcher(w,h){
    for(let s=Math.max(minSize,s0-delta);s<=Math.min(maxSize,s0+delta);s+=step)
     for(let y=Math.max(0,yy-delta);y<=yy+delta;y+=step)
      for(let x=Math.max(0,xx-delta);x<=xx+delta;x+=step)best=bestOf(best,edgeEvaluate(flum,bw,bh,x,y,s,edgesFine,.82));
-   if(!best||best.score<.82){previous=null;return null;}
+   if(!best||best.score<.82){previous=exact;return exact;}
    let seed=best;
    for(let s=seed.size-step;s<=seed.size+step;s++)
     for(let y=seed.y-step;y<=seed.y+step;y++)
      for(let x=seed.x-step;x<=seed.x+step;x++)best=bestOf(best,edgeEvaluate(flum,bw,bh,x,y,s,edgesFine,.82));
-   previous={x:bx+best.x,y:by+best.y,size:best.size,gain:clamp(best.gain,0,1.5),score:best.score};return previous;
+   previous={x:bx+best.x,y:by+best.y,size:best.size,gain:clamp(best.gain,0,1.5),score:best.score};if(exact&&exact.score>previous.score)previous=exact;return previous;
   }
   const seed=best;best=null;
   for(let s=seed.size-2;s<=seed.size+2;s++)
    for(let y=seed.y-2;y<=seed.y+2;y++)
     for(let x=seed.x-2;x<=seed.x+2;x++)best=bestOf(best,evaluate(flum,bw,bh,x,y,s,detail));
-  if(!best||best.score<.94){previous=null;return null;}
-  previous={x:bx+best.x,y:by+best.y,size:best.size,gain:clamp(best.gain,0,1.5),score:best.score};return previous;
+  if(!best||best.score<.94){previous=exact;return exact;}
+  previous={x:bx+best.x,y:by+best.y,size:best.size,gain:clamp(best.gain,0,1.5),score:best.score};if(exact&&exact.score>previous.score)previous=exact;return previous;
  }
  return {find};
 }

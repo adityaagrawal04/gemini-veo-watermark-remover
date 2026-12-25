@@ -11,12 +11,12 @@ function updateMode(){
  const hash=location.hash;if(hash==='#video')currentVideo=true;else if(hash==='#image')currentVideo=false;const video=currentVideo;
  document.body.classList.toggle('video-page',video);document.body.classList.toggle('image-page',!video);
  const head=document.querySelector('.desk-heading');head.querySelector('h1').textContent=video?'Free Veo & Flow Video Watermark Remover':'Free Gemini Watermark & Logo Remover';
- head.querySelector('p').textContent=video?'Google Flow · Veo · compatible video overlays':'Gemini · Nano Banana · compatible image overlays';
- const upload=document.getElementById('emptyUpload');if(upload)upload.innerHTML='<span class="plus-bubble">+</span> '+(video?'Choose videos':'Choose images');
- const helper=document.querySelector('.desk-upload p');if(helper)helper.textContent=video?'Drag & drop MP4, WebM or MOV':'Drag & drop PNG, JPG or WebP';
+ head.querySelector('h1 + p').textContent=video?'Clean compatible visible overlays in Gemini and Veo clips. Review before downloading.':'Clean compatible visible sparkle overlays from Gemini and Nano Banana images.';
+ const upload=document.getElementById('emptyUpload');if(upload)upload.textContent=video?'Choose video':'Choose image';
+ const helper=document.querySelector('.desk-upload p');if(helper)helper.textContent=video?'MP4, WebM or MOV · up to 250 MB / 3 min':'PNG, JPG or WebP · up to 250 MB / 40 MP';
  const proof=document.getElementById('videoProof');if(proof){proof.hidden=!video;document.getElementById('imageProof').hidden=video;if(video&&!proof.getAttribute('src'))proof.src=proof.dataset.src;if(!video)proof.pause();}
  const desc=document.querySelector('.desk-demo .demo-title');if(desc){desc.querySelector('h2').textContent=video?'Preview a video frame':'Compare before & after';desc.querySelector('p').textContent=video?'Try a short synthetic-overlay clip, then scrub through your own video.':'Preview the correction before exporting your own image.';}
- const sample=document.getElementById('heroDemo');if(sample)sample.innerHTML='<span class="play-dot">▷</span> Try sample '+(video?'video':'image')+' <span>→</span>';
+ const sample=document.getElementById('heroDemo');if(sample)sample.textContent='Try a sample '+(video?'video':'image')+' →';
  const demo=document.getElementById('demo');if(demo)demo.textContent='Use a sample '+(video?'video':'image');
  const label=document.querySelector('.workspace-label div');if(label)label.innerHTML='<span class="online-dot"></span> YOUR WORKSPACE / '+(video?'VIDEO EDITOR':'IMAGE EDITOR');
  for(const a of nav.querySelectorAll('[data-nav]')){const active=a.dataset.nav===(video?'video':'image');a.classList.toggle('active',active);active?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');}
