@@ -39,3 +39,8 @@
 - Three separate tool pages and Privacy are included in production canonical/sitemap generation. The static site check validated links, one H1 per page, unique IDs, expected production sitemap entries and noindex on staging.
 - Actual Chromium screenshots reviewed for image, video and metadata pages. Each fit a 390px viewport without horizontal page overflow; desktop reviewed at 1440px. Repository preview images use only the credited NASA sample or synthetic test metadata.
 - Media remains local while using the tools. Public output contains static website files only. Visual correction remains an approximation; crop is explicit and discards the specified margins.
+
+## V2.5 consumer layout and public support pages
+- All 12 unit tests and nine browser/static regression scripts passed. New landing regression exercised the actual file chooser, confirmed settings reveal after file selection and collapse after clearing, checked five footer destinations and verified all eight pages on a 390px mobile viewport.
+- Actual desktop and mobile screenshots were reviewed for tools and support pages. Proof crops are taken from the application’s own NASA sample comparison with an artificial overlay, not visitor content. Metadata example is clearly illustrative.
+- Public pages contain original project-specific policy text, contact paths through GitHub, rights-reporting links to GitHub documentation and a non-monetary support path. No private contact details or unverified donation link is published.

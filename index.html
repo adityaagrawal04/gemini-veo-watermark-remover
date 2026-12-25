@@ -21,18 +21,21 @@
 <a href="#studio" class="skip">Skip to editor</a>
 <header class="nav">
  <div class="nav-inner">
-  <a class="brand" href="./" aria-label="ClearLayer home"><img src="./assets/icon.svg" width="30" height="30" alt="">ClearLayer</a>
+  <a class="brand" href="./" aria-label="ClearLayer home"><img src="./assets/icon.svg" width="30" height="30" alt="">ClearLayer<span class="brand-dot">.</span></a>
   <nav aria-label="Main navigation"><a class="active" aria-current="page" href="./">Image watermark</a><a href="./video.html">Video watermark</a><a href="./metadata.html">Metadata remover</a></nav>
-  <a class="nav-help" href="#faq">Guides &amp; FAQ</a>
+  <a class="nav-help" href="#faq">Help &amp; FAQ</a>
  </div>
 </header>
 <main class="main">
- <section class="page-intro">
-  <div><span class="eyebrow"><span class="live-dot"></span> FREE · BROWSER-BASED TOOLS</span><h1>Gemini &amp; Nano Banana <em>watermark remover</em></h1><p>Clean compatible visible sparkle logos from images. Try precise overlay correction or trim a marked edge. Your media stays on your device.</p><div class="intro-tags"><span>PNG · JPG · WebP</span><span>No upload</span><span>Up to 2 files</span></div></div>
-  <button id="heroDemo" class="btn outline">Try sample</button>
- </section>
+ <section class="page-intro consumer-intro">
+  <div class="intro-copy"><div class="hero-label"><i></i><span>PRIVATE BY DESIGN</span><span class="label-dot">•</span><span>FREE TO USE</span></div>
+  <h1>Gemini &amp; Nano Banana<br><em>watermark remover.</em></h1>
+  <p>Correct a compatible sparkle logo or trim a marked edge from your own photos. Everything runs right here, in your browser.</p>
+  <div class="trust-line"><span><b>✓</b> No upload</span><span><b>✓</b> No account</span><span><b>✓</b> Up to 2 files</span></div>
+  </div><div class="proof-display"><div class="proof-label"><strong>ACTUAL TOOL COMPARISON</strong><span>Sample image</span></div><div class="proof-photos"><figure><img src="./assets/demo-before.jpg" alt="NASA sample with a test sparkle added"><figcaption><i></i> Before</figcaption></figure><figure><img src="./assets/demo-after.jpg" alt="Same sample after ClearLayer correction"><figcaption><i></i> After</figcaption></figure></div><div class="proof-bottom"><small>NASA / Don Pettit • synthetic test mark</small><button id="heroDemo" class="sample-button">Try this sample <span>→</span></button></div></div>
+  </section>
  <nav class="tool-strip" aria-label="Choose a tool"><a class="tool-tab selected" href="./"><b class="tool-icon violet">▧</b><span><strong>Image watermark remover</strong><small>Gemini · Nano Banana</small></span><i>→</i></a><a class="tool-tab" href="./video.html"><b class="tool-icon blue">▷</b><span><strong>Video watermark remover</strong><small>Veo · Flow · MP4</small></span><i>→</i></a><a class="tool-tab" href="./metadata.html"><b class="tool-icon mint">◎</b><span><strong>Metadata remover</strong><small>EXIF · GPS · container tags</small></span><i>→</i></a></nav>
- <section id="studio" class="studio-section" aria-label="Media editor">
+ <section id="studio" class="studio-section" aria-label="Media editor"><div class="workspace-label"><div><span class="online-dot"></span> IMAGE EDITOR</div><a href="#how">How it works ↓</a></div>
   <div class="studio">
    <aside class="panel controls">
     <div class="panel-title"><div><h2>Files</h2><small><span id="queueCount">0 / 2</span> selected</small></div><button class="text-btn" id="clear">Clear</button></div>
@@ -57,9 +60,9 @@
     <div class="preview-body" id="previewDrop">
      <div class="empty" id="empty">
       <div class="empty-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="5" y="8" width="38" height="32" rx="4" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="18" r="3" stroke="currentColor" stroke-width="2"/><path d="M7 34l11-10 8 7 7-11 9 14" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div>
-      <h3>Drop an image or video</h3><p>Choose up to two files to start.</p>
-      <button id="emptyUpload" class="btn primary">Choose files</button>
-      <small>JPG, PNG, WebP · MP4, WebM, MOV</small>
+      <h3>Drop your photos here</h3><p>Drag and drop or browse files. Add up to two at a time.</p>
+      <button id="emptyUpload" class="btn primary upload-action"><span>↑</span> Choose files</button>
+      <small>JPG, PNG, WebP · MP4, WebM, MOV · Max 250 MB each</small>
      </div>
      <div id="canvasWrap" class="canvas-wrap" hidden>
       <div class="canvas-stage" id="stage"><canvas id="beforeCanvas" aria-label="Original image"></canvas><canvas id="afterCanvas" aria-label="Processed image"></canvas><div id="maskBox"></div><div id="cropBox" hidden></div><div id="divider"><span>‹ ›</span></div><span id="beforeBadge" class="badge before">Before</span><span id="afterBadge" class="badge after">After</span></div>
@@ -84,7 +87,7 @@
    </aside>
   </div>
  </section>
- <aside class="utility-cta"><div><strong>Need to remove EXIF or video metadata instead?</strong><p>Use the separate metadata cleaner without re-encoding the media.</p></div><a href="./metadata.html" class="btn outline">Metadata remover</a></aside>
+ <div class="workflow-strip"><span><b>01</b> Select media</span><i>→</i><span><b>02</b> Choose correction or crop</span><i>→</i><span><b>03</b> Download</span></div><aside class="utility-cta"><div><strong>Need to remove EXIF or video metadata instead?</strong><p>Use the separate metadata cleaner without re-encoding the media.</p></div><a href="./metadata.html" class="btn outline">Metadata remover</a></aside>
  <div class="sponsor-slot" id="sponsorSlot" hidden><span>Advertisement</span><a target="_blank" rel="noopener noreferrer sponsored">Visit our sponsor</a></div>
  <section id="how" class="info-section content-block"><span class="section-kicker">QUICK START</span><h2>How to remove a visible Gemini watermark</h2><div class="info-grid step-grid">
   <article><span class="step-num">01</span><h3>Choose a photo</h3><p>Drag in a JPEG, PNG or WebP you have permission to edit. You can queue a second file or switch to a video.</p></article><article><span class="step-num">02</span><h3>Align the correction</h3><p>Try Detect position and check the magnified comparison. Adjust the mask if needed, or use Crop / strip edge to remove a corner from the composition.</p></article><article><span class="step-num">03</span><h3>Preview and save</h3><p>Compare the original and edited image. Export a PNG for lossless encoding, or choose JPG or WebP for a smaller file. Optionally clean supported descriptive metadata.</p></article>
@@ -106,7 +109,7 @@
   <details><summary>Where can I see the licenses?</summary><p>See the <a href="./LICENSE">MIT license</a> for original application code and <a href="./THIRD-PARTY-NOTICES.md">third-party notices</a> for other components.</p></details>
  </section>
 </main>
-<footer><div class="footer-inner"><a class="brand footer-brand" href="./"><img src="./assets/icon.svg" width="22" height="22" alt="">ClearLayer</a><p>Independent open-source tool. Not affiliated with Google.</p><nav><a href="./privacy.html">Privacy</a><a href="./LICENSE">License</a><a href="./THIRD-PARTY-NOTICES.md">Attribution</a></nav></div></footer>
+<footer class="site-footer"><div class="footer-interior"><div class="footer-brand-block"><a class="brand" href="./"><img src="./assets/icon.svg" width="32" height="32" alt="">ClearLayer<span class="brand-dot">.</span></a><p>Useful media tools, without sending your files away.</p><p class="footer-owner">An open-source project maintained by <a href="https://github.com/adityaagrawal04">Aditya Agrawal</a>.</p><div class="footer-buttons"><a href="https://github.com/adityaagrawal04/gemini-veo-watermark-remover" class="footer-button">GitHub →</a><a href="./contact.html#support" class="footer-button">☆ Support the project</a></div></div><div class="footer-links"><h3>Tools</h3><a href="./">Image watermark remover</a><a href="./video.html">Video watermark remover</a><a href="./metadata.html">Metadata remover</a></div><div class="footer-links"><h3>Project</h3><a href="./about.html">About Us</a><a href="./contact.html">Contact</a><a href="./#faq">Help &amp; FAQ</a><a href="./LICENSE">Open-source license</a></div><div class="footer-links"><h3>Legal</h3><a href="./privacy.html">Privacy Policy</a><a href="./terms-of-service.html">Terms of Service</a><a href="./disclaimer.html">Disclaimer &amp; DMCA</a><a href="./THIRD-PARTY-NOTICES.md">Third-party notices</a></div></div><div class="footer-bottom"><span>© 2026 ClearLayer · Original application code MIT licensed</span><span>Independent project · Not affiliated with Google</span></div></footer>
 <dialog id="sponsorDialog" class="sponsor-dialog"><form method="dialog"><small>Advertisement · Optional</small><h2>Support ClearLayer</h2><p>Your download is ready. Visit our sponsor or continue editing.</p><div class="dialog-actions"><button class="btn outline" value="close">Continue editing</button><a class="btn primary" target="_blank" rel="noopener noreferrer sponsored">Visit sponsor</a></div></form></dialog>
 <script type="module" src="./src/app.js"></script>
 </body>

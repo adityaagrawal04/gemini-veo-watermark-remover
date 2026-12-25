@@ -17,3 +17,5 @@ ClearLayer's original HTML, styling, controller, inverse-compositing implementat
 
 ## Sample photo
 NASA Image and Video Library, ISS072-E-97446: astronaut Don Pettit, long-exposure aurora photograph above Lake Michigan, 24 December 2024. Source record: https://images.nasa.gov/details/iss072e097446 . Medium-resolution source: https://images-assets.nasa.gov/image/iss072e097446/iss072e097446~medium.jpg . Photograph courtesy NASA / Don Pettit; original published NASA media, subject to NASA's image usage guidelines: https://www.nasa.gov/nasa-brand-center/images-and-media/ . No endorsement or affiliation implied. This photo is only a factual sample used to demonstrate the editor by locally adding a known synthetic translucent sparkle; it is not an AI-generated image or an actual Gemini export. It is not covered by ClearLayer's MIT code license.
+
+The two demonstration thumbnails demo-before.jpg and demo-after.jpg are browser-exported crops of the same NASA photo, using an artificial test overlay and ClearLayer’s correction. No visitor media is used for the website examples.

@@ -4,7 +4,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlparse,unquote
 import subprocess,xml.etree.ElementTree as ET
 root=Path(__file__).resolve().parents[1]
-pages=("index.html","video.html","metadata.html","privacy.html")
+pages=("index.html","video.html","metadata.html","privacy.html","about.html","contact.html","terms-of-service.html","disclaimer.html")
 class Page(HTMLParser):
  def __init__(self):super().__init__();self.ids=[];self.links=[];self.h1=0;self.canon=[];self.meta={};self.title=False
  def handle_starttag(self,tag,attrs):
@@ -34,7 +34,7 @@ def build(*args):subprocess.run(["node","scripts/build.mjs",*args],cwd=root,chec
 build("https://example.test/clearlayer")
 for f in pages:check(root/"dist"/f,True)
 sitemap=ET.parse(root/"dist"/"sitemap.xml");urls=[e.text for e in sitemap.findall(".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
-assert urls==["https://example.test/clearlayer/","https://example.test/clearlayer/video.html","https://example.test/clearlayer/metadata.html","https://example.test/clearlayer/privacy.html"]
+assert urls==["https://example.test/clearlayer/"+("" if p=="index.html" else p) for p in pages]
 assert not (root/"dist"/"tests").exists() and not (root/"dist"/"README.md").exists()
 build()
 for f in pages:assert "noindex" in check(root/"dist"/f).meta.get("robots","")

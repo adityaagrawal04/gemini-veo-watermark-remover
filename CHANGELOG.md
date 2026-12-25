@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5.0 — 2026-12-25
+- Consumer-facing drop zone with the actual editor controls revealed only after media is selected.
+- Original visual identity, real before/after crops of a synthetic test mark on the credited NASA sample, responsive layout and complete site footer.
+- About, Contact & support, Privacy Policy, Terms of Service, Disclaimer & DMCA, all linked in footer and sitemap.
+
 ## 2.4.0 — 2026-12-25
 - Color-coded image, video and metadata tools with dedicated crawlable pages and original guides.
 - Optional edge cropping for image and video, explicit output dimensions and per-file settings.

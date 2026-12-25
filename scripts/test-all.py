@@ -11,7 +11,7 @@ env=os.environ.copy();env["CLEARLAYER_URL"]=f"http://127.0.0.1:{server.server_po
 def run(args):subprocess.run(args,cwd=root,env=env,check=True)
 try:
  print("Unit and metadata tests",flush=True);run(["node","--test",*[str(p.relative_to(root)) for p in sorted((root/"tests").glob("*.test.mjs"))]])
- for filename in ["site_check.py","browser_check.py","video_check.py","v2_check.py","edge_check.py","cancel_check.py","tracking_check.py","crop_check.py"]:
+ for filename in ["site_check.py","browser_check.py","video_check.py","v2_check.py","edge_check.py","cancel_check.py","tracking_check.py","crop_check.py","landing_check.py"]:
   print("Running "+filename,flush=True);run([sys.executable,"tests/"+filename])
  print("Complete local audit passed.",flush=True)
 finally:
