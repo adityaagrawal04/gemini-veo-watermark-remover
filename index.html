@@ -41,7 +41,7 @@
     <hr>
     <div class="panel-title"><div><h2>Overlay settings</h2><small>Adjust to match the visible mark</small></div><button class="text-btn" id="reset">Reset</button></div>
     <label for="preset">Model preset</label>
-    <select id="preset"><option value="auto">Auto-scan (experimental)</option><option value="classic">Gemini / Nano Banana · corner</option><option value="inset">Gemini · inset sparkle</option><option value="veo">Veo / Flow · inset sparkle</option><option value="videoCorner">Video · corner sparkle</option></select>
+    <select id="preset"><option value="auto">Auto-scan / frame tracking</option><option value="classic">Gemini / Nano Banana · corner</option><option value="inset">Gemini · inset sparkle</option><option value="veo">Veo / Flow · inset sparkle</option><option value="videoCorner">Video · corner sparkle</option></select>
     <button id="detect" class="btn outline full" disabled>Detect position</button>
     <div class="tuner"><label for="gain">Strength <output id="gainVal">100%</output></label><input id="gain" type="range" min="0" max="150" step="1" value="100">
     <label for="size">Mask size <output id="sizeVal">100%</output></label><input id="size" type="range" min="40" max="180" step="1" value="100">
@@ -84,7 +84,7 @@
  <aside class="utility-cta"><div><strong>Need to remove EXIF or video metadata instead?</strong><p>Use the separate metadata cleaner without re-encoding the media.</p></div><a href="./metadata.html" class="btn outline">Metadata remover</a></aside>
  <div class="sponsor-slot" id="sponsorSlot" hidden><span>Advertisement</span><a target="_blank" rel="noopener noreferrer sponsored">Visit our sponsor</a></div>
  <section id="how" class="info-section"><h2>How the remover works</h2><div class="info-grid">
-  <article><h3>1. Open files</h3><p>Choose up to two supported images or videos that you are authorized to edit.</p></article><article><h3>2. Check the mask</h3><p>Select the matching preset, scan the position or make manual adjustments. Compare the result against the original.</p></article><article><h3>3. Export</h3><p>Download your files separately or together in a ZIP. The selected media never leaves your browser.</p></article>
+  <article><h3>1. Open files</h3><p>Choose up to two supported images or videos that you are authorized to edit.</p></article><article><h3>2. Check the mask</h3><p>Auto video mode checks each frame for a confident match; fixed presets are available for manual alignment. Compare the result against the original.</p></article><article><h3>3. Export</h3><p>Download your files separately or together in a ZIP. The selected media never leaves your browser.</p></article>
  </div><p class="method-note">ClearLayer reverses a known translucent white overlay with <code>original = (observed − 255 × α) / (1 − α)</code>. A mismatched mask, opaque mark or compressed source may prevent accurate recovery.</p></section>
  <section id="faq" class="info-section faq"><h2>Frequently asked questions</h2>
   <details><summary>Is ClearLayer free?</summary><p>Yes. The editor is open source and does not require an account or API key. Optional sponsor links may be shown if the owner enables them.</p></details>

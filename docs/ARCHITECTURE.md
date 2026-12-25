@@ -2,6 +2,7 @@
 
 ClearLayer is buildless at runtime: semantic HTML, CSS and browser JavaScript modules. There is no remote media service, upload endpoint, analytics, server-side key or mandatory third-party script.
 
+- src/video-match.js: independent per-frame corner matching, local contrast and contour confidence checks; adaptive opacity estimate and conservative edge correction on nearly uniform fields. Low-confidence frames are skipped.
 - src/engine.js: preset geometry, reference masks, region-only inverse alpha math and experimental scan. The engine adjusts only selected RGB pixels.
 - src/app.js: two-file queue, per-file output settings, asynchronous token checks, file resource cleanup, local image export and mixed batch.
 - src/video.js: decode, Canvas patch and H.264 encode via MediaBunny and WebCodecs; pass through compatible encoded audio. Preserves relative timing of presentable audio and video; rejects extra unsupported streams. Rotated portrait display dimensions are supported.

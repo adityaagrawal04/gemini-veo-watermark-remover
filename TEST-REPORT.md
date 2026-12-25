@@ -27,3 +27,9 @@
 
 **Boundaries:** synthetic and known locally generated fixtures, not every real Gemini/Veo model variant. One desktop Chromium environment tested, plus simulated mobile viewport; other browsers, codecs, very large files, and unfamiliar containers require additional real-world validation. Website not publicly deployed; indexing cannot be verified until a public URL exists.
 - Additional cancellation regression passed: no partial download, export controls restored; an MP4 with two audio tracks was rejected clearly without creating an incomplete/muted output. The complete runner now includes this sixth regression script.
+
+## V2.3 real-video regression (2026-12-25)
+- The full local suite passed: nine unit tests and seven browser/static regression scripts, including a generated moving-overlay fixture and a clean scene.
+- A private, user-supplied 72.4-second vertical video with a moving visible sparkle was exported through the actual Chromium app. Output retained 1080 × 1920, 30 fps, 2,172 video frames and AAC audio, with video duration 72.400 s and audio duration 72.395 s. The private media and frame captures are not included in this repository.
+- Visual comparison of 72 one-per-second corner samples: the previous fixed-position dark artifacts no longer appear at their original incorrect location; most moving marks are substantially reduced, including many against textured backgrounds. A few difficult, partly clipped or low-confidence marks remain, and faint contours may remain. This is not certified restoration or guaranteed removal in every frame.
+- Auto mode now uses per-frame local matching, an opacity estimate, and a conservative flat-field residual-edge constraint. On uncertain frames it skips the correction rather than blindly applying a stale mask. Fixed presets remain available.

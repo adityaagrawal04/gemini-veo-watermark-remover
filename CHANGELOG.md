@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0 — 2026-12-25
+- Default video mode follows visible overlay placement frame by frame and estimates its strength.
+- Skip low-confidence frames rather than applying a stale fixed mask.
+- Preview and export share the detector; manual presets remain optional.
+- Add a moving-overlay and unmarked-scene browser regression.
+
 ## 2.2.0 — 2026-12-25
 - Block stale preview updates and export during loading; release failed/removed file resources; preserve per-file format and quality.
 - Check unsupported video tracks and dimensions; preserve relative audio/video timing instead of resetting audio to the first video frame.

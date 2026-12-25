@@ -1,0 +1,153 @@
+// Conservative per-frame visible-overlay alignment for auto video mode.
+// A match must explain both the shape and the brightness of the local patch.
+// No confident candidate => no pixel changes.
+import {alphaFor,clamp} from './engine.js';
+const L=(r,g,b)=>Math.min(r,g,b);
+export async function createVideoMatcher(w,h){
+ const m=Math.min(w,h), side=Math.min(m,Math.round(m*.36));
+ const small=document.createElement('canvas');const n=Math.min(side,120);small.width=small.height=n;
+ const sc=small.getContext('2d',{willReadFrequently:true});
+ const rx=w-side,ry=h-side,ratio=side/n;
+ const reference=await alphaFor(96);
+ function grid(count){
+  const points=[];let avg=0;
+  for(let j=0;j<count;j++)for(let i=0;i<count;i++){
+   const u=(i+.5)/count,v=(j+.5)/count;
+   const a=reference[Math.min(95,Math.floor(v*96))*96+Math.min(95,Math.floor(u*96))];
+   points.push({u,v,a});avg+=a;
+  }
+  avg/=points.length;let aa=0;
+  for(const p of points){p.d=p.a-avg;aa+=p.d*p.d;}
+  return {points,avg,aa};
+ }
+ const coarse=grid(7),fine=grid(13),detail=grid(31);
+ // A directional edge check is less sensitive to uneven backgrounds than
+ // whole-patch luminance correlation. Every ray crosses the expected contour.
+ function edgePairs(count){
+  const pairs=[];
+  for(let i=0;i<count;i++){
+   const a=(i+.5)*Math.PI*2/count,dx=Math.cos(a),dy=Math.sin(a);
+   const alphaAt=r=>reference[Math.max(0,Math.min(95,Math.floor((.5+dy*r)*96)))*96+Math.max(0,Math.min(95,Math.floor((.5+dx*r)*96)))];
+   let r=.03;while(r<.51&&alphaAt(r)>.24)r+=.005;
+   const inner=Math.max(.01,r-.05),outer=Math.min(.56,r+.05);
+   const da=alphaAt(inner)-(outer>.5&&Math.abs(dx)>Math.abs(dy)?0:alphaAt(Math.min(.499,outer)));
+   if(da<.22)continue;
+   pairs.push({ix:.5+dx*inner,iy:.5+dy*inner,ox:.5+dx*outer,oy:.5+dy*outer,da});
+  }
+  return pairs;
+ }
+ const edgesCoarse=edgePairs(12),edgesFine=edgePairs(28);
+ function edgeEvaluate(data,width,height,x,y,size,pairs,limit){
+  if(x<0||y<0||x+size>width||y+size>height)return null;
+  let count=0,sum=0,sq=0;
+  const gains=[];
+  for(const p of pairs){
+   const ix=Math.floor(x+p.ix*size),iy=Math.floor(y+p.iy*size),ox=Math.floor(x+p.ox*size),oy=Math.floor(y+p.oy*size);
+   if(Math.min(ix,iy,ox,oy)<0||Math.max(ix,ox)>=width||Math.max(iy,oy)>=height)continue;
+   const inside=data[iy*width+ix],outside=data[oy*width+ox],d=inside-outside;
+   const gain=d/Math.max(5,(255-outside)*p.da);
+   gains.push(gain);
+  }
+  if(gains.length<pairs.length*.9)return null;
+  gains.sort((a,b)=>a-b);
+  const gain=gains[Math.floor(gains.length/2)];
+  if(gain<.13||gain>1.5)return null;
+  const tol=Math.max(.10,gain*.27);
+  for(const g of gains)if(Math.abs(g-gain)<=tol){count++;sum+=g;sq+=g*g;}
+  if(count<gains.length*limit)return null;
+  const score=(count/gains.length)*.85+.15*(1-Math.min(1,Math.sqrt(Math.max(0,sq/count-(sum/count)**2))/tol));
+  return {x,y,size,gain,score};
+ }
+ const minSize=Math.max(6,Math.round(m*.035)),maxSize=Math.min(side,Math.round(m*.105));
+ let previous=null;
+ function evaluate(data,width,height,x,y,size,g){
+  if(x<0||y<0||x+size>width||y+size>height)return null;
+  let sum=0,sq=0,cross=0;
+  for(const p of g.points){let l=data[Math.floor(y+p.v*size)*width+Math.floor(x+p.u*size)];sum+=l;sq+=l*l;cross+=p.d*l;}
+  const count=g.points.length,variance=sq-sum*sum/count;
+  if(variance<36||cross<=0)return null;
+  const slope=cross/g.aa,background=sum/count-g.avg*slope;
+  const gain=slope/Math.max(8,255-background),score=cross/Math.sqrt(g.aa*variance);
+  if(!Number.isFinite(gain)||gain<.10||gain>1.65||background<-10||background>248||slope<9)return null;
+  return {x,y,size,gain,score};
+ }
+ function bestOf(now,c){return c&&(!now||c.score>now.score)?c:now;}
+ function find(ctx){
+  // Draw only one small corner preview, not the entire full-resolution canvas.
+  sc.drawImage(ctx.canvas,rx,ry,side,side,0,0,n,n);
+  const rgba=sc.getImageData(0,0,n,n).data,lum=new Float32Array(n*n);
+  for(let i=0;i<lum.length;i++)lum[i]=L(rgba[i*4],rgba[i*4+1],rgba[i*4+2]);
+  let candidate=null;
+  if(previous){
+   const x=Math.round((previous.x-rx)/ratio),y=Math.round((previous.y-ry)/ratio),s=Math.round(previous.size/ratio);
+   for(let ds=-1;ds<=1;ds++)for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++)candidate=bestOf(candidate,evaluate(lum,n,n,x+dx,y+dy,s+ds,coarse));
+  }
+  if(!candidate||candidate.score<.91){
+   candidate=null;
+   for(let s=Math.max(5,Math.round(minSize/ratio));s<=Math.round(maxSize/ratio);s+=2){
+    for(let y=0;y<=n-s;y+=2)for(let x=0;x<=n-s;x+=2)candidate=bestOf(candidate,evaluate(lum,n,n,x,y,s,coarse));
+   }
+  }
+  
+  if(!candidate||candidate.score<.80){
+   candidate=null;
+   for(let s=Math.max(5,Math.round(minSize/ratio));s<=Math.round(maxSize/ratio);s+=2)
+    for(let y=0;y<=n-s;y+=2)for(let x=0;x<=n-s;x+=2)candidate=bestOf(candidate,edgeEvaluate(lum,n,n,x,y,s,edgesCoarse,.78));
+  }
+  if(!candidate){previous=null;return null;}
+  const x0=Math.round(rx+candidate.x*ratio),y0=Math.round(ry+candidate.y*ratio),s0=Math.round(candidate.size*ratio),pad=Math.ceil(ratio*4);
+  const bx=Math.max(rx,x0-pad),by=Math.max(ry,y0-pad),bw=Math.min(w-bx,s0+2*pad+Math.ceil(ratio*3)),bh=Math.min(h-by,s0+2*pad+Math.ceil(ratio*3));
+  const full=ctx.getImageData(bx,by,bw,bh).data,flum=new Float32Array(bw*bh);
+  for(let i=0;i<flum.length;i++)flum[i]=L(full[i*4],full[i*4+1],full[i*4+2]);
+  let best=null;
+  const xx=x0-bx,yy=y0-by,step=Math.max(1,Math.round(ratio/2)),delta=Math.ceil(ratio*2);
+  for(let s=Math.max(minSize,s0-delta);s<=Math.min(maxSize,s0+delta);s+=step)
+   for(let y=Math.max(0,yy-delta);y<=yy+delta;y+=step)
+    for(let x=Math.max(0,xx-delta);x<=xx+delta;x+=step)best=bestOf(best,evaluate(flum,bw,bh,x,y,s,fine));
+  if(best){
+   const old=best;
+   for(let s=old.size-step;s<=old.size+step;s++)
+    for(let y=old.y-step;y<=old.y+step;y++)
+     for(let x=old.x-step;x<=old.x+step;x++)best=bestOf(best,evaluate(flum,bw,bh,x,y,s,fine));
+  }
+  if(!best||best.score<.94){
+   // Conservative fallback: require consistent color contrast along most
+   // of the actual star contour, not just a bright area or the prior location.
+   best=null;
+   for(let s=Math.max(minSize,s0-delta);s<=Math.min(maxSize,s0+delta);s+=step)
+    for(let y=Math.max(0,yy-delta);y<=yy+delta;y+=step)
+     for(let x=Math.max(0,xx-delta);x<=xx+delta;x+=step)best=bestOf(best,edgeEvaluate(flum,bw,bh,x,y,s,edgesFine,.82));
+   if(!best||best.score<.82){previous=null;return null;}
+   let seed=best;
+   for(let s=seed.size-step;s<=seed.size+step;s++)
+    for(let y=seed.y-step;y<=seed.y+step;y++)
+     for(let x=seed.x-step;x<=seed.x+step;x++)best=bestOf(best,edgeEvaluate(flum,bw,bh,x,y,s,edgesFine,.82));
+   previous={x:bx+best.x,y:by+best.y,size:best.size,gain:clamp(best.gain,0,1.5),score:best.score};return previous;
+  }
+  const seed=best;best=null;
+  for(let s=seed.size-2;s<=seed.size+2;s++)
+   for(let y=seed.y-2;y<=seed.y+2;y++)
+    for(let x=seed.x-2;x<=seed.x+2;x++)best=bestOf(best,evaluate(flum,bw,bh,x,y,s,detail));
+  if(!best||best.score<.94){previous=null;return null;}
+  previous={x:bx+best.x,y:by+best.y,size:best.size,gain:clamp(best.gain,0,1.5),score:best.score};return previous;
+ }
+ return {find};
+}
+
+// On an almost uniform surrounding field only, constrain residual edge
+// overshoot from integer scaling. No texture synthesis or fill on detail.
+export function constrainFlatEdge(pixels,alpha){
+ const side=Math.round(Math.sqrt(alpha.length));if(side<8)return;
+ const ref=[0,0,0];let n=0;
+ // Sample a broad set of unmasked, low-alpha locations, excluding the contour.
+ function clear(i){if(alpha[i]>.001)return false;const x=i%side,y=Math.floor(i/side);
+  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&xx<side&&yy>=0&&yy<side&&alpha[yy*side+xx]>.02)return false;}return true;}
+ for(let i=0;i<alpha.length;i+=3)if(clear(i)){n++;for(let k=0;k<3;k++)ref[k]+=pixels[4*i+k];}
+ if(n<30)return;for(let k=0;k<3;k++)ref[k]/=n;
+ let outliers=0;for(let i=0;i<alpha.length;i+=3)if(clear(i)&&ref.some((v,k)=>Math.abs(pixels[4*i+k]-v)>6))outliers++;
+ if(outliers>n*.025)return;
+ for(let i=0;i<alpha.length;i++){
+  if(clear(i))continue;
+  for(let k=0;k<3;k++)pixels[4*i+k]=Math.round(clamp(pixels[4*i+k],ref[k]-4,ref[k]+4));
+ }
+}

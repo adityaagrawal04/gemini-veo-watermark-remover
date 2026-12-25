@@ -1,5 +1,6 @@
 // Independent WebCodecs/MediaBunny adapter. MediaBunny v1.52.3 (MPL-2.0).
 import {alphaFor,invertPixels} from './engine.js';
+import {createVideoMatcher,constrainFlatEdge} from './video-match.js';
 const library=()=>import('../vendor/mediabunny.min.mjs');
 export function videoSupported(){return typeof VideoEncoder!=='undefined'&&typeof VideoDecoder!=='undefined';}
 export async function renderVideo(file,box,options={}){
@@ -32,7 +33,7 @@ export async function renderVideo(file,box,options={}){
   // Keep the relative time offset between the first presentable audio and video packets.
   const vStart=await vt.getFirstTimestamp(),aStart=at?await at.getFirstTimestamp():vStart;
   const origin=Math.max(0,Math.min(vStart,aStart));
-  await output.start();const mask=await alphaFor(box.size);let last=-1,frames=0;
+  await output.start();const matcher=options.autoMatch&&box.gain>0?await createVideoMatcher(w,h):null;const mask=await alphaFor(box.size);let last=-1,frames=0;
   const check=()=>{if(options.signal?.aborted)throw new DOMException('Export cancelled','AbortError');};
   for await(const sample of new VideoSampleSink(vt).samples()){
    try{
@@ -40,8 +41,9 @@ export async function renderVideo(file,box,options={}){
     const timestamp=Math.max(0,sample.timestamp-origin,last+0.000001);
     const dur=sample.duration>0?sample.duration:1/fps;
     sample.draw(ctx,0,0,w,h);
-    const patch=ctx.getImageData(box.x,box.y,box.size,box.size);
-    invertPixels(patch.data,mask,box.gain);ctx.putImageData(patch,box.x,box.y);
+    const candidate=matcher?matcher.find(ctx):options.autoMatch?null:box;
+    if(candidate?.gain>0){const patch=ctx.getImageData(candidate.x,candidate.y,candidate.size,candidate.size);
+     const a=matcher?await alphaFor(candidate.size):mask;invertPixels(patch.data,a,matcher?candidate.gain*box.gain:candidate.gain);if(matcher&&candidate.score>.975&&box.gain===1)constrainFlatEdge(patch.data,a);ctx.putImageData(patch,candidate.x,candidate.y);}
     await video.add(timestamp,dur);last=timestamp;frames++;
     options.onProgress?.(Math.min(.94,duration?timestamp/duration*.94:0));
    }finally{sample.close();}

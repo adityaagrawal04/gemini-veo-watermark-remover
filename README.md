@@ -3,7 +3,7 @@
 **A fast, browser-based editor for compatible visible AI overlays and a separate photo/video metadata remover.** Clean your own Google Gemini, Nano Banana, Flow and Veo media locally, compare the original and result, and export at the original resolution. No uploads, account, paid API or installed app required.
 
 [![MIT license](https://img.shields.io/badge/Original%20code-MIT-2859b8)](LICENSE)
-[![Version 2.2](https://img.shields.io/badge/version-2.2-2859b8)](CHANGELOG.md)
+[![Version 2.3](https://img.shields.io/badge/version-2.3-2859b8)](CHANGELOG.md)
 [![Local processing](https://img.shields.io/badge/processing-browser%20only-475569)](docs/ARCHITECTURE.md)
 [![QA report](https://img.shields.io/badge/tests-local%20audit-15803d)](TEST-REPORT.md)
 
@@ -11,7 +11,7 @@
 
 ![Actual ClearLayer desktop image editor, split comparison and full-resolution export settings](docs/editor-preview.jpg)
 
-> Actual browser capture. The sample uses a credited NASA photo with an artificial translucent test overlay applied locally; it is not a Gemini output. ClearLayer is independent and not affiliated with Google or NASA.
+> Actual browser capture of the V2.2 editor. The sample uses a credited NASA photo with an artificial translucent test overlay applied locally; it is not a Gemini output. ClearLayer is independent and not affiliated with Google or NASA.
 
 ## Quick start
 
@@ -34,7 +34,7 @@ Click **Try sample**, or open your own files. Choose **Metadata remover** in the
 | Image editing | PNG, JPEG and WebP input; original-resolution PNG, JPEG or WebP output |
 | Video editing | MP4, WebM and MOV input when browser codecs permit; H.264 MP4 output |
 | Batch workflow | Up to two mixed photo/video files; individual download or one ZIP |
-| Visible overlay matching | Model presets, experimental position scan, strength, size and XY adjustment |
+| Visible overlay matching | Per-frame video alignment and confidence-based skipping; manual presets and image scan |
 | Inspection | Before/after split, magnified mask detail, video-frame seek |
 | Metadata remover | Separate JPEG, PNG, WebP, MP4 and MOV cleaner; no media re-encoding |
 | Privacy | Browser-local processing with restrictive CSP; no analytics or upload endpoint |
@@ -62,7 +62,7 @@ Remove recognized personal/descriptive fields without re-encoding photos or vide
 - Maximum two files, 250 MB each; overlay preview up to 40 megapixels; video up to 180 seconds.
 - Overlay video export requires one video track, at most one compatible audio track, supported even display dimensions and H.264 encoding at that resolution. Extra tracks/subtitles are not silently discarded.
 - Unsupported codecs, corrupt headers or dimensions show an error. If MP4 cannot keep an audio track, export stops rather than silently muting it.
-- Auto-scan gives an experimental match score, not certainty. A low-confidence scan sets removal strength to zero. Inspect manually before export.
+- Auto video mode follows changing overlay position frame by frame and skips low-confidence or unmarked frames. The strength slider scales estimated opacity; change to a fixed preset for manual tuning. Image auto-scan remains experimental. Inspect previews and exported results.
 - A different logo, clipping, compression, opacity or mask error can prevent accurate recovery. MP4 is re-encoded; no zero-loss restoration guarantee is made.
 
 ## How it works
@@ -132,3 +132,4 @@ ClearLayer’s original application code is licensed under [MIT](LICENSE). Third
 Use only media you own or have permission to edit. Respect copyright, platform terms and AI disclosure requirements.
 
 [Report a bug](https://github.com/adityaagrawal04/clearlayer/issues) · [Changelog](CHANGELOG.md) · [Contribute](CONTRIBUTING.md)
+
