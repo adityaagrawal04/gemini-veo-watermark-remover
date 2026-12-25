@@ -15,6 +15,7 @@ with sync_playwright() as p,tempfile.TemporaryDirectory() as d:
  chooser.value.set_files(fixture)
  page.locator('#export:not([disabled])').wait_for()
  assert page.locator('.controls').is_visible()
+ assert page.locator('.file-tile img').count()==1 and '320 × 240' in page.locator('.file-details small').inner_text()
  page.locator('#clear').click();assert not page.locator('.controls').is_visible()
  assert page.locator('#emptyUpload').is_visible()
  expected={'About Us':'/about.html','Contact':'/contact.html','Privacy Policy':'/privacy.html','Terms of Service':'/terms-of-service.html','Disclaimer & DMCA':'/disclaimer.html'}

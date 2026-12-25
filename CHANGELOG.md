@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.6.0 — 2026-12-25
+- Pastel lilac, blush, honey and mint palette with charcoal preview, soft rounded tabs and pill controls.
+- File queue displays local thumbnails, sizes and actual dimensions for loaded assets.
+- Mobile support pages wrap navigation cleanly; the upload action remains prominent.
+
 ## 2.5.0 — 2026-12-25
 - Consumer-facing drop zone with the actual editor controls revealed only after media is selected.
 - Original visual identity, real before/after crops of a synthetic test mark on the credited NASA sample, responsive layout and complete site footer.

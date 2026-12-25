@@ -3,7 +3,7 @@
 **A fast, browser-based editor for compatible visible AI overlays and a separate photo/video metadata remover.** Clean your own Google Gemini, Nano Banana, Flow and Veo media locally, compare the original and result, and export at the original resolution. No uploads, account, paid API or installed app required.
 
 [![MIT license](https://img.shields.io/badge/Original%20code-MIT-2859b8)](LICENSE)
-[![Version 2.5](https://img.shields.io/badge/version-2.5-2859b8)](CHANGELOG.md)
+[![Version 2.6](https://img.shields.io/badge/version-2.6-2859b8)](CHANGELOG.md)
 [![Local processing](https://img.shields.io/badge/processing-browser%20only-475569)](docs/ARCHITECTURE.md)
 [![QA report](https://img.shields.io/badge/tests-local%20audit-15803d)](TEST-REPORT.md)
 
@@ -13,7 +13,7 @@
 
 ![Actual ClearLayer desktop image editor, split comparison and full-resolution export settings](docs/editor-preview.jpg)
 
-> Actual browser capture of the ClearLayer 2.5 editor. The sample uses a credited NASA photo with an artificial translucent test overlay applied locally; it is not a Gemini output. ClearLayer is independent and not affiliated with Google or NASA.
+> Actual browser capture of the ClearLayer 2.6 editor. The sample uses a credited NASA photo with an artificial translucent test overlay applied locally; it is not a Gemini output. ClearLayer is independent and not affiliated with Google or NASA.
 
 ## Quick start
 

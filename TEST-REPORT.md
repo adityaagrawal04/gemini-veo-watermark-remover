@@ -44,3 +44,8 @@
 - All 12 unit tests and nine browser/static regression scripts passed. New landing regression exercised the actual file chooser, confirmed settings reveal after file selection and collapse after clearing, checked five footer destinations and verified all eight pages on a 390px mobile viewport.
 - Actual desktop and mobile screenshots were reviewed for tools and support pages. Proof crops are taken from the application’s own NASA sample comparison with an artificial overlay, not visitor content. Metadata example is clearly illustrative.
 - Public pages contain original project-specific policy text, contact paths through GitHub, rights-reporting links to GitHub documentation and a non-monetary support path. No private contact details or unverified donation link is published.
+
+## V2.6 visual theme and local thumbnail audit
+- All 12 unit tests and nine regression scripts passed. Landing regression now checks the local file thumbnail and true source dimensions in the queue.
+- Desktop and 390px mobile layouts reviewed; support navigation wraps with no horizontal overflow. The visible-light pastel theme, charcoal workspace and pink/yellow/mint roles are original design adaptations; no reference screenshots or third-party UI assets are embedded.
+- Thumbnails are generated in browser memory from already-selected media and are not sent over the network. Prior privacy, frame tracking, crop, metadata and cancellation tests remain green.
