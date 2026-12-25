@@ -253,3 +253,10 @@ body.watermark-page:not(.has-files) .preview-body .empty{background:#fdf9fd;bord
  .tool-strip{margin-top:3px;margin-bottom:9px}
  .tool-tab,.tool-tab.selected,.video-page .tool-tab.selected,.metadata-page .tool-tab.selected{min-height:64px}
 }
+
+/* One export state and a numerical, accessible progress indicator. */
+.export-progress{grid-column:1/-1;order:5;width:100%;min-width:0;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface,#fff);box-sizing:border-box}
+.export-progress[hidden]{display:none!important}.progress-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:600}.progress-heading strong{font-variant-numeric:tabular-nums;color:var(--accent);white-space:nowrap}
+.export-progress progress{display:block;width:100%;height:10px;margin:10px 0;accent-color:var(--accent)}.export-progress small{display:block;font-size:12px;line-height:1.4;overflow-wrap:anywhere;color:var(--muted)}
+.export-progress[data-state=error]{border-color:#b95747}.export-progress[data-state=error] small,.export-progress[data-state=error] .progress-heading{color:var(--danger,#b03a2e)}.export-progress[data-state=complete] .progress-heading strong{color:#16805e}
+.export-progress .btn{margin-top:10px;width:100%}.export-progress [hidden]{display:none!important}

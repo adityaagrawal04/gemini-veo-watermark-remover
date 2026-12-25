@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f5f6f8">
 <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./styles.css?v=52">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"ClearLayer","applicationCategory":"MultimediaApplication","operatingSystem":"Web browser","browserRequirements":"Modern browser; WebCodecs for MP4 export","description":"Client-side editor for compatible visible AI image and video overlays.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 </head>
 <body class="watermark-page video-page">
@@ -78,10 +78,10 @@
     <div class="panel-title"><div><h2>Export</h2><small id="exportHint">Keep original resolution</small></div></div>
     <div class="export-card"><strong id="exportName">No file selected</strong><small id="exportDetails">Choose a file to enable export.</small></div>
     <label for="format">Output format</label><select id="format"><option value="image/png">PNG · lossless encoding</option><option value="image/jpeg">JPEG · compact</option><option value="image/webp">WebP · compact</option></select>
-    <div id="videoQualityWrap" class="quality-settings" hidden><label for="videoQuality">Video encoding</label><select id="videoQuality"><option value="balanced">Balanced</option><option value="high">High quality</option></select></div>
+    <div id="videoQualityWrap" class="quality-settings" hidden><label for="videoQuality">Video encoding</label><select id="videoQuality"><option value="fast">Fast · smaller file</option><option value="balanced">Balanced</option><option value="high">High quality</option></select></div>
     <div id="qualityWrap" class="quality-settings" hidden><label for="quality">Encoding quality <output id="qualityVal">95%</output></label><input id="quality" type="range" min="50" max="100" value="95"></div>
     <label class="strip-check"><input id="stripMeta" type="checkbox"> Also clean supported metadata</label><button id="export" class="btn primary full" disabled>Download result</button><button id="batch" class="btn outline full" disabled>Download both as ZIP</button>
-    <progress id="progress" max="1" value="0" hidden></progress><button id="cancel" class="btn outline full" hidden>Cancel export</button>
+    <div id="progressWrap" class="export-progress" hidden><div class="progress-heading"><span id="progressPhase" role="status">Preparing</span><strong id="progressPercent">0%</strong></div><progress id="progress" max="1" value="0" aria-label="Overall export progress"></progress><small id="progressTime"></small><button id="cancel" class="btn outline full" hidden>Cancel export</button><button id="recoverExport" class="btn outline full" hidden>Download encoded MP4 (metadata unchanged)</button></div>
     <p class="fine">Review each file before exporting. Batch uses each file’s settings and processes files sequentially.</p><p class="fine">Video is re-encoded. Compatible audio tracks are retained.</p>
     <div class="privacy-note"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.7"/></svg><div><strong>Local processing</strong><small id="adNotice">No file uploads or active ads.</small></div></div>
    </aside>
@@ -111,6 +111,6 @@
 </main>
 <footer class="site-footer"><div class="footer-interior"><div class="footer-brand-block"><a class="brand" href="./"><img src="./assets/icon.svg" width="32" height="32" alt="">ClearLayer<span class="brand-dot">.</span></a><p>Useful media tools, without sending your files away.</p><p class="footer-owner">An open-source project maintained by <a href="https://github.com/adityaagrawal04">Aditya Agrawal</a>.</p><div class="footer-buttons"><a href="https://github.com/adityaagrawal04/gemini-veo-watermark-remover" class="footer-button">GitHub →</a><a href="./contact.html#support" class="footer-button">☆ Support the project</a></div></div><div class="footer-links"><h3>Tools</h3><a href="./">Image watermark remover</a><a href="./video.html">Video watermark remover</a><a href="./metadata.html">Metadata remover</a></div><div class="footer-links"><h3>Project</h3><a href="./about.html">About Us</a><a href="./contact.html">Contact</a><a href="./#faq">Help &amp; FAQ</a><a href="./LICENSE">Open-source license</a></div><div class="footer-links"><h3>Legal</h3><a href="./privacy.html">Privacy Policy</a><a href="./terms-of-service.html">Terms of Service</a><a href="./disclaimer.html">Disclaimer &amp; DMCA</a><a href="./THIRD-PARTY-NOTICES.md">Third-party notices</a></div></div><div class="footer-bottom"><span>© 2026 ClearLayer · Original application code MIT licensed</span><span>Independent project · Not affiliated with Google</span></div></footer>
 <dialog id="sponsorDialog" class="sponsor-dialog"><form method="dialog"><small>Advertisement · Optional</small><h2>Support ClearLayer</h2><p>Your download is ready. Visit our sponsor or continue editing.</p><div class="dialog-actions"><button class="btn outline" value="close">Continue editing</button><a class="btn primary" target="_blank" rel="noopener noreferrer sponsored">Visit sponsor</a></div></form></dialog>
-<script type="module" src="./src/app.js"></script>
+<script type="module" src="./src/app.js?v=52"></script>
 </body>
 </html>
