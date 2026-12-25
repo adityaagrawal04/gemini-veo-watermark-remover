@@ -1,6 +1,6 @@
-import {cleanMetadata,inspectMetadata} from './metadata.js';
+import {cleanMetadata,inspectMetadata} from './metadata.js?v=31';
 import {zipFiles,download} from './zip.js';
-import {initSponsor} from './sponsor.js';
+import {initSponsor} from './sponsor.js?v=31';
 const $=id=>document.getElementById(id);
 let queue=[],results=[],busy=false,inspecting=false;const maxFile=250*1048576,maxBatch=500*1048576;
 const status=(text,kind='')=>{$('metaStatus').textContent=text;$('metaStatus').dataset.kind=kind;};
@@ -21,7 +21,7 @@ async function add(files){
  let bytes=queue.reduce((n,x)=>n+x.file.size,0),skipped=files.length-valid.length;const added=[];
  for(const f of valid){if(f.size>maxFile||bytes+f.size>maxBatch){skipped++;continue;}const x={file:f};queue.push(x);added.push(x);bytes+=f.size;}
  if(!added.length){status('Batch memory limit reached. Use files up to 250 MB and 500 MB total.','error');return;}
- inspecting=true;results=[];$('metaResults').replaceChildren();refresh();
+ inspecting=true;results=[];$('metaResults').replaceChildren();refresh();$('metadata-tool').scrollIntoView({behavior:'smooth',block:'start'});
  for(const [i,x] of added.entries()){status('Inspecting '+(i+1)+' / '+added.length+' locally…');try{x.inspection=await inspectMetadata(x.file);}catch(e){x.error=e.message||String(e);}refresh();}
  inspecting=false;refresh();status('Inspection complete. Review detected fields before cleaning.'+(skipped?' '+skipped+' unsupported or oversized file(s) skipped.':''));
 }

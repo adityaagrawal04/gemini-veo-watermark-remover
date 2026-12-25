@@ -2,7 +2,7 @@ import {presetFor,boxFor,alphaFor,processRegion,blendPixels,invertPixels,detect}
 import {createVideoMatcher,constrainFlatEdge} from './video-match.js';
 import {cropBox} from './crop.js';
 import {zipFiles,download} from './zip.js';
-import {initSponsor,maybeOfferSponsor} from './sponsor.js';
+import {initSponsor,maybeOfferSponsor} from './sponsor.js?v=31';
 const $=id=>document.getElementById(id);
 const before=$('beforeCanvas'),after=$('afterCanvas'),stage=$('stage');
 const bctx=before.getContext('2d',{willReadFrequently:true}),actx=after.getContext('2d',{willReadFrequently:true});
@@ -84,7 +84,7 @@ async function exportImage(item,mime,quality){
  await prepare(item);const c=document.createElement('canvas'),crop=isCrop(item)?getCrop(item):null;c.width=crop?.width||item.w;c.height=crop?.height||item.h;const ctx=c.getContext('2d',{willReadFrequently:true});if(crop)ctx.drawImage(item.bitmap,crop.x,crop.y,crop.width,crop.height,0,0,crop.width,crop.height);else{ctx.drawImage(item.bitmap,0,0);await processRegion(ctx,boxFor(item.base,item.w,item.h,item.settings));}
  const blob=await new Promise(r=>c.toBlob(r,mime,quality));if(!blob||blob.type!==mime)throw new Error('Browser cannot export this image format. Try PNG.');c.width=1;return blob;
 }
-async function maybeStrip(item,blob,mime){if(!item.stripMeta)return blob;const {cleanMetadata}=await import('./metadata.js');return (await cleanMetadata(new File([blob],nameFor(item,mime),{type:mime}))).blob;}
+async function maybeStrip(item,blob,mime){if(!item.stripMeta)return blob;const {cleanMetadata}=await import('./metadata.js?v=31');return (await cleanMetadata(new File([blob],nameFor(item,mime),{type:mime}))).blob;}
 function busy(flag){if(flag){aborter=new AbortController();$('progress').hidden=false;$('progress').value=0;$('cancel').hidden=false;}else{aborter=null;$('progress').hidden=true;$('cancel').hidden=true;}queue();}
 async function doExport(){if(!current?.ready||aborter||loading)return;const item=current,mime=$('format').value;busy(true);status('Preparing local export…');
  try{let blob;if(item.kind==='image'){blob=await exportImage(item,mime,Number($('quality').value)/100);}else{const {renderVideo}=await import('./video.js');blob=await renderVideo(item.file,boxFor(item.base,item.w,item.h,item.settings),{width:item.w,height:item.h,quality:$('videoQuality').value,autoMatch:autoVideo(item),crop:isCrop(item)?getCrop(item):null,signal:aborter.signal,onProgress:p=>{$('progress').value=p;status('Encoding locally · '+Math.round(p*100)+'%');}});}

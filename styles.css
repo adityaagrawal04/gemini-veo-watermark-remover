@@ -444,3 +444,4 @@ body.metadata-page:not(.dark-theme){background:#f1f4f1;background-image:linear-g
 .global-nav .nav-inner{box-sizing:border-box}
 @media(max-width:950px){.global-nav nav a[data-nav="support"]{display:block}}
 @media(min-width:951px){.global-nav nav a[data-nav="support"]{display:none}}
+#studio,#metadata-tool,#file-desk,#faq,#how{scroll-margin-top:84px}
