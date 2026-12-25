@@ -675,3 +675,16 @@ body.watermark-page,body.metadata-page{background:var(--ref-bg)}
 .has-files .export .ref-format [hidden]{display:none!important}
 @media(max-width:850px){.has-files .export .ref-format .advanced-inner{padding:0;gap:8px 10px}.has-files .export .panel-title{margin-bottom:2px}.has-files .export{gap:7px;padding:14px}.has-files .export .fine{margin:0}}
 @media(max-width:360px){.has-files .export .ref-format select{font-size:11px;padding:5px 4px}}
+
+/* ClearLayer local-processing trust notice: visible before choosing files and during editing. */
+.cl-trust-banner{display:flex;align-items:center;gap:12px;width:min(100%,768px);box-sizing:border-box;background:#e9f8f0;border:1px solid #b8dfc8;border-radius:12px;padding:12px 15px;color:#176746;text-align:left;margin:0 auto 16px;box-shadow:0 2px 4px #17482c08}
+.cl-trust-banner svg{width:23px;height:23px;flex:0 0 23px;color:inherit}
+.cl-trust-banner strong,.cl-trust-banner small{display:block}
+.cl-trust-banner strong{font-size:15px;font-weight:750;line-height:1.25}
+.cl-trust-banner small{font-size:13px;font-weight:500;line-height:1.4;margin-top:3px;color:#256b50}
+.cl-hero-trust{width:fit-content;max-width:100%;margin:0 auto 18px}
+.cl-workspace-trust,.cl-meta-trust{width:100%;max-width:none;margin:0 0 14px}
+.cl-meta-trust{grid-column:1/-1}
+.dark-theme .cl-trust-banner{background:#173b2e;border-color:#336b52;color:#b8f2d5}
+.dark-theme .cl-trust-banner small{color:#d4eddf}
+@media(max-width:600px){.cl-trust-banner{padding:11px 12px;gap:9px;border-radius:10px}.cl-trust-banner strong{font-size:14px}.cl-trust-banner small{font-size:12px}.cl-hero-trust{margin-bottom:16px}.cl-workspace-trust{margin-bottom:8px}}
