@@ -27,7 +27,7 @@ export async function canEncodeVideo(codec,config){f().probe.push(config);return
 const hook=registerHooks({resolve(specifier,context,next){
  if(specifier.endsWith('/vendor/mediabunny.min.mjs'))return {url:'data:text/javascript,'+encodeURIComponent(mock),shortCircuit:true};
  if(specifier==='./engine.js'&&context.parentURL?.endsWith('/src/video.js'))return {url:'data:text/javascript,export const alphaFor=async()=>new Float32Array(1),invertPixels=()=>{}',shortCircuit:true};
- if(specifier.startsWith('./video-match.js')&&context.parentURL?.endsWith('/src/video.js'))return {url:'data:text/javascript,export const createVideoMatcher=async()=>null,constrainFlatEdge=()=>{}',shortCircuit:true};
+ if(specifier.startsWith('./video-match.js')&&context.parentURL?.endsWith('/src/video.js'))return {url:'data:text/javascript,export const createVideoMatcher=async()=>null,constrainFlatEdge=()=>{},videoSearchRegion=()=>({x:0,y:0,size:96})',shortCircuit:true};
  return next(specifier,context);
 }});
 const {renderVideo}=await import('../src/video.js');
