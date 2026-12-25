@@ -18,21 +18,23 @@ function geometry(alpha,size){
  }
  geometryCache.set(alpha,points);return points;
 }
-export function fitKnownPatch(rgba,alpha,size){
+export function fitKnownPatch(rgba,alpha,size,options={}){
  if(size<12||rgba.length!==size*size*4||alpha.length!==size*size)return null;
  const samples=[],sectors=new Array(8).fill(0),points=geometry(alpha,size);
+ const validWidth=options.validWidth??size,validHeight=options.validHeight??size,clipped=validWidth!==size||validHeight!==size;
  const l=i=>Math.min(rgba[i*4],rgba[i*4+1],rgba[i*4+2]);
  for(const p of points){
+  if(clipped&&(p.lo%size>=validWidth||p.hi%size>=validWidth||Math.floor(p.lo/size)>=validHeight||Math.floor(p.hi/size)>=validHeight))continue;
   const raw=(l(p.hi)-l(p.lo))/p.delta/Math.max(24,255-l(p.base));
   const t=raw/(1+p.min*raw);if(Number.isFinite(t))samples.push({t,sector:p.sector});
  }
  if(samples.length<18)return null;
  const sorted=samples.map(p=>p.t).sort((a,b)=>a-b),gain=sorted[Math.floor(sorted.length*.5)];
- if(gain<.18||gain>1.45)return null;
+ if(gain<(options.minGain??.18)||gain>1.45)return null;
  const tolerance=Math.max(.12,gain*.39);
  let inliers=0;for(const p of samples)if(Math.abs(p.t-gain)<=tolerance){inliers++;sectors[p.sector]++;}
  const agreement=inliers/samples.length,coverage=sectors.filter(n=>n>0).length;
- if(agreement<.84||coverage<6)return null;
+ if(agreement<(options.minAgreement??.84)||coverage<(options.minCoverage??6))return null;
  // Require independent normalized-gradient consistency across the contour.
  return {gain:Math.min(1.5,gain),score:agreement,coverage,samples:samples.length};
 }

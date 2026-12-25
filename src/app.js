@@ -1,5 +1,5 @@
 import {presetFor,boxFor,alphaFor,processRegion,blendPixels,invertPixels,detect} from './engine.js';
-import {createVideoMatcher,constrainFlatEdge} from './video-match.js?v=53';
+import {createVideoMatcher,constrainFlatEdge} from './video-match.js?v=54';
 import {cropBox,videoOutputSize} from './crop.js?v=53';
 import {zipFiles,download} from './zip.js';
 import {initSponsor,maybeOfferSponsor} from './sponsor.js';
@@ -113,7 +113,7 @@ function completeExport(message){
  showProgress(1,'Ready to download');$('progressWrap').dataset.state='complete';status(message);maybeOfferSponsor();
 }
 async function doExport(){if(!current?.ready||aborter||loading)return;const item=current,mime=$('format').value;busy(true);
- try{let blob;if(item.kind==='image'){blob=await exportImage(item,mime,Number($('quality').value)/100);}else{const {renderVideo}=await import('./video.js?v=53');blob=await renderVideo(item.file,boxFor(item.base,item.w,item.h,item.settings),{width:item.w,height:item.h,quality:$('videoQuality').value,autoMatch:autoVideo(item),crop:isCrop(item)?getCrop(item):null,signal:aborter.signal,onProgress:showProgress});}
+ try{let blob;if(item.kind==='image'){blob=await exportImage(item,mime,Number($('quality').value)/100);}else{const {renderVideo}=await import('./video.js?v=54');blob=await renderVideo(item.file,boxFor(item.base,item.w,item.h,item.settings),{width:item.w,height:item.h,quality:$('videoQuality').value,autoMatch:autoVideo(item),crop:isCrop(item)?getCrop(item):null,signal:aborter.signal,onProgress:showProgress});}
  if(aborter.signal.aborted)throw new DOMException('Cancelled','AbortError');
  if(item.stripMeta)showProgress(.98,'Cleaning metadata');
  try{blob=await maybeStrip(item,blob,mime);}catch(error){
