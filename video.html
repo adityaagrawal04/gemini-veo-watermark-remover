@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Veo &amp; Google Flow Video Watermark Remover | ClearLayer</title>
+<meta name="description" content="Free browser-based video watermark remover for compatible Veo and Google Flow clips. Frame-by-frame sparkle tracking or crop, with local MP4 export.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ClearLayer | Veo &amp; Flow Video Watermark Remover">
+<meta property="og:description" content="Edit compatible visible overlays on your own images and videos, locally in your browser.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f5f6f8">
+<link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"ClearLayer","applicationCategory":"MultimediaApplication","operatingSystem":"Web browser","browserRequirements":"Modern browser; WebCodecs for MP4 export","description":"Client-side editor for compatible visible AI image and video overlays.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head>
+<body class="watermark-page video-page">
+<a href="#studio" class="skip">Skip to editor</a>
+<header class="nav">
+ <div class="nav-inner">
+  <a class="brand" href="./" aria-label="ClearLayer home"><img src="./assets/icon.svg" width="30" height="30" alt="">ClearLayer</a>
+  <nav aria-label="Main navigation"><a href="./">Image watermark</a><a class="active" aria-current="page" href="./video.html">Video watermark</a><a href="./metadata.html">Metadata remover</a></nav>
+  <a class="nav-help" href="#faq">Guides &amp; FAQ</a>
+ </div>
+</header>
+<main class="main">
+ <section class="page-intro">
+  <div><span class="eyebrow"><span class="live-dot"></span> FREE · BROWSER-BASED TOOLS</span><h1>Veo &amp; Google Flow <em>video watermark remover</em></h1><p>Track compatible visible sparkle overlays frame by frame or crop the marked edge. Export videos locally as MP4 with compatible audio.</p><div class="intro-tags"><span>MP4 · MOV · WebM</span><span>No upload</span><span>Up to 2 files</span></div></div>
+  <button id="heroDemo" class="btn outline">Try sample</button>
+ </section>
+ <nav class="tool-strip" aria-label="Choose a tool"><a class="tool-tab" href="./"><b class="tool-icon violet">▧</b><span><strong>Image watermark remover</strong><small>Gemini · Nano Banana</small></span><i>→</i></a><a class="tool-tab selected" href="./video.html"><b class="tool-icon blue">▷</b><span><strong>Video watermark remover</strong><small>Veo · Flow · MP4</small></span><i>→</i></a><a class="tool-tab" href="./metadata.html"><b class="tool-icon mint">◎</b><span><strong>Metadata remover</strong><small>EXIF · GPS · container tags</small></span><i>→</i></a></nav>
+ <section id="studio" class="studio-section" aria-label="Media editor">
+  <div class="studio">
+   <aside class="panel controls">
+    <div class="panel-title"><div><h2>Files</h2><small><span id="queueCount">0 / 2</span> selected</small></div><button class="text-btn" id="clear">Clear</button></div>
+    <label id="drop" class="drop" for="files"><span class="upload-icon">+</span><span><strong>Add files</strong><small class="upload-subtitle">Photo or video</small></span><input id="files" type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,video/quicktime" multiple></label>
+    <div id="queue" aria-label="Selected files" class="queue"></div>
+    <button id="demo" class="text-btn sample-link">Use a sample image</button>
+    <hr>
+    <div class="panel-title"><div><h2>Overlay settings</h2><small>Adjust to match the visible mark</small></div><button class="text-btn" id="reset">Reset</button></div>
+    <label for="editMethod">Removal method</label><select id="editMethod"><option value="overlay">Overlay correction</option><option value="crop">Crop / strip edge</option></select>
+    <div id="overlayControls"><label for="preset">Model preset</label>
+    <select id="preset"><option value="auto">Auto-scan / frame tracking</option><option value="classic">Gemini / Nano Banana · corner</option><option value="inset">Gemini · inset sparkle</option><option value="veo">Veo / Flow · inset sparkle</option><option value="videoCorner">Video · corner sparkle</option></select>
+    <button id="detect" class="btn outline full" disabled>Detect position</button>
+    <div class="tuner"><label for="gain">Strength <output id="gainVal">100%</output></label><input id="gain" type="range" min="0" max="150" step="1" value="100">
+    <label for="size">Mask size <output id="sizeVal">100%</output></label><input id="size" type="range" min="40" max="180" step="1" value="100">
+    <label for="offsetX">Horizontal offset <output id="xVal">0 px</output></label><input id="offsetX" type="range" min="-240" max="240" step="1" value="0">
+    <label for="offsetY">Vertical offset <output id="yVal">0 px</output></label><input id="offsetY" type="range" min="-240" max="240" step="1" value="0"></div>
+    <label class="check"><input type="checkbox" id="showBox" checked> Show mask outline</label></div>
+    <div id="cropControls" hidden><p class="fine">Crop removes the selected edge pixels. It changes the dimensions, not the remaining image content.</p><div class="crop-sliders"><label for="cropTop">Top <output id="cropTopVal">0%</output></label><input id="cropTop" type="range" min="0" max="35" value="0"><label for="cropRight">Right <output id="cropRightVal">0%</output></label><input id="cropRight" type="range" min="0" max="35" value="0"><label for="cropBottom">Bottom <output id="cropBottomVal">0%</output></label><input id="cropBottom" type="range" min="0" max="35" value="0"><label for="cropLeft">Left <output id="cropLeftVal">0%</output></label><input id="cropLeft" type="range" min="0" max="35" value="0"></div><button id="cropCorner" class="btn outline full">Trim bottom &amp; right 12%</button></div>
+   </aside>
+   <div class="panel preview">
+    <div class="preview-top"><div><h2>Preview</h2><span id="dimensions">No file selected</span></div><div class="segmented" role="group" aria-label="Preview mode"><button data-view="compare" aria-pressed="true">Split</button><button data-view="before" aria-pressed="false">Before</button><button data-view="after" aria-pressed="false">After</button></div></div>
+    <div class="preview-body" id="previewDrop">
+     <div class="empty" id="empty">
+      <div class="empty-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="5" y="8" width="38" height="32" rx="4" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="18" r="3" stroke="currentColor" stroke-width="2"/><path d="M7 34l11-10 8 7 7-11 9 14" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div>
+      <h3>Drop an image or video</h3><p>Choose up to two files to start.</p>
+      <button id="emptyUpload" class="btn primary">Choose files</button>
+      <small>JPG, PNG, WebP · MP4, WebM, MOV</small>
+     </div>
+     <div id="canvasWrap" class="canvas-wrap" hidden>
+      <div class="canvas-stage" id="stage"><canvas id="beforeCanvas" aria-label="Original image"></canvas><canvas id="afterCanvas" aria-label="Processed image"></canvas><div id="maskBox"></div><div id="cropBox" hidden></div><div id="divider"><span>‹ ›</span></div><span id="beforeBadge" class="badge before">Before</span><span id="afterBadge" class="badge after">After</span></div>
+      <input id="split" class="split-control" type="range" min="0" max="100" value="50" aria-label="Before and after divider">
+      <div class="preview-tools"><span class="compare-instructions">Drag to compare</span><button id="zoomToggle" class="btn outline" aria-expanded="false" aria-controls="loupe">Inspect detail</button></div>
+      <div id="loupe" class="loupe" hidden><figure><canvas id="loupeBefore" aria-label="Magnified before view"></canvas><figcaption>Before</figcaption></figure><figure><canvas id="loupeAfter" aria-label="Magnified after view"></canvas><figcaption>After</figcaption></figure></div>
+     </div>
+    </div>
+    <div id="videoFrame" class="video-frame" hidden><label for="seek">Preview time <output id="seekVal">0.00s</output></label><input type="range" id="seek" min="0" max="1" step=".1" value="0"></div>
+    <div class="preview-bottom"><div id="status" class="status" role="status" aria-live="polite">Choose a file to begin.</div><span id="match" class="match">Ready</span></div>
+   </div>
+   <aside class="panel export">
+    <div class="panel-title"><div><h2>Export</h2><small id="exportHint">Keep original resolution</small></div></div>
+    <div class="export-card"><strong id="exportName">No file selected</strong><small id="exportDetails">Choose a file to enable export.</small></div>
+    <label for="format">Output format</label><select id="format"><option value="image/png">PNG · lossless encoding</option><option value="image/jpeg">JPEG · compact</option><option value="image/webp">WebP · compact</option></select>
+    <div id="videoQualityWrap" class="quality-settings" hidden><label for="videoQuality">Video encoding</label><select id="videoQuality"><option value="balanced">Balanced</option><option value="high">High quality</option></select></div>
+    <div id="qualityWrap" class="quality-settings" hidden><label for="quality">Encoding quality <output id="qualityVal">95%</output></label><input id="quality" type="range" min="50" max="100" value="95"></div>
+    <label class="strip-check"><input id="stripMeta" type="checkbox"> Also clean supported metadata</label><button id="export" class="btn primary full" disabled>Download result</button><button id="batch" class="btn outline full" disabled>Download both as ZIP</button>
+    <progress id="progress" max="1" value="0" hidden></progress><button id="cancel" class="btn outline full" hidden>Cancel export</button>
+    <p class="fine">Review each file before exporting. Batch uses each file’s settings and processes files sequentially.</p><p class="fine">Video is re-encoded. Compatible audio tracks are retained.</p>
+    <div class="privacy-note"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.7"/></svg><div><strong>Local processing</strong><small id="adNotice">No file uploads or active ads.</small></div></div>
+   </aside>
+  </div>
+ </section>
+ <aside class="utility-cta"><div><strong>Need to remove EXIF or video metadata instead?</strong><p>Use the separate metadata cleaner without re-encoding the media.</p></div><a href="./metadata.html" class="btn outline">Metadata remover</a></aside>
+ <div class="sponsor-slot" id="sponsorSlot" hidden><span>Advertisement</span><a target="_blank" rel="noopener noreferrer sponsored">Visit our sponsor</a></div>
+ <section id="how" class="info-section content-block"><span class="section-kicker">QUICK START</span><h2>How to clean a visible watermark from a video</h2><div class="info-grid step-grid">
+  <article><span class="step-num">01</span><h3>Choose a video</h3><p>Choose up to two MP4, MOV or WebM clips you have permission to edit. Compatible decoding and H.264 export require a modern browser.</p></article><article><span class="step-num">02</span><h3>Align the correction</h3><p>Auto mode checks each frame. Scrub through scenes to inspect alignment; a stable overlay can be tuned with a fixed preset. Crop removes an edge when correction is unreliable.</p></article><article><span class="step-num">03</span><h3>Preview and save</h3><p>Preview multiple frames before exporting. Choose Balanced or High encoding quality. The video is re-encoded; compatible source audio is retained.</p></article>
+ </div></section>
+ <section class="info-section content-block"><span class="section-kicker">FIND THE RIGHT METHOD</span><h2>Choose frame tracking or edge cropping</h2><div class="feature-pair"><article class="feature-card lavender"><div class="feature-label">PRESERVE THE FRAME</div><h3>Overlay correction</h3><p>Works best when the visible logo is a known translucent white sparkle. ClearLayer estimates the original RGB values using the calibrated mask. Inspect the result for edges or artifacts.</p><p class="mini-equation">original = (observed − 255α) / (1 − α)</p></article><article class="feature-card peach"><div class="feature-label">REMOVE THE EDGE</div><h3>Crop / strip</h3><p>Useful if the mark is near an expendable edge or if its appearance makes accurate correction impossible. You choose the margins and see the resulting dimensions. The cropped-out pixels are discarded.</p><p class="mini-equation">No inpainting · no automatic enlargement</p></article></div></section>
+ <section class="info-section content-block"><span class="section-kicker">COMPATIBILITY</span><h2>Image, video and metadata formats</h2><div class="table-wrap"><table><thead><tr><th>Media</th><th>Visible correction</th><th>Crop</th><th>Metadata cleaning</th></tr></thead><tbody><tr><td>JPEG, PNG, WebP</td><td>Compatible sparkle</td><td>Yes</td><td>Supported fields</td></tr><tr><td>MP4, MOV</td><td>Compatible codecs</td><td>Yes</td><td>Supported container tags</td></tr><tr><td>WebM</td><td>Compatible codecs</td><td>Yes</td><td>Not supported for input</td></tr></tbody></table></div><p class="method-note">Up to two files, 250 MB each. Image limit: 40 megapixels. Videos: up to 3 minutes, one video track and at most one compatible audio track. Output: H.264 MP4 for video, with compatible audio retained. Browser support varies.</p></section>
+ <section class="info-section content-block"><span class="section-kicker">WHAT THIS TOOL DOES</span><h2>Visible watermarks are different from metadata</h2><div class="info-grid"><article><h3>Visible branding</h3><p>Text or a graphic overlaid in the image pixels. ClearLayer can correct compatible white translucent logos or crop the marked edge.</p></article><article><h3>File information</h3><p>Camera, location, author, dates and text can be stored in file containers separately from image pixels. Our <a href="./metadata.html">metadata remover</a> clears recognized fields without re-encoding.</p></article><article><h3>Invisible provenance</h3><p>Pixel-embedded signals and platform records are separate. ClearLayer does not target invisible provenance or guarantee anonymity. Respect AI disclosure and ownership rules.</p></article></div></section>
+ <section class="info-section content-block"><span class="section-kicker">WORK LOCALLY</span><h2>Your media stays with you</h2><div class="benefit-grid"><article><h3>No file uploads</h3><p>Processing runs inside the browser; there is no server upload endpoint.</p></article><article><h3>Two-file queue</h3><p>Keep separate settings and export each result or one ZIP.</p></article><article><h3>Original dimensions, when possible</h3><p>Overlay correction preserves dimensions. Cropping changes them intentionally.</p></article><article><h3>Open source</h3><p>Read the source and the third-party notices. No API key required.</p></article></div></section>
+ <section id="faq" class="info-section faq content-block"><span class="section-kicker">ANSWERS</span><h2>Frequently asked questions</h2>
+  <details><summary>Is this Veo video watermark remover free?</summary><p>Yes. It runs in your browser and needs no account, paid API or installation. A compatible desktop browser is recommended for videos.</p></details>
+  <details><summary>Does it work with Nano Banana images?</summary><p>It is designed for compatible translucent corner sparkles in Gemini and Nano Banana images. Different marks, sizes and compression may need manual adjustment.</p></details>
+  <details><summary>Can I remove a logo by cropping it out?</summary><p>Yes, choose Crop / strip edge and adjust the margins. The result will have smaller dimensions; anything outside the crop rectangle is removed.</p></details>
+  <details><summary>Why is detection uncertain on a textured image?</summary><p>Bright patterns can resemble an overlay. The tool may skip a weak match rather than damage a photo. Compare the preview and correct alignment manually only when you can identify the mark.</p></details>
+  <details><summary>Will this work if the logo changes position?</summary><p>Auto mode searches for a confident match in each frame. It skips uncertain frames rather than applying a stale mask. A clipped, opaque or heavily compressed mark may remain.</p></details>
+  <details><summary>Can I remove metadata at the same time?</summary><p>Enable Also clean supported metadata on export, or use the separate metadata tool for supported files without editing or re-encoding media.</p></details>
+  <details><summary>Will video export preserve the original quality?</summary><p>No. The full frame is kept in overlay mode but H.264 is re-encoded, which can introduce compression changes. Choose High quality when fidelity matters.</p></details>
+  <details><summary>Does this remove SynthID or other invisible marks?</summary><p>No. Invisible provenance is outside the scope of this editor. Required AI disclosures should still be made.</p></details>
+  <details><summary>May I edit any photo or video?</summary><p>Use this tool only on media you own or are authorized to edit. Respect the platform, creators, and applicable rights.</p></details>
+  <details><summary>Where can I see the licenses?</summary><p>See the <a href="./LICENSE">MIT license</a> for original application code and <a href="./THIRD-PARTY-NOTICES.md">third-party notices</a> for other components.</p></details>
+ </section>
+</main>
+<footer><div class="footer-inner"><a class="brand footer-brand" href="./"><img src="./assets/icon.svg" width="22" height="22" alt="">ClearLayer</a><p>Independent open-source tool. Not affiliated with Google.</p><nav><a href="./privacy.html">Privacy</a><a href="./LICENSE">License</a><a href="./THIRD-PARTY-NOTICES.md">Attribution</a></nav></div></footer>
+<dialog id="sponsorDialog" class="sponsor-dialog"><form method="dialog"><small>Advertisement · Optional</small><h2>Support ClearLayer</h2><p>Your download is ready. Visit our sponsor or continue editing.</p><div class="dialog-actions"><button class="btn outline" value="close">Continue editing</button><a class="btn primary" target="_blank" rel="noopener noreferrer sponsored">Visit sponsor</a></div></form></dialog>
+<script type="module" src="./src/app.js"></script>
+</body>
+</html>

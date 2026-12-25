@@ -17,3 +17,7 @@ Deploy dist to a static host (GitHub Pages, Cloudflare Pages, Netlify or Vercel,
 
 ## Suggested repository topics
 gemini-watermark-remover, veo-watermark-remover, google-flow, nano-banana, ai-watermark-remover, image-processing, video-processing, metadata-remover, exif-remover, webcodecs, canvas-api, client-side, privacy, alpha-unblending, javascript, static-site.
+
+## GitHub Pages project
+
+For the public project, build with npm run build -- https://adityaagrawal04.github.io/gemini-veo-watermark-remover/. Publish the contents of dist to the gh-pages branch root (including a .nojekyll file), then set Settings → Pages to deploy that branch. Do not publish private test media, .env, caches, or fixture outputs. Rebuild and update the publishing branch for future releases.

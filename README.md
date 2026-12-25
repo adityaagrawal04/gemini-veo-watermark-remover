@@ -3,23 +3,25 @@
 **A fast, browser-based editor for compatible visible AI overlays and a separate photo/video metadata remover.** Clean your own Google Gemini, Nano Banana, Flow and Veo media locally, compare the original and result, and export at the original resolution. No uploads, account, paid API or installed app required.
 
 [![MIT license](https://img.shields.io/badge/Original%20code-MIT-2859b8)](LICENSE)
-[![Version 2.3](https://img.shields.io/badge/version-2.3-2859b8)](CHANGELOG.md)
+[![Version 2.4](https://img.shields.io/badge/version-2.4-2859b8)](CHANGELOG.md)
 [![Local processing](https://img.shields.io/badge/processing-browser%20only-475569)](docs/ARCHITECTURE.md)
 [![QA report](https://img.shields.io/badge/tests-local%20audit-15803d)](TEST-REPORT.md)
+
+[Open website](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/) · [Video tool](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/video.html) · [Metadata tool](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/metadata.html)
 
 [Quick start](#quick-start) · [Features](#features) · [Compatibility](#compatibility) · [How it works](#how-it-works) · [Testing](#testing) · [Deployment](#deployment) · [License](#license--credits)
 
 ![Actual ClearLayer desktop image editor, split comparison and full-resolution export settings](docs/editor-preview.jpg)
 
-> Actual browser capture of the V2.2 editor. The sample uses a credited NASA photo with an artificial translucent test overlay applied locally; it is not a Gemini output. ClearLayer is independent and not affiliated with Google or NASA.
+> Actual browser capture of the ClearLayer 2.4 editor. The sample uses a credited NASA photo with an artificial translucent test overlay applied locally; it is not a Gemini output. ClearLayer is independent and not affiliated with Google or NASA.
 
 ## Quick start
 
 Download the repository ZIP using **Code → Download ZIP**, extract it, and open a terminal in the extracted directory. Or clone it:
 
 ```bash
-git clone https://github.com/adityaagrawal04/clearlayer.git
-cd clearlayer
+git clone https://github.com/adityaagrawal04/gemini-veo-watermark-remover.git
+cd gemini-veo-watermark-remover
 python -m http.server 8000
 ```
 
@@ -35,6 +37,8 @@ Click **Try sample**, or open your own files. Choose **Metadata remover** in the
 | Video editing | MP4, WebM and MOV input when browser codecs permit; H.264 MP4 output |
 | Batch workflow | Up to two mixed photo/video files; individual download or one ZIP |
 | Visible overlay matching | Per-frame video alignment and confidence-based skipping; manual presets and image scan |
+| Edge crop | Independently choose top, right, bottom and left trim margins; dimensions previewed; no enlargement |
+| Combined cleanup | Optional supported metadata cleaning after overlay or crop export |
 | Inspection | Before/after split, magnified mask detail, video-frame seek |
 | Metadata remover | Separate JPEG, PNG, WebP, MP4 and MOV cleaner; no media re-encoding |
 | Privacy | Browser-local processing with restrictive CSP; no analytics or upload endpoint |
@@ -59,6 +63,7 @@ Remove recognized personal/descriptive fields without re-encoding photos or vide
 | MOV | Compatible browser decoder | Recognized QuickTime container fields |
 | WebM | Compatible browser decoder | Not supported |
 
+- Crop mode intentionally changes output dimensions; video dimensions are rounded down to even pixels for H.264. Overlay mode retains dimensions.
 - Maximum two files, 250 MB each; overlay preview up to 40 megapixels; video up to 180 seconds.
 - Overlay video export requires one video track, at most one compatible audio track, supported even display dimensions and H.264 encoding at that resolution. Extra tracks/subtitles are not silently discarded.
 - Unsupported codecs, corrupt headers or dimensions show an error. If MP4 cannot keep an audio track, export stops rather than silently muting it.
@@ -105,7 +110,7 @@ Build for the verified final HTTPS base URL:
 npm run build -- https://your-real-domain.example/
 ```
 
-Deploy the generated dist directory to a static host. A build with no URL is **noindex** staging. Production builds generate canonical tags, social-preview URLs, a sitemap covering all public pages and robots.txt. Follow the [deployment and SEO checklist](docs/DEPLOYMENT.md). A live site URL is not configured yet; private GitHub repositories are not publicly indexed.
+Deploy the generated dist directory to a static host. A build with no URL is **noindex** staging. Production builds generate canonical tags, social-preview URLs, a sitemap covering all public pages and robots.txt. Follow the [deployment and SEO checklist](docs/DEPLOYMENT.md). The GitHub Pages project URL is https://adityaagrawal04.github.io/gemini-veo-watermark-remover/. The published gh-pages branch contains only the static application; future updates must rebuild and replace that branch.
 
 ## Sponsor configuration
 
@@ -114,7 +119,8 @@ The optional sponsor dialog is disabled. Set a verified HTTPS publisher-owned di
 ## Project structure
 
 ```text
-index.html           Overlay editor
+index.html           Image-first overlay editor
+video.html           Video-first overlay editor
 metadata.html        Metadata utility
 privacy.html         Privacy and use
 src/                 Independent processing and controller modules
@@ -131,5 +137,5 @@ ClearLayer’s original application code is licensed under [MIT](LICENSE). Third
 
 Use only media you own or have permission to edit. Respect copyright, platform terms and AI disclosure requirements.
 
-[Report a bug](https://github.com/adityaagrawal04/clearlayer/issues) · [Changelog](CHANGELOG.md) · [Contribute](CONTRIBUTING.md)
+[Report a bug](https://github.com/adityaagrawal04/gemini-veo-watermark-remover/issues) · [Changelog](CHANGELOG.md) · [Contribute](CONTRIBUTING.md)
 

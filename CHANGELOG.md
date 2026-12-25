@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.4.0 — 2026-12-25
+- Color-coded image, video and metadata tools with dedicated crawlable pages and original guides.
+- Optional edge cropping for image and video, explicit output dimensions and per-file settings.
+- Combined supported metadata cleanup after overlay or crop export.
+- New responsive layout, real UI screenshots, crop tests and SEO coverage of all four public pages.
+
 ## 2.3.0 — 2026-12-25
 - Default video mode follows visible overlay placement frame by frame and estimates its strength.
 - Skip low-confidence frames rather than applying a stale fixed mask.

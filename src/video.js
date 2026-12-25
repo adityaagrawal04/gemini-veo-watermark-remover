@@ -14,13 +14,14 @@ export async function renderVideo(file,box,options={}){
   const vt=videoTracks[0],at=audioTracks[0]||null;
   const w=await vt.getDisplayWidth(),h=await vt.getDisplayHeight();
   if(w!==options.width||h!==options.height)throw new Error('Preview orientation differs from encoded video. Please convert the file to a standard MP4 first.');
-  if(w%2||h%2)throw new Error('H.264 export requires even video dimensions. Convert the source to even dimensions first.');
+  const crop=options.crop||null;if(crop&&(crop.x<0||crop.y<0||crop.width<2||crop.height<2||crop.x+crop.width>w||crop.y+crop.height>h))throw new Error('Crop dimensions are invalid.');const ow=crop?.width||w,oh=crop?.height||h;
+  if(ow%2||oh%2)throw new Error('H.264 export requires even video dimensions. Convert the source to even dimensions first.');
   const quality=options.quality==='high'?QUALITY_HIGH:QUALITY_MEDIUM;
-  if(!(await canEncodeVideo('avc',{width:w,height:h,quality,latencyMode:'quality'})))throw new Error('This browser cannot encode H.264 MP4 at the original resolution. Try a recent desktop browser or a smaller video.');
+  if(!(await canEncodeVideo('avc',{width:ow,height:oh,quality,latencyMode:'quality'})))throw new Error('This browser cannot encode H.264 MP4 at the original resolution. Try a recent desktop browser or a smaller video.');
   const duration=await input.computeDuration();
   if(!Number.isFinite(duration)||duration<=0||duration>180||file.size>250*1024*1024)throw new Error('For browser memory safety, export videos up to 3 minutes and 250 MB at a time.');
   let fps=30;try{const stats=await vt.computePacketStats(120);if(stats.averagePacketRate)fps=stats.averagePacketRate;}catch{}
-  const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});
+  const c=document.createElement('canvas');c.width=ow;c.height=oh;const ctx=c.getContext('2d',{willReadFrequently:true});const sourceCanvas=crop?document.createElement('canvas'):c;if(crop){sourceCanvas.width=w;sourceCanvas.height=h;}const sourceCtx=crop?sourceCanvas.getContext('2d'):ctx;
   const format=new Mp4OutputFormat(),target=new BufferTarget();output=new Output({target,format});
   const video=new CanvasSource(c,{codec:'avc',quality,keyFrameInterval:2,latencyMode:'quality'});
   output.addVideoTrack(video);
@@ -33,15 +34,15 @@ export async function renderVideo(file,box,options={}){
   // Keep the relative time offset between the first presentable audio and video packets.
   const vStart=await vt.getFirstTimestamp(),aStart=at?await at.getFirstTimestamp():vStart;
   const origin=Math.max(0,Math.min(vStart,aStart));
-  await output.start();const matcher=options.autoMatch&&box.gain>0?await createVideoMatcher(w,h):null;const mask=await alphaFor(box.size);let last=-1,frames=0;
+  await output.start();const matcher=!crop&&options.autoMatch&&box.gain>0?await createVideoMatcher(w,h):null;const mask=await alphaFor(box.size);let last=-1,frames=0;
   const check=()=>{if(options.signal?.aborted)throw new DOMException('Export cancelled','AbortError');};
   for await(const sample of new VideoSampleSink(vt).samples()){
    try{
     check();if(sample.timestamp<0)continue;
     const timestamp=Math.max(0,sample.timestamp-origin,last+0.000001);
     const dur=sample.duration>0?sample.duration:1/fps;
-    sample.draw(ctx,0,0,w,h);
-    const candidate=matcher?matcher.find(ctx):options.autoMatch?null:box;
+    sample.draw(sourceCtx,0,0,w,h);if(crop)ctx.drawImage(sourceCanvas,crop.x,crop.y,crop.width,crop.height,0,0,ow,oh);
+    const candidate=crop?null:matcher?matcher.find(ctx):options.autoMatch?null:box;
     if(candidate?.gain>0){const patch=ctx.getImageData(candidate.x,candidate.y,candidate.size,candidate.size);
      const a=matcher?await alphaFor(candidate.size):mask;invertPixels(patch.data,a,matcher?candidate.gain*box.gain:candidate.gain);if(matcher&&candidate.score>.975&&box.gain===1)constrainFlatEdge(patch.data,a);ctx.putImageData(patch,candidate.x,candidate.y);}
     await video.add(timestamp,dur);last=timestamp;frames++;
