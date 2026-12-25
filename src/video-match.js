@@ -2,20 +2,31 @@
 // A match must explain both the shape and the brightness of the local patch.
 // No confident candidate => no pixel changes.
 import {alphaFor,clamp,presetFor} from './engine.js';
-import {fitKnownPatch} from './patch-fit.js?v=40';
+import {fitKnownPatch} from './patch-fit.js?v=53';
 const L=(r,g,b)=>Math.min(r,g,b);
+export function videoSearchRegion(w,h){
+ const side=Math.min(w,h,Math.max(1,Math.round(Math.min(w,h)*.36),...['classic','inset','veo','videoCorner'].map(key=>{const b=presetFor(key,w,h);return Math.max(w-b.x,h-b.y);})));
+ return {x:w-side,y:h-side,size:side};
+}
 export async function createVideoMatcher(w,h){
- const m=Math.min(w,h), side=Math.min(m,Math.round(m*.36));
+ const m=Math.min(w,h),region=videoSearchRegion(w,h),side=region.size;
  const small=document.createElement('canvas');const n=Math.min(side,120);small.width=small.height=n;
- const sc=small.getContext('2d',{willReadFrequently:true});
- const rx=w-side,ry=h-side,ratio=side/n;
+ const sc=small.getContext('2d',{willReadFrequently:true});const lum=new Float32Array(n*n);
+ const rx=region.x,ry=region.y,ratio=side/n;
  const reference=await alphaFor(96);
  // Exact common geometries: validate the contour at native resolution before
  // spending work on a broad search. Does not assume the watermark is present.
  const known=await Promise.all(['classic','inset','veo','videoCorner'].map(async key=>{const b=presetFor(key,w,h);return {...b,mask:await alphaFor(b.size)};}));
- function knownMatch(ctx){
-  let best=null;for(const box of known){const pixels=ctx.getImageData(box.x,box.y,box.size,box.size).data;const f=fitKnownPatch(pixels,box.mask,box.size);
-   if(f&&f.score>=.88&&(!best||f.score>best.score)){const {mask,...b}=box;best={...b,gain:f.gain,score:f.score};}}
+ function checkKnown(read,box){const pixels=read(box.x,box.y,box.size,box.size).data;const f=fitKnownPatch(pixels,box.mask,box.size);
+  if(!f||f.score<.88)return null;const {mask,...b}=box;return {...b,gain:f.gain,score:f.score};
+ }
+ function knownMatch(read){
+  // Revalidate the previous known location on EVERY frame. If it moves or
+  // loses confidence, immediately fall back to the complete candidate search.
+  const tracked=previous?.key?known.find(b=>b.key===previous.key):null;
+  const track=tracked?checkKnown(read,tracked):null;
+  if(track&&track.score>=.94)return track;
+  let best=track;for(const box of known){if(box===tracked)continue;const match=checkKnown(read,box);if(match&&(!best||match.score>best.score))best=match;}
   return best;
  }
 
@@ -28,7 +39,7 @@ export async function createVideoMatcher(w,h){
   }
   avg/=points.length;let aa=0;
   for(const p of points){p.d=p.a-avg;aa+=p.d*p.d;}
-  return {points,avg,aa};
+  return {points,avg,aa,cache:new Map(),deviations:Float64Array.from(points,p=>p.d)};
  }
  const coarse=grid(7),fine=grid(13),detail=grid(31);
  // A directional edge check is less sensitive to uneven backgrounds than
@@ -46,19 +57,21 @@ export async function createVideoMatcher(w,h){
   }
   return pairs;
  }
- const edgesCoarse=edgePairs(12),edgesFine=edgePairs(28);
+ const edgesCoarse=edgePairs(12),edgesFine=edgePairs(28);const edgeOffsets=new WeakMap();
+ const edgeScratch=[];
  function edgeEvaluate(data,width,height,x,y,size,pairs,limit){
   if(x<0||y<0||x+size>width||y+size>height)return null;
   let count=0,sum=0,sq=0;
-  const gains=[];
-  for(const p of pairs){
-   const ix=Math.floor(x+p.ix*size),iy=Math.floor(y+p.iy*size),ox=Math.floor(x+p.ox*size),oy=Math.floor(y+p.oy*size);
-   if(Math.min(ix,iy,ox,oy)<0||Math.max(ix,ox)>=width||Math.max(iy,oy)>=height)continue;
-   const inside=data[iy*width+ix],outside=data[oy*width+ox],d=inside-outside;
-   const gain=d/Math.max(5,(255-outside)*p.da);
-   gains.push(gain);
+  const gains=edgeScratch;gains.length=0;let cache=edgeOffsets.get(pairs);if(!cache){cache=new Map();edgeOffsets.set(pairs,cache);}
+  const key=width*65536+size;let compiled=cache.get(key);
+  if(!compiled){compiled=pairs.map(p=>{const ix=Math.floor(p.ix*size),iy=Math.floor(p.iy*size),ox=Math.floor(p.ox*size),oy=Math.floor(p.oy*size);return {inside:iy*width+ix,outside:oy*width+ox,minX:Math.min(ix,ox),minY:Math.min(iy,oy),maxX:Math.max(ix,ox),maxY:Math.max(iy,oy),da:p.da};});if(cache.size>=96)cache.delete(cache.keys().next().value);cache.set(key,compiled);}
+  const base=y*width+x;let tooLow=0,tooHigh=0;
+  for(const p of compiled){
+   if(x+p.minX<0||y+p.minY<0||x+p.maxX>=width||y+p.maxY>=height)continue;
+   const inside=data[base+p.inside],outside=data[base+p.outside],d=inside-outside;
+   const g=d/Math.max(5,(255-outside)*p.da);gains.push(g);if(g<.13)tooLow++;if(g>1.5)tooHigh++;
   }
-  if(gains.length<pairs.length*.9)return null;
+  if(gains.length<pairs.length*.9||tooLow>Math.floor(gains.length/2)||tooHigh>=gains.length-Math.floor(gains.length/2))return null;
   gains.sort((a,b)=>a-b);
   const gain=gains[Math.floor(gains.length/2)];
   if(gain<.13||gain>1.5)return null;
@@ -73,7 +86,10 @@ export async function createVideoMatcher(w,h){
  function evaluate(data,width,height,x,y,size,g){
   if(x<0||y<0||x+size>width||y+size>height)return null;
   let sum=0,sq=0,cross=0;
-  for(const p of g.points){let l=data[Math.floor(y+p.v*size)*width+Math.floor(x+p.u*size)];sum+=l;sq+=l*l;cross+=p.d*l;}
+  const cacheKey=width*65536+size;let offsets=g.cache.get(cacheKey);
+  if(!offsets){offsets=Int32Array.from(g.points,p=>Math.floor(p.v*size)*width+Math.floor(p.u*size));if(g.cache.size>=96)g.cache.delete(g.cache.keys().next().value);g.cache.set(cacheKey,offsets);}
+  const base=y*width+x,dev=g.deviations;
+  for(let i=0;i<offsets.length;i++){const l=data[base+offsets[i]];sum+=l;sq+=l*l;cross+=dev[i]*l;}
   const count=g.points.length,variance=sq-sum*sum/count;
   if(variance<36||cross<=0)return null;
   const slope=cross/g.aa,background=sum/count-g.avg*slope;
@@ -82,11 +98,12 @@ export async function createVideoMatcher(w,h){
   return {x,y,size,gain,score};
  }
  function bestOf(now,c){return c&&(!now||c.score>now.score)?c:now;}
- function find(ctx){
-  const exact=knownMatch(ctx);if(exact&&exact.score>=.94){previous=exact;return exact;}
+ function find(ctx,originX=0,originY=0){
+  const read=(x,y,width,height)=>ctx.getImageData(x-originX,y-originY,width,height);
+  const exact=knownMatch(read);if(exact&&exact.score>=.94){previous=exact;return exact;}
   // Draw only one small corner preview, not the entire full-resolution canvas.
-  sc.drawImage(ctx.canvas,rx,ry,side,side,0,0,n,n);
-  const rgba=sc.getImageData(0,0,n,n).data,lum=new Float32Array(n*n);
+  sc.drawImage(ctx.canvas,rx-originX,ry-originY,side,side,0,0,n,n);
+  const rgba=sc.getImageData(0,0,n,n).data;
   for(let i=0;i<lum.length;i++)lum[i]=L(rgba[i*4],rgba[i*4+1],rgba[i*4+2]);
   let candidate=null;
   if(previous){
@@ -108,7 +125,7 @@ export async function createVideoMatcher(w,h){
   if(!candidate){previous=exact;return exact;}
   const x0=Math.round(rx+candidate.x*ratio),y0=Math.round(ry+candidate.y*ratio),s0=Math.round(candidate.size*ratio),pad=Math.ceil(ratio*4);
   const bx=Math.max(rx,x0-pad),by=Math.max(ry,y0-pad),bw=Math.min(w-bx,s0+2*pad+Math.ceil(ratio*3)),bh=Math.min(h-by,s0+2*pad+Math.ceil(ratio*3));
-  const full=ctx.getImageData(bx,by,bw,bh).data,flum=new Float32Array(bw*bh);
+  const full=read(bx,by,bw,bh).data,flum=new Float32Array(bw*bh);
   for(let i=0;i<flum.length;i++)flum[i]=L(full[i*4],full[i*4+1],full[i*4+2]);
   let best=null;
   const xx=x0-bx,yy=y0-by,step=Math.max(1,Math.round(ratio/2)),delta=Math.ceil(ratio*2);
@@ -147,12 +164,18 @@ export async function createVideoMatcher(w,h){
 
 // On an almost uniform surrounding field only, constrain residual edge
 // overshoot from integer scaling. No texture synthesis or fill on detail.
+const clearCache=new WeakMap();
 export function constrainFlatEdge(pixels,alpha){
  const side=Math.round(Math.sqrt(alpha.length));if(side<8)return;
  const ref=[0,0,0];let n=0;
  // Sample a broad set of unmasked, low-alpha locations, excluding the contour.
- function clear(i){if(alpha[i]>.001)return false;const x=i%side,y=Math.floor(i/side);
-  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&xx<side&&yy>=0&&yy<side&&alpha[yy*side+xx]>.02)return false;}return true;}
+ let clearMask=clearCache.get(alpha);
+ if(!clearMask){clearMask=new Uint8Array(alpha.length);for(let i=0;i<alpha.length;i++){
+  if(alpha[i]>.001)continue;const x=i%side,y=Math.floor(i/side);let near=false;
+  for(let dy=-2;dy<=2&&!near;dy++)for(let dx=-2;dx<=2;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&xx<side&&yy>=0&&yy<side&&alpha[yy*side+xx]>.02){near=true;break;}}
+  clearMask[i]=near?0:1;
+ }clearCache.set(alpha,clearMask);}
+ const clear=i=>clearMask[i]===1;
  for(let i=0;i<alpha.length;i+=3)if(clear(i)){n++;for(let k=0;k<3;k++)ref[k]+=pixels[4*i+k];}
  if(n<30)return;for(let k=0;k<3;k++)ref[k]/=n;
  let outliers=0;for(let i=0;i<alpha.length;i+=3)if(clear(i)&&ref.some((v,k)=>Math.abs(pixels[4*i+k]-v)>6))outliers++;
