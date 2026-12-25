@@ -656,3 +656,10 @@ body.watermark-page,body.metadata-page{background:var(--ref-bg)}
 .dark-theme .ref-workbench .drop-hint{color:#adb8cb}
 .dark-theme .ref-actions .desk-add{background:#b3d2ff;color:#142438}
 @media(max-width:720px){.ref-workbench.utility-hero{padding:27px 0 40px;margin:0 auto}.ref-workbench .ref-heading{margin-bottom:22px}.ref-workbench .ref-heading h1{font-size:34px;letter-spacing:-1.1px}.ref-workbench .ref-heading h1+p{font-size:15px;white-space:normal}.ref-workbench .ref-privacy{font-size:9px;padding:5px 8px}.ref-workbench .upload-zone{min-height:240px;padding:17px 12px;gap:13px}.ref-workbench .upload-zone p{font-size:11px}.ref-workbench .drop-hint{font-size:11px;margin:0}.ref-workbench.utility-hero .ref-steps{gap:5px}.ref-workbench .ref-steps>span{min-height:58px;padding:8px 6px;gap:5px}.ref-steps strong,.ref-steps small{font-size:10px}.watermark-page:not(.has-files) .main>.simple-guide,.metadata-page:not(.meta-has-files) .metadata-main>.simple-guide{padding-top:34px}}
+
+/* One export state and a numerical, accessible progress indicator. */
+.export-progress{grid-column:1/-1;order:5;width:100%;min-width:0;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface,#fff);box-sizing:border-box}
+.export-progress[hidden]{display:none!important}.progress-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:600}.progress-heading strong{font-variant-numeric:tabular-nums;color:var(--accent);white-space:nowrap}
+.export-progress progress{display:block;width:100%;height:10px;margin:10px 0;accent-color:var(--accent)}.export-progress small{display:block;font-size:12px;line-height:1.4;overflow-wrap:anywhere;color:var(--muted)}
+.export-progress[data-state=error]{border-color:#b95747}.export-progress[data-state=error] small,.export-progress[data-state=error] .progress-heading{color:var(--danger,#b03a2e)}.export-progress[data-state=complete] .progress-heading strong{color:#16805e}
+.export-progress .btn{margin-top:10px;width:100%}.export-progress [hidden]{display:none!important}
