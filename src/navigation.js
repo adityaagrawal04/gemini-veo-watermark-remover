@@ -1,3 +1,4 @@
+import './appearance.js';
 // Shared navigation. Only public repository information is requested; no media or file names.
 const toggle=document.querySelector('.mobile-menu'),nav=document.getElementById('globalLinks');
 if(toggle&&nav){toggle.onclick=()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));nav.classList.toggle('menu-open',open);};nav.addEventListener('click',()=>{toggle.setAttribute('aria-expanded','false');nav.classList.remove('menu-open');});}
