@@ -80,3 +80,6 @@ body .meta-summary strong,body .ref-mono,body #dimensions,body output,body #prog
 /* Preserve narrow-viewport stacking and avoid a desktop gap on mobile. */
 @media(max-width:900px){.ref-workbench.utility-hero{column-gap:0}}
 .dark-theme .ref-topbar .nav-tool-tabs a.active,.dark-theme .ref-topbar .nav-tool-tabs a[aria-current=page]{background:var(--studio-soft);color:var(--studio-link)}
+
+/* Match every tool's surface, including older mode-specific gradient rules. */
+body.watermark-page,body.video-page,body.image-page,body.metadata-page{background:var(--studio-paper)!important;background-image:none!important}
