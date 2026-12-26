@@ -104,3 +104,17 @@ body .site-footer .footer-bottom{border-color:#38363a}
 /* Keep long metadata guide heading legible, and remain consistent with source navigation. */
 .metadata-page .ref-heading h1{font-size:clamp(52px,6.5vw,91px)}
 @media(max-width:520px){.metadata-page .ref-heading h1{font-size:48px}}
+/* The existing editor adds has-files to body; retain all layout logic but match its active chrome. */
+body.has-files .panel,body.has-files .preview-top,body.has-files .preview-bottom,body.has-files .video-frame,body.has-files .workspace-label{background:var(--studio-panel)!important;border-color:var(--studio-line)!important;color:var(--studio-ink)!important;border-radius:0!important}
+body.has-files .preview-body{background:#08080a!important;background-image:none!important;border-color:var(--studio-line)!important}
+body.has-files .ref-loupe{background:var(--studio-panel)!important;border-color:var(--studio-line)!important;border-radius:0!important;color:var(--studio-ink)!important}
+body.has-files .ref-loupe .loupe-title,body.has-files .ref-loupe .loupe-title small,body.has-files .ref-loupe figcaption,body.has-files #queueCount,body.has-files .panel-title small,body.has-files .workspace-label strong{color:var(--studio-ink)!important}
+body.has-files .ref-loupe canvas{border-radius:0}
+body.has-files .export #export:not(:disabled){background:#d5232d!important;border-color:#d5232d!important;color:#fff!important;border-radius:0!important}
+body.has-files .export #export:disabled,body.has-files .export .btn:disabled{background:var(--studio-soft)!important;color:var(--studio-secondary)!important;border-color:var(--studio-line)!important;border-radius:0!important}
+body.has-files .export .btn,body.has-files .controls .btn,body.has-files .preview .btn,body.has-files .queue button,body.has-files .drop,body.has-files .export-card,body.has-files .privacy-note{border-radius:0!important}
+body.has-files .drop,body.has-files .export-card,body.has-files .panel select,body.has-files .queue button{background:var(--studio-soft)!important;color:var(--studio-ink)!important;border-color:var(--studio-strong)!important}
+body.has-files .privacy-note{background:var(--studio-soft)!important;border-left:3px solid var(--signal)!important;color:var(--studio-ink)!important}
+body.has-files .preview .segmented button[aria-pressed=true]{background:#c51f28!important;color:white!important;border-radius:0!important}
+body.metadata-page .ref-workbench .upload-zone{background:linear-gradient(0deg,#09090be5,#21080c8f),url("./assets/mountain-study.jpg") center/cover no-repeat!important}
+body .ref-workbench .ref-heading>div{margin:0!important;max-width:100%!important;width:100%}
