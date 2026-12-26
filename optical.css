@@ -83,3 +83,19 @@ body .meta-summary strong,body .ref-mono,body #dimensions,body output,body #prog
 
 /* Match every tool's surface, including older mode-specific gradient rules. */
 body.watermark-page,body.video-page,body.image-page,body.metadata-page{background:var(--studio-paper)!important;background-image:none!important}
+
+/* Keep primary tool navigation centered independently of the side controls. */
+@media (min-width:941px){
+  .ref-topbar .nav-inner{position:relative;gap:10px}
+  .ref-topbar nav#globalLinks{justify-content:flex-end;margin:0;gap:0}
+  .ref-topbar .nav-tool-tabs{position:absolute;left:50%;transform:translateX(-50%);width:max-content}
+  .ref-topbar .nav-tool-tabs a{padding-inline:10px;font-size:13px}
+  .ref-topbar .nav-secondary{gap:6px}
+  .ref-topbar .nav-secondary a{font-size:12px;padding-inline:4px}
+  .ref-topbar .nav-actions{gap:6px}
+  .ref-topbar .nav-chip{padding-inline:8px}
+}
+@media (min-width:941px) and (max-width:1199px){
+  .ref-topbar .nav-chip{width:36px;height:36px;padding:6px}
+  .ref-topbar .nav-chip span{display:none}
+}
