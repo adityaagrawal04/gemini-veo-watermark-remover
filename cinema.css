@@ -136,3 +136,13 @@ body .ref-topbar .nav-tool-tabs a:not(.active):hover,body.dark-theme .ref-topbar
 @media(max-width:940px){body .ref-topbar .nav-tool-tabs{width:100%;max-width:none;grid-template-columns:repeat(3,minmax(0,1fr));display:grid!important}body .ref-topbar .nav-tool-tabs a{padding:8px 5px!important;justify-content:center;white-space:nowrap}}
 @media(max-width:520px){body .ref-topbar .nav-tool-tabs a{font-size:clamp(10px,3.2vw,12px)!important;min-height:40px;gap:3px}body.watermark-page .ref-workbench .upload-zone{min-height:215px}}
 @media(min-width:941px) and (max-width:1199px){body .ref-topbar .nav-secondary{display:none}body .ref-topbar .nav-tool-tabs a{font-size:12px;padding:8px 9px!important}}
+
+/* Strong action buttons on the three usage-guide cards. */
+body .method-guide .method-link,body.dark-theme .method-guide .method-link{
+ background:#c51f28!important;color:#fff!important;border:1px solid #e54a51!important;
+ font-weight:700!important;transition:background .18s,border-color .18s
+}
+body .method-guide .method-link:hover,body.dark-theme .method-guide .method-link:hover{
+ background:#ac1821!important;border-color:#ff777d!important
+}
+body .method-guide .method-link:focus-visible{outline:2px solid #ff777d;outline-offset:3px}
