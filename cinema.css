@@ -118,3 +118,21 @@ body.has-files .privacy-note{background:var(--studio-soft)!important;border-left
 body.has-files .preview .segmented button[aria-pressed=true]{background:#c51f28!important;color:white!important;border-radius:0!important}
 body.metadata-page .ref-workbench .upload-zone{background:linear-gradient(0deg,#09090be5,#21080c8f),url("./assets/mountain-study.jpg") center/cover no-repeat!important}
 body .ref-workbench .ref-heading>div{margin:0!important;max-width:100%!important;width:100%}
+/* Keep the start screen focused on the user's file, not a decorative demonstration. */
+body.watermark-page .ref-workbench.utility-hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "bar" "upload" "steps";column-gap:0}
+body.watermark-page .ref-workbench .ref-drop-card.desk-card{width:100%;max-width:none}
+body.watermark-page .ref-workbench .upload-zone{min-height:246px;background-position:center 55%}
+body.watermark-page .ref-workbench .ref-actions{max-width:500px;width:100%;justify-content:center}
+body .ref-topbar .nav-tool-tabs,body.dark-theme .ref-topbar .nav-tool-tabs{
+ background:#19191d!important;border:1px solid #66616a!important;border-radius:7px!important;padding:4px!important;gap:3px!important;box-shadow:0 0 0 1px #09090b
+}
+body .ref-topbar .nav-tool-tabs a,body.dark-theme .ref-topbar .nav-tool-tabs a{
+ font-weight:700!important;font-size:13px;color:#f1ebee!important;border:1px solid transparent!important;min-height:40px;padding:8px 12px!important;border-radius:4px!important
+}
+body .ref-topbar .nav-tool-tabs a.active,body .ref-topbar .nav-tool-tabs a[aria-current=page],body.dark-theme .ref-topbar .nav-tool-tabs a.active,body.dark-theme .ref-topbar .nav-tool-tabs a[aria-current=page]{
+ background:#d5232d!important;color:#fff!important;border:1px solid #e54a51!important;box-shadow:none!important
+}
+body .ref-topbar .nav-tool-tabs a:not(.active):hover,body.dark-theme .ref-topbar .nav-tool-tabs a:not(.active):hover{background:#353137!important}
+@media(max-width:940px){body .ref-topbar .nav-tool-tabs{width:100%;max-width:none;grid-template-columns:repeat(3,minmax(0,1fr));display:grid!important}body .ref-topbar .nav-tool-tabs a{padding:8px 5px!important;justify-content:center;white-space:nowrap}}
+@media(max-width:520px){body .ref-topbar .nav-tool-tabs a{font-size:clamp(10px,3.2vw,12px)!important;min-height:40px;gap:3px}body.watermark-page .ref-workbench .upload-zone{min-height:215px}}
+@media(min-width:941px) and (max-width:1199px){body .ref-topbar .nav-secondary{display:none}body .ref-topbar .nav-tool-tabs a{font-size:12px;padding:8px 9px!important}}
