@@ -22,3 +22,7 @@ The two demonstration thumbnails demo-before.jpg and demo-after.jpg are browser-
 
 ## Interface fonts
 Geist and Geist Mono, Copyright 2024 The Geist Project Authors. Latin variable WOFF2 subsets obtained from the official Google Fonts distribution (Geist v5 and Geist Mono v6) and hosted locally to avoid third-party font requests. SIL Open Font License 1.1: `assets/fonts/OFL-Geist.txt`. Source: https://github.com/vercel/geist-font and https://github.com/google/fonts/tree/main/ofl/geist.
+
+
+## Cinematic interface assets
+The mountain study image and cinematic interface design are supplied from Aditya's reference repository `adityaagrawal04/gemini-veo-watermar`. Barlow Condensed is distributed under the SIL Open Font License 1.1; its full notice is in `assets/fonts/OFL-BarlowCondensed.txt`.
