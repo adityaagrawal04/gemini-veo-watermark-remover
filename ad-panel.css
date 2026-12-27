@@ -1,0 +1,13 @@
+/* Sponsored content is visually separate from the tools; no overlays or layout shifts in the editor. */
+.cl-editor-ads{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-width:1160px;margin:14px auto 24px;padding:14px 18px;border:1px solid var(--ref-border,#dedfdc);border-radius:12px;background:var(--ref-panel,#fff);color:var(--ref-ink,#17202a)}
+.cl-editor-ads:has(#cl-ad-panel:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(280px,380px);align-items:center}
+.cl-editor-ads .cl-ad-label{display:block;font-size:10px;letter-spacing:.08em;font-weight:750;text-transform:uppercase;color:var(--ref-muted,#576375);margin-bottom:4px}
+.cl-editor-ads h2{font-size:16px;line-height:1.3;letter-spacing:-.25px;margin:0 0 4px}
+.cl-editor-ads p{font-size:12px;line-height:1.5;color:var(--ref-muted,#576375);margin:0 0 8px}
+.cl-editor-ads .cl-ad-controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
+.cl-editor-ads .cl-ad-controls button{font-size:12px;padding:7px 11px;min-height:32px;border-radius:7px}
+.cl-editor-ads .cl-ad-controls small{font-size:11px;line-height:1.4;color:var(--ref-muted,#576375)}
+.cl-editor-ads [hidden]{display:none!important}
+#cl-ad-panel{box-sizing:border-box;display:block;min-width:0;background:var(--ref-bg,#f5f4f1);border:1px solid var(--ref-border,#dedfdc);border-radius:8px;overflow:hidden;min-height:150px}
+#cl-ad-panel iframe{display:block;width:100%;height:160px;border:0;background:transparent}
+@media(max-width:730px){.cl-editor-ads:has(#cl-ad-panel:not([hidden])){grid-template-columns:minmax(0,1fr)}.cl-editor-ads{margin:12px auto 16px;padding:12px;gap:10px}#cl-ad-panel{max-width:380px;width:100%;justify-self:center}}
