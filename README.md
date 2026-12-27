@@ -1,4 +1,4 @@
-# ClearLayer – Free Gemini & Veo Watermark Remover Online
+# ClearLayer — Free Gemini, Nano Banana & Veo Watermark Remover Online
 
 **Remove compatible visible Gemini, Nano Banana and Google Flow/Veo watermarks from images and videos with ClearLayer's free online tools.** Inspect photo and video metadata, preview a correction, and export a new copy. The file-processing editors run locally in your browser, so selected media is not uploaded to a processing server.
 
@@ -42,7 +42,7 @@ The browser-based image editor uses an inverse alpha estimate for compatible tra
 
 [![ClearLayer's video editor showing frame preview, watermark correction and video export controls](docs/video-preview.jpg)](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/video.html)
 
-Compatible video clips can be decoded locally, previewed along the timeline and exported as MP4. Auto alignment follows compatible changing overlay positions and can skip uncertain matches. Video is re-encoded; source codec, compression and audio-track compatibility affect the result.
+Compatible video clips can be decoded locally, previewed along the timeline and exported as MP4. Clip-wide calibration follows compatible stable or moving overlays, with individual frame checks and an optional **Deep overlap repair** mode for stubborn double marks. Deep repair processes one original video at a time; standard mode supports two queued videos. Video is re-encoded; source codec, compression and audio-track compatibility affect the result.
 
 ### EXIF, GPS and video metadata remover
 
@@ -57,7 +57,9 @@ The metadata cleaner provides an inspection report and removes recognized person
 - **Browser-local media processing:** no upload-processing endpoint or mandatory account.
 - **Image formats:** PNG, JPEG/JPG and WebP, with original dimensions in overlay mode.
 - **Video formats:** compatible MP4, MOV and WebM inputs, with local H.264 MP4 export.
-- **Batch workflow:** two watermark-editor files at a time, up to 250 MB per file; individual or ZIP downloads.
+- **Batch workflow:** two files in normal mode; separate MP4 downloads or ZIP. Deep overlap repair runs on one video at a time.
+- **Device-adaptive video limits:** up to 1 GB and 10 minutes per clip on suitable desktops; lower limits on memory-constrained devices. Fast preserves original dimensions, and Quick offers output up to 720p.
+- **Cached results:** repeated downloads and ZIP packaging reuse completed exports with identical settings.
 - **Metadata inspection:** JPEG, PNG, WebP, MP4 and MOV; up to 500 MB combined per batch.
 - **Adjustable correction:** automatic matching, manual alignment, opacity strength, edge crop, split and magnified previews.
 - **Responsive interface:** image, video and metadata navigation with light and dark modes.
@@ -68,7 +70,23 @@ The metadata cleaner provides an inspection report and removes recognized person
 | MP4 or MOV | Browser and codec dependent | Recognized container fields |
 | WebM | Browser and codec dependent | Not supported |
 
-For watermark editing, images are limited to 40 megapixels and video clips to three minutes. Video export requires a supported browser, one video track and at most one compatible audio track. Crop changes dimensions. Exact pixel restoration, universal logo compatibility, and lossless video export are not guaranteed.
+For watermark editing, images are limited to 250 MB and 40 megapixels. Video acceptance limits vary by device; a maximum of 1 GB and 10 minutes is a guardrail, not a guarantee of export on every device. Video export requires a supported browser, one video track and at most one compatible audio track. Crop changes dimensions. Exact pixel restoration, universal logo compatibility, and lossless video export are not guaranteed.
+
+## Real performance tests and video quality
+
+ClearLayer avoids media upload time, focuses visible-overlay reads on the relevant corner and retains completed exports for reuse. These are observed results on our test setup, not a universal speed promise or a ranking against competitors.
+
+| Controlled test | Observed result |
+| --- | --- |
+| Two short 1080 × 1920 synthetic clips, 10 seconds total at 30 fps | About 19 seconds; both outputs retained 150 frames and AAC audio each |
+| Real 10-second 720 × 1280 clip, 24 fps, Deep overlap repair | 17 seconds in a desktop browser; all 240 frames and identical encoded AAC audio |
+| Automated regression suite | 30 tests passed, including stable overlay calibration, mid-clip double mark and unmarked-frame protection |
+
+Read the [performance benchmark and methodology](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/clearlayer-video-performance.html) and [comparison of local watermark and metadata tools](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/compare-local-watermark-metadata-removers.html). Actual speed depends on hardware, source video, codec and export settings.
+
+### Still seeing a second sparkle in a video?
+
+Open the original clip in the [video watermark remover](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/video.html), keep adaptive overlay at 100% strength and enable **Deep overlap repair (single video)** in the export panel. It analyzes the full timeline before encoding, checks for repeated evidence of a second contour and uses nearby texture only when a reliable motion match is available. Review the resulting MP4; exact recovery is not always possible.
 
 ## How the watermark correction works
 
@@ -88,6 +106,14 @@ Read the [technical architecture](docs/ARCHITECTURE.md) for implementation detai
 
 **Can I use edited media commercially?** Only if you have permission and comply with applicable copyright, provider terms and disclosure requirements.
 
+## Featured guides
+
+- [Google Flow and Veo video watermark guide](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/google-flow-veo-video-guide.html)
+- [Gemini and Nano Banana image watermark guide](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/gemini-nano-banana-watermark-guide.html)
+- [Fix slow or stuck MP4 export](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/video-export-troubleshooting.html)
+- [Remove GPS location and EXIF metadata](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/remove-photo-location-metadata.html)
+- [Batch edit media locally](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/batch-media-editing-guide.html)
+
 ## Website, privacy and support
 
 [ClearLayer homepage](https://adityaagrawal04.github.io/) · [Live tools](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/) · [About the project](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/about.html) · [Contact & support](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/contact.html)
@@ -98,7 +124,7 @@ Read the [technical architecture](docs/ARCHITECTURE.md) for implementation detai
 
 ## Project documentation
 
-For developers and reviewers, see the [architecture](docs/ARCHITECTURE.md), [deployment and SEO guide](docs/DEPLOYMENT.md), [test report](TEST-REPORT.md), [changelog](CHANGELOG.md) and [security policy](SECURITY.md). The website is the recommended way to use ClearLayer; its deployed interface may be newer than the repository's technical documentation.
+For developers and reviewers, see the [architecture](docs/ARCHITECTURE.md), [deployment and SEO guide](docs/DEPLOYMENT.md), [test report](TEST-REPORT.md), [changelog](CHANGELOG.md) and [security policy](SECURITY.md). The website is the recommended way to use ClearLayer. The [live deployment branch](https://github.com/adityaagrawal04/gemini-veo-watermark-remover/tree/gh-pages) contains the current public website and tests; the default-branch screenshots and technical documents may depict earlier versions.
 
 ## Third-party credits
 

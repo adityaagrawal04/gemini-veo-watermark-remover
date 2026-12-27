@@ -1,5 +1,12 @@
 # Changelog
 
+## Live website update — 2026-12-28
+- Published the current browser editor on the gh-pages deployment branch, with clip-wide calibration and an optional single-video deep overlap analysis pass.
+- Standard two-file video batches, separate MP4/ZIP downloads and completed-result reuse remain available.
+- Added device-adaptive video limits, numeric staged export progress, and verified exact frame count and compatible encoded audio preservation on the browser test.
+- Published performance and comparison guides, an expanded 16-page sitemap and browser/search favicons.
+- See the live branch for the current source; default-branch code and older screenshots may reflect earlier versions.
+
 ## 2.6.0 — 2026-12-25
 - Pastel lilac, blush, honey and mint palette with charcoal preview, soft rounded tabs and pill controls.
 - File queue displays local thumbnails, sizes and actual dimensions for loaded assets.
