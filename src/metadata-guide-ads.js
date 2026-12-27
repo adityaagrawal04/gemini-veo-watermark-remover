@@ -2,7 +2,7 @@
 export const AD_ZONE = '12564262';
 export const AD_SCRIPT = 'https://nap5k.com/tag.min.js';
 export const CHOICE_KEY = 'clearlayer.metadata.ads.v2';
-export const GUIDE_FILES = ['metadata.html','video-export-troubleshooting.html','remove-photo-location-metadata.html','image-format-guide.html','gemini-nano-banana-watermark-guide.html','google-flow-veo-video-guide.html','batch-media-editing-guide.html'];
+export const GUIDE_FILES = ['metadata.html','video-export-troubleshooting.html','remove-photo-location-metadata.html','image-format-guide.html','gemini-nano-banana-watermark-guide.html','google-flow-veo-video-guide.html','batch-media-editing-guide.html','clearlayer-video-performance.html','compare-local-watermark-metadata-removers.html'];
 const EDITOR_FILES = ['index.html','video.html',''];
 const CONSENT_MS = 180 * 86400000;
 // India's main DPDP consent provisions are scheduled to commence 2027-05-13.

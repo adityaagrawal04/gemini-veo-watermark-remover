@@ -1,6 +1,7 @@
 // Independent WebCodecs/MediaBunny adapter. MediaBunny v1.52.3 (MPL-2.0).
 import {alphaFor,invertPixels,presetFor} from './engine.js';
 import {calibratePersistent,matchPersistent,calibrateOpeningDuplicate,matchOpeningDuplicate,correctCorner,cornerLuma,openingReference,restoreOpeningDuplicate} from './persistent-overlay.js?v=72';
+import {findSecondaryNear,createDeepPlan,nearbyReference} from './deep-overlap.js?v=73';
 import {createVideoMatcher,constrainFlatEdge,videoSearchRegion} from './video-match.js?v=68';
 import {videoOutputSize} from './crop.js?v=53';
 import {videoLimits,validateVideoLimits} from './video-limits.js?v=55';
@@ -34,6 +35,30 @@ async function scanPersistent({VideoSampleSink,vt,patchCtx,region,w,h,vStart,dur
  if(!profile)return null;
  const duplicate=calibrateOpeningDuplicate(opening,profile,region);
  return {profile,duplicate,reference:openingReference(referenceSample,profile,duplicate,region)};
+}
+async function scanDeepOverlap({VideoSampleSink,vt,patchCtx,region,w,h,calibrated,check,report,duration}){
+ const plan=createDeepPlan(),maskSets=new Map();let matcher=null,previous=calibrated?.duplicate||null,frames=0,lastUpdate=0;
+ for await(const sample of new VideoSampleSink(vt).samples()){
+  try{
+   check();if(sample.timestamp<0)continue;
+   sample.draw(patchCtx,region.x,region.y,region.size,region.size,0,0,region.size,region.size);
+   const rgba=patchCtx.getImageData(0,0,region.size,region.size).data;
+   let primary=calibrated?matchPersistent(cornerLuma(rgba),calibrated.profile,region):null;
+   if(!primary){matcher??=await createVideoMatcher(w,h);primary=matcher.find(patchCtx,region.x,region.y);}
+   let candidate=null;
+   if(primary){
+    primary={...primary,mask:primary.mask||await alphaFor(primary.size)};
+    correctCorner(rgba,region,primary);
+    let masks=maskSets.get(primary.size);
+    if(!masks){masks=new Map();for(const size of new Set([primary.size,Math.max(12,Math.round(primary.size*.85)),Math.round(primary.size*1.15)]))masks.set(size,await alphaFor(size));if(maskSets.size>=12)maskSets.delete(maskSets.keys().next().value);maskSets.set(primary.size,masks);}
+    candidate=findSecondaryNear(cornerLuma(rgba),primary,region,masks,previous);
+   }
+   previous=candidate;plan.push({timestamp:sample.timestamp,primary,candidate,rgba});frames++;
+   if(Date.now()-lastUpdate>200){lastUpdate=Date.now();report(.04+.38*Math.min(1,Math.max(0,sample.timestamp/duration)),'Deep analysis · checking overlapping marks');}
+  }finally{sample.close();}
+  if(frames%8===0)await new Promise(r=>setTimeout(r,0));
+ }
+ return plan.finish();
 }
 export async function renderVideo(file,box,options={}){
  if(!videoSupported())throw new Error('Local MP4 export needs WebCodecs. Use a current Chrome or Edge browser on desktop.');
@@ -98,10 +123,12 @@ export async function renderVideo(file,box,options={}){
   const auto=!!(!crop&&options.autoMatch&&box.gain>0);
   let calibrated=null;
   if(auto){report(.04,'Checking overlay across clip');try{calibrated=await scanPersistent({VideoSampleSink,vt,patchCtx,region,w,h,vStart,duration,fps,check});}catch(e){if(e.name==='AbortError')throw e;}}
-  let matcher=auto&&!calibrated?await createVideoMatcher(w,h):null;
+  const deep=auto&&box.gain===1&&options.deepOverlap?await scanDeepOverlap({VideoSampleSink,vt,patchCtx,region,w,h,calibrated,check,report,duration}):null;
+  let matcher=auto&&!calibrated&&!deep?await createVideoMatcher(w,h):null;
   let duplicate=calibrated?.duplicate||null;
   const mask=region&&!auto?await alphaFor(box.size):null;
-  report(.04,'Encoding video');let last=-1,frames=0,lastUpdate=0;
+  const encodeStart=deep?.rows.length ? .42:.04;
+  report(encodeStart,deep?'Encoding video · '+deep.confirmed+' confirmed overlap frames':'Encoding video');let last=-1,frames=0,lastUpdate=0;
   for await(const sample of new VideoSampleSink(vt).samples()){
    try{
     check();if(sample.timestamp<0)continue;
@@ -113,7 +140,18 @@ export async function renderVideo(file,box,options={}){
      if(region){
       sample.draw(patchCtx,region.x,region.y,region.size,region.size,0,0,region.size,region.size);
       let fixed=null;
-      if(calibrated){
+      if(deep){
+       const row=deep.rows[frames];if(!row||Math.abs(row.timestamp-sample.timestamp)>.0001)throw new Error('Deep analysis and encoding timelines did not match. Retry with normal processing.');
+       fixed={gain:0};
+       if(row.primary){
+        const patch=patchCtx.getImageData(0,0,region.size,region.size),primary={...row.primary,mask:await alphaFor(row.primary.size)};
+        correctCorner(patch.data,region,primary);
+        let left=primary.x,top=primary.y,right=left+primary.size,bottom=top+primary.size;
+        if(row.secondary){const second={...row.secondary,mask:await alphaFor(row.secondary.size)},restored=restoreOpeningDuplicate(patch.data,nearbyReference(row),primary,second,region);if(!restored)correctCorner(patch.data,region,second);const changed=restored||{x:second.x,y:second.y,width:second.size,height:second.size};left=Math.min(left,changed.x);top=Math.min(top,changed.y);right=Math.max(right,changed.x+changed.width);bottom=Math.max(bottom,changed.y+changed.height);}
+        patchCtx.putImageData(patch,0,0,left-region.x,top-region.y,right-left,bottom-top);
+        ctx.drawImage(patchCanvas,left-region.x,top-region.y,right-left,bottom-top,left*ow/w,top*oh/h,(right-left)*ow/w,(bottom-top)*oh/h);
+       }
+      }else if(calibrated){
        const patch=patchCtx.getImageData(0,0,region.size,region.size);
        fixed=matchPersistent(cornerLuma(patch.data),calibrated.profile,region);
        if(fixed){
@@ -141,11 +179,12 @@ export async function renderVideo(file,box,options={}){
      }
     }
     await video.add(timestamp,dur);last=timestamp;frames++;
-    if(Date.now()-lastUpdate>200){lastUpdate=Date.now();report(.04+.88*Math.min(1,(timestamp+dur)/duration),'Encoding video');}
+    if(Date.now()-lastUpdate>200){lastUpdate=Date.now();report(encodeStart+(.92-encodeStart)*Math.min(1,(timestamp+dur)/duration),deep?'Encoding video · '+deep.confirmed+' confirmed overlap frames':'Encoding video');}
    }finally{sample.close();}
    if(frames%16===0)await new Promise(r=>setTimeout(r,0));
   }
   if(!frames)throw new Error('No presentable video frames were decoded.');
+  if(deep&&deep.rows.length!==frames)throw new Error('Deep analysis frame count did not match encoding. Retry with normal processing.');
   check();report(.93,'Flushing video encoder');video.close();
   check();report(.95,'Finalizing MP4');await output.finalize();check();const blob=writer.finish();
   report(.97,'MP4 encoded');return blob;
