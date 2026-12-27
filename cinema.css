@@ -184,3 +184,7 @@ body .ref-workbench.utility-hero .ref-steps {
   body .site-footer .footer-interior,
   body .site-footer .footer-bottom { padding-inline: 12px; }
 }
+
+/* Download both videos without requiring a ZIP or re-encoding. */
+#batchResults:not([hidden]){display:grid;gap:7px;grid-column:1/-1;min-width:0}
+#batchResults .btn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;justify-content:flex-start;min-width:0}

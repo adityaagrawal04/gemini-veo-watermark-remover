@@ -1,6 +1,6 @@
 // Independent WebCodecs/MediaBunny adapter. MediaBunny v1.52.3 (MPL-2.0).
 import {alphaFor,invertPixels} from './engine.js';
-import {createVideoMatcher,constrainFlatEdge,videoSearchRegion} from './video-match.js?v=54';
+import {createVideoMatcher,constrainFlatEdge,videoSearchRegion} from './video-match.js?v=68';
 import {videoOutputSize} from './crop.js?v=53';
 import {videoLimits,validateVideoLimits} from './video-limits.js?v=55';
 import {createBlobWriter} from './blob-writer.js?v=55';
