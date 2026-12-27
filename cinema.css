@@ -146,3 +146,41 @@ body .method-guide .method-link:hover,body.dark-theme .method-guide .method-link
  background:#ac1821!important;border-color:#ff777d!important
 }
 body .method-guide .method-link:focus-visible{outline:2px solid #ff777d;outline-offset:3px}
+
+/* Wide-screen layout: keep a common gutter instead of a narrow centred column. */
+:root { --cl-page-gutter: clamp(12px, 2vw, 32px); }
+body.watermark-page .main,
+body.metadata-page .metadata-main {
+  width: 100%;
+  max-width: none;
+  padding-inline: var(--cl-page-gutter);
+  box-sizing: border-box;
+}
+body .ref-topbar .nav-inner,
+body .site-footer .footer-interior,
+body .site-footer .footer-bottom {
+  width: 100%;
+  max-width: none;
+  padding-inline: var(--cl-page-gutter);
+  box-sizing: border-box;
+}
+body .ref-workbench.utility-hero {
+  width: 100%;
+  max-width: none;
+}
+body .ref-workbench .ref-heading,
+body .ref-workbench .ref-drop-card.desk-card,
+body .ref-workbench.utility-hero .ref-steps {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+}
+@media (min-width: 901px) {
+  body .ref-workbench .ref-heading { padding-inline: clamp(32px, 4vw, 72px); }
+  body .ref-workbench .ref-heading::before { left: clamp(32px, 4vw, 72px); }
+}
+@media (max-width: 600px) {
+  body .ref-topbar .nav-inner,
+  body .site-footer .footer-interior,
+  body .site-footer .footer-bottom { padding-inline: 12px; }
+}
