@@ -43,14 +43,17 @@ export function initAds({doc=document,nav=navigator,loc=location,host=typeof win
   const guide=GUIDE_FILES.includes(page) && !filePicker() && !rail;
   if(!isolated&&!guide) return;
   const allow=doc.getElementById('cl-ads-allow'), deny=doc.getElementById('cl-ads-deny'),
-    reset=doc.getElementById('cl-ads-reset'), status=doc.getElementById('cl-ads-status');
+    reset=doc.getElementById('cl-ads-reset'), status=doc.getElementById('cl-ads-status'),
+    disclosure=doc.getElementById('cl-ad-disclosure'), container=doc.getElementById('advertising-choices');
   if(!allow || !deny || !reset || !status) return;
   if(!storage) { try { storage=host.localStorage; } catch {} }
   let loaded=false, settled=false, currentChoice=null, frame=null, frameListening=null, watchdog=null;
   const noAdsUrl=()=>new URL(loc.href).searchParams.get('ads')==='off';
   const blocked=()=>nav.globalPrivacyControl===true || noAdsUrl() || (guide&&filePicker());
   const show=(message,choices=false,canDisable=false)=>{
-    status.textContent=message; allow.hidden=!choices; deny.hidden=!choices; reset.hidden=!canDisable;
+    status.textContent=message; status.hidden=!choices; allow.hidden=!choices; deny.hidden=!choices; reset.hidden=!canDisable;
+    if(disclosure) disclosure.hidden=!choices;
+    if(container) container.hidden=!(choices || (isolated && rail && !rail.hidden));
   };
   const clearFrame=()=>{
     if(watchdog!==null){unschedule(watchdog);watchdog=null;}
