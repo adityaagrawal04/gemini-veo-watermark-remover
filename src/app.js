@@ -170,7 +170,7 @@ async function makeOutput(item,mime,signal,update){
  let blob;
  if(item.kind==='image')blob=await exportImage(item,mime,(item.quality??95)/100);
  else{
-  const {renderVideo}=await import('./video.js?v=68');
+  const {renderVideo}=await import('./video.js?v=72');
   blob=await renderVideo(item.file,boxFor(item.base,item.w,item.h,item.settings),{width:item.w,height:item.h,quality:item.videoQuality||defaultVideoQuality,autoMatch:autoVideo(item),crop:isCrop(item)?getCrop(item):null,signal,onProgress:update});
  }
  if(signal.aborted)throw new DOMException('Cancelled','AbortError');

@@ -1,11 +1,40 @@
 // Independent WebCodecs/MediaBunny adapter. MediaBunny v1.52.3 (MPL-2.0).
-import {alphaFor,invertPixels} from './engine.js';
+import {alphaFor,invertPixels,presetFor} from './engine.js';
+import {calibratePersistent,matchPersistent,calibrateOpeningDuplicate,matchOpeningDuplicate,correctCorner,cornerLuma,openingReference,restoreOpeningDuplicate} from './persistent-overlay.js?v=72';
 import {createVideoMatcher,constrainFlatEdge,videoSearchRegion} from './video-match.js?v=68';
 import {videoOutputSize} from './crop.js?v=53';
 import {videoLimits,validateVideoLimits} from './video-limits.js?v=55';
 import {createBlobWriter} from './blob-writer.js?v=55';
 const library=()=>import('../vendor/mediabunny.min.mjs');
 export function videoSupported(){return typeof VideoEncoder!=='undefined'&&typeof VideoDecoder!=='undefined';}
+// A brief sparse inspection recognizes a stable overlay before the first
+// encoded frame, rather than letting difficult frames choose new geometry.
+async function scanPersistent({VideoSampleSink,vt,patchCtx,region,w,h,vStart,duration,fps,check}){
+ const sink=new VideoSampleSink(vt);
+ if(typeof sink.samplesAtTimestamps!=='function')return null;
+ const end=duration-1/fps;
+ if(end-vStart<.35)return null;
+ const uniform=Array.from({length:12},(_,i)=>vStart+(end-vStart)*i/11);
+ const start=[vStart,vStart+1.25/fps,vStart+2.25/fps],referenceTime=vStart+8.25/fps;
+ const times=[...new Set([...uniform,...start,referenceTime].filter(t=>t<=end))].sort((a,b)=>a-b);
+ const samples=[],opening=[],seen=new Set();let i=0,referenceSample=null;
+ for await(const sample of sink.samplesAtTimestamps(times)){
+  const time=times[i++];if(!sample){check();continue;}
+  try{check();
+   if(seen.has(sample.timestamp))continue;seen.add(sample.timestamp);
+   sample.draw(patchCtx,region.x,region.y,region.size,region.size,0,0,region.size,region.size);
+   const rgba=patchCtx.getImageData(0,0,region.size,region.size).data,entry={rgba,luma:cornerLuma(rgba)};
+   if(uniform.includes(time))samples.push(entry);
+   if(start.includes(time))opening.push(entry);
+   if(time===referenceTime)referenceSample=entry;
+  }finally{sample.close();}
+ }
+ const boxes=await Promise.all(['classic','inset','veo','videoCorner'].map(async key=>{const b=presetFor(key,w,h);return {...b,mask:await alphaFor(b.size)};}));
+ const profile=calibratePersistent(samples,boxes,region);
+ if(!profile)return null;
+ const duplicate=calibrateOpeningDuplicate(opening,profile,region);
+ return {profile,duplicate,reference:openingReference(referenceSample,profile,duplicate,region)};
+}
 export async function renderVideo(file,box,options={}){
  if(!videoSupported())throw new Error('Local MP4 export needs WebCodecs. Use a current Chrome or Edge browser on desktop.');
  const {Input,BlobSource,ALL_FORMATS,Output,Mp4OutputFormat,StreamTarget,CanvasSource,VideoSampleSink,EncodedAudioPacketSource,EncodedPacketSink,canEncodeVideo,QUALITY_HIGH,QUALITY_MEDIUM}=await library();
@@ -66,7 +95,13 @@ export async function renderVideo(file,box,options={}){
    if(isFirst)throw new Error('The audio track contained no presentable packets. Export stopped rather than producing a silent MP4.');
    audio.close();
   }
-  report(.04,'Encoding video');const matcher=!crop&&options.autoMatch&&box.gain>0?await createVideoMatcher(w,h):null;const mask=region&&!matcher?await alphaFor(box.size):null;let last=-1,frames=0,lastUpdate=0;
+  const auto=!!(!crop&&options.autoMatch&&box.gain>0);
+  let calibrated=null;
+  if(auto){report(.04,'Checking overlay across clip');try{calibrated=await scanPersistent({VideoSampleSink,vt,patchCtx,region,w,h,vStart,duration,fps,check});}catch(e){if(e.name==='AbortError')throw e;}}
+  let matcher=auto&&!calibrated?await createVideoMatcher(w,h):null;
+  let duplicate=calibrated?.duplicate||null;
+  const mask=region&&!auto?await alphaFor(box.size):null;
+  report(.04,'Encoding video');let last=-1,frames=0,lastUpdate=0;
   for await(const sample of new VideoSampleSink(vt).samples()){
    try{
     check();if(sample.timestamp<0)continue;
@@ -77,13 +112,31 @@ export async function renderVideo(file,box,options={}){
      sample.draw(ctx,0,0,ow,oh);
      if(region){
       sample.draw(patchCtx,region.x,region.y,region.size,region.size,0,0,region.size,region.size);
-      const candidate=matcher?matcher.find(patchCtx,region.x,region.y):options.autoMatch?null:box;
-      if(candidate?.gain>0){
-       const x=candidate.x-region.x,y=candidate.y-region.y;
-       const patch=patchCtx.getImageData(x,y,candidate.size,candidate.size);
-       const a=matcher?await alphaFor(candidate.size):mask;invertPixels(patch.data,a,matcher?candidate.gain*box.gain:candidate.gain);
-       if(matcher&&candidate.score>.975&&box.gain===1)constrainFlatEdge(patch.data,a);
-       patchCtx.putImageData(patch,x,y);const vw=Math.min(candidate.size,w-candidate.x),vh=Math.min(candidate.size,h-candidate.y);ctx.drawImage(patchCanvas,x,y,vw,vh,candidate.x*ow/w,candidate.y*oh/h,vw*ow/w,vh*oh/h);
+      let fixed=null;
+      if(calibrated){
+       const patch=patchCtx.getImageData(0,0,region.size,region.size);
+       fixed=matchPersistent(cornerLuma(patch.data),calibrated.profile,region);
+       if(fixed){
+        correctCorner(patch.data,region,fixed,fixed.gain*box.gain);
+        let left=fixed.x,top=fixed.y,right=left+fixed.size,bottom=top+fixed.size;
+        // The opening duplicate must be independently visible in each frame
+        // and is retired at the first miss or after the opening half-second.
+        if(duplicate&&box.gain===1&&sample.timestamp-vStart<.5){const second=matchOpeningDuplicate(cornerLuma(patch.data),duplicate,region);if(second){const restored=restoreOpeningDuplicate(patch.data,calibrated.reference,fixed,second,region);if(!restored)correctCorner(patch.data,region,second);const changed=restored||{x:second.x,y:second.y,width:second.size,height:second.size};left=Math.min(left,changed.x);top=Math.min(top,changed.y);right=Math.max(right,changed.x+changed.width);bottom=Math.max(bottom,changed.y+changed.height);}else duplicate=null;}
+        else duplicate=null;
+        patchCtx.putImageData(patch,0,0,left-region.x,top-region.y,right-left,bottom-top);
+        ctx.drawImage(patchCanvas,left-region.x,top-region.y,right-left,bottom-top,left*ow/w,top*oh/h,(right-left)*ow/w,(bottom-top)*oh/h);
+       }else duplicate=null;
+      }
+      if(!fixed){
+       if(auto&&!matcher)matcher=await createVideoMatcher(w,h);
+       const candidate=auto?matcher.find(patchCtx,region.x,region.y):options.autoMatch?null:box;
+       if(candidate?.gain>0){
+        const x=candidate.x-region.x,y=candidate.y-region.y;
+        const patch=patchCtx.getImageData(x,y,candidate.size,candidate.size);
+        const a=auto?await alphaFor(candidate.size):mask;invertPixels(patch.data,a,auto?candidate.gain*box.gain:candidate.gain);
+        if(auto&&candidate.score>.975&&box.gain===1)constrainFlatEdge(patch.data,a);
+        patchCtx.putImageData(patch,x,y);const vw=Math.min(candidate.size,w-candidate.x),vh=Math.min(candidate.size,h-candidate.y);ctx.drawImage(patchCanvas,x,y,vw,vh,candidate.x*ow/w,candidate.y*oh/h,vw*ow/w,vh*oh/h);
+       }
       }
      }
     }
