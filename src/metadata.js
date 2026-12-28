@@ -1,3 +1,4 @@
+import {mediaLimits,isMetadataVideo} from './media-limits.js?v=75';
 // ClearLayer personal metadata cleaner. Uses container edits, not image/video re-encoding.
 const ascii=(a,start,n)=>String.fromCharCode(...a.subarray(start,start+n));
 const dv=a=>new DataView(a.buffer,a.byteOffset,a.byteLength);
@@ -51,7 +52,6 @@ export function stripWebp(a){
 // A composed Blob reuses the original untouched slices, so chunk/track offsets
 // (and hence encoded audio/video, rotation and timing) remain unchanged.
 const MIB=1024*1024;
-const DEFAULT_METADATA_LIMIT=250*MIB;
 const MAX_EDITOR_VIDEO_BYTES=1024*MIB;
 export const MP4_METADATA_BUDGETS=Object.freeze({
  atoms:16384, edits:1024, replacementBytes:64*MIB, headerReadBytes:16
@@ -126,19 +126,19 @@ async function mp4Edits(blob,signal){
  range(result.size===blob.size,'Metadata cleanup could not preserve video container size.');
  return {blob:result,removed:[...removed]};
 }
-// The standalone metadata editor keeps its 250 MiB per-file policy.
-// The watermark editor may opt into its own existing, device-adaptive output
-// limit for the MP4 it has already encoded, but never for still images.
-export async function cleanMetadata(file,{videoMaxBytes=DEFAULT_METADATA_LIMIT,signal}={}){
+// Apply device- and format-specific budgets to both inspection and export.
+// The video-specific override cannot increase the still-image budget.
+export async function cleanMetadata(file,{videoMaxBytes=mediaLimits().metadataVideoBytes,imageMaxBytes=mediaLimits().metadataImageBytes,signal}={}){
  abortIf(signal);
  const ext=(file.name||'').split('.').pop().toLowerCase(),type=file.type;
- const isVideo=['mp4','mov','m4v'].includes(ext)||/video\/(mp4|quicktime)/.test(type);
+ const isVideo=isMetadataVideo(file);
  if(isVideo){
   range(Number.isSafeInteger(videoMaxBytes)&&videoMaxBytes>0&&videoMaxBytes<=MAX_EDITOR_VIDEO_BYTES,'Invalid video metadata-cleaning safety budget.');
-  if(file.size>videoMaxBytes)throw new Error(videoMaxBytes===DEFAULT_METADATA_LIMIT?'Choose a file under 250 MB.':'This finished video exceeds the device metadata-cleaning output limit. Download it without metadata cleanup.');
+  if(file.size>videoMaxBytes)throw new Error('Video exceeds the device metadata-cleaning output limit ('+videoMaxBytes/MIB+' MB). Use a smaller file or a higher-memory device.');
   return mp4Edits(file,signal);
  }
- if(file.size>DEFAULT_METADATA_LIMIT)throw new Error('Choose a file under 250 MB.');
+ range(Number.isSafeInteger(imageMaxBytes)&&imageMaxBytes>0&&imageMaxBytes<=512*MIB,'Invalid image metadata-cleaning safety budget.');
+ if(file.size>imageMaxBytes)throw new Error('Image exceeds the device metadata-cleaning limit ('+imageMaxBytes/MIB+' MB). Use a smaller file or a higher-memory device.');
  if(ext==='webm'||type==='video/webm')throw new Error('Metadata tool currently supports MP4/MOV videos. WebM is supported by the overlay editor.');
  const a=new Uint8Array(await file.arrayBuffer());abortIf(signal);
  let result,mime;if(a[0]===255&&a[1]===216){result=stripJpeg(a);mime='image/jpeg';}else if(a[0]===137&&ascii(a,1,3)==='PNG'){result=stripPng(a);mime='image/png';}else if(starts(a,'RIFF')&&ascii(a,8,4)==='WEBP'){result=stripWebp(a);mime='image/webp';}else throw new Error('Supported metadata formats: JPEG, PNG, WebP, MP4 and MOV.');
@@ -165,9 +165,9 @@ async function imageTechnicalFields(file){
  else if(starts(a,'RIFF')&&ascii(a,8,4)==='WEBP'){let p=12;while(p+8<=a.length){const t=ascii(a,p,4),n=dv(a).getUint32(p+4,true);if(p+8+n>a.length)break;if(t==='EXIF')exif(a.subarray(p+8,p+8+n));if(t==='ICCP')preserved.add('ICC color profile');p+=8+n+(n&1);}}
  preserved.add('Encoded image data');return{details:[...details],preserved:[...preserved]};
 }
-export async function inspectMetadata(file){
- const plan=await cleanMetadata(file);
- const video=/\.(mp4|mov|m4v)$/i.test(file.name)||/^video\/(mp4|quicktime)$/.test(file.type);
+export async function inspectMetadata(file,options){
+ const plan=await cleanMetadata(file,options);
+ const video=isMetadataVideo(file);
  if(video)return {detected:[...new Set(plan.removed)],preserved:['Encoded video and audio packets','Track timing, rotation and color information']};
  const info=await imageTechnicalFields(file);
  return {detected:[...new Set([...plan.removed,...info.details])],preserved:info.preserved};

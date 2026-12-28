@@ -4,6 +4,7 @@ import {cropBox,videoOutputSize} from './crop.js?v=53';
 import {zipFiles,download} from './zip.js';
 import {initSponsor,maybeOfferSponsor} from './sponsor.js?v=31';
 import {videoLimits,videoLimitText,validateVideoLimits} from './video-limits.js?v=55';
+import {mediaLimits} from './media-limits.js?v=75';
 const $=id=>document.getElementById(id);
 const before=$('beforeCanvas'),after=$('afterCanvas'),stage=$('stage');
 const bctx=before.getContext('2d',{willReadFrequently:true}),actx=after.getContext('2d',{willReadFrequently:true});
@@ -71,7 +72,7 @@ async function prepare(item){
   let bitmap=null,video=null,url=null;
   try{
    if(item.removed)throw new DOMException('File removed','AbortError');
-   if(item.kind==='image'&&item.file.size>250*1024*1024)throw new Error('Choose images under 250 MB.');
+   if(item.kind==='image'&&item.file.size>mediaLimits().imageBytes)throw new Error('Image safety limit: '+mediaLimits().imageMiB+' MB on this device. Try a smaller file or a higher-memory device.');
    if(item.kind==='video'&&item.file.size>videoLimits().inputBytes)throw new Error('Choose a video '+videoLimitText()+'.');
    if(item.kind==='image'){
     bitmap=await createImageBitmap(item.file);dimensions(bitmap.width,bitmap.height);
@@ -123,7 +124,7 @@ async function exportImage(item,mime,quality){
 }
 async function maybeStrip(item,blob,mime,signal){
  if(!item.stripMeta)return blob;
- const {cleanMetadata}=await import('./metadata.js?v=74');
+ const {cleanMetadata}=await import('./metadata.js?v=75');
  // This is the newly encoded editor MP4, not an unrestricted upload to the
  // standalone metadata tool. Its encoder already enforced the same cap.
  const options=item.kind==='video'&&mime==='video/mp4'?{videoMaxBytes:videoLimits().outputBytes,signal}:{signal};

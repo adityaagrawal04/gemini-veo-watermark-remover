@@ -1,8 +1,12 @@
-import {cleanMetadata,inspectMetadata} from './metadata.js?v=74';
+import {cleanMetadata,inspectMetadata} from './metadata.js?v=75';
 import {zipFiles,download} from './zip.js';
 import {initSponsor} from './sponsor.js?v=31';
+import {mediaLimits,metadataFileLimit,metadataLimitText} from './media-limits.js?v=75';
 const $=id=>document.getElementById(id);
-let queue=[],results=[],busy=false,inspecting=false;const maxFile=250*1048576,maxBatch=500*1048576;
+let queue=[],results=[],busy=false,inspecting=false;const limits=mediaLimits(),maxBatch=limits.metadataBatchBytes;
+const budget={imageMaxBytes:limits.metadataImageBytes,videoMaxBytes:limits.metadataVideoBytes};
+const limitCopy=metadataLimitText(limits);
+for(const el of document.querySelectorAll('[data-metadata-limits]'))el.textContent=limitCopy;
 const status=(text,kind='')=>{$('metaStatus').textContent=text;$('metaStatus').dataset.kind=kind;};
 const formatName=f=>f.name.replace(/\.[^.]+$/,'')+'-metadata-clean'+(f.name.match(/\.[^.]+$/)?.[0]||'');
 const list=s=>s?.length?s.join(', '):'None detected';
@@ -27,10 +31,10 @@ function refresh(){
 async function add(files){
  if(busy||inspecting)return;const valid=[...files].filter(f=>/\.(jpe?g|png|webp|mp4|mov|m4v)$/i.test(f.name));if(!valid.length){status('Choose JPEG, PNG, WebP, MP4 or MOV. WebM is watermark-editor only.','error');return;}
  let bytes=queue.reduce((n,x)=>n+x.file.size,0),skipped=files.length-valid.length;const added=[];
- for(const f of valid){if(f.size>maxFile||bytes+f.size>maxBatch){skipped++;continue;}const x={file:f};queue.push(x);added.push(x);bytes+=f.size;}
- if(!added.length){status('Batch memory limit reached. Use files up to 250 MB and 500 MB total.','error');return;}
+ for(const f of valid){if(f.size>metadataFileLimit(f,limits)||bytes+f.size>maxBatch){skipped++;continue;}const x={file:f};queue.push(x);added.push(x);bytes+=f.size;}
+ if(!added.length){status('Device safety limit reached. '+limitCopy+'.','error');return;}
  inspecting=true;results=[];$('metaResults').replaceChildren();refresh();$('metadata-tool').scrollIntoView({behavior:'smooth',block:'start'});
- for(const [i,x] of added.entries()){status('Inspecting '+(i+1)+' / '+added.length+' locally…');try{x.inspection=await inspectMetadata(x.file);}catch(e){x.error=e.message||String(e);}refresh();}
+ for(const [i,x] of added.entries()){status('Inspecting '+(i+1)+' / '+added.length+' locally…');try{x.inspection=await inspectMetadata(x.file,budget);}catch(e){x.error=e.message||String(e);}refresh();}
  inspecting=false;refresh();status('Inspection complete. Review detected fields before cleaning.'+(skipped?' '+skipped+' unsupported or oversized file(s) skipped.':''));
 }
 function resultItem(result){
@@ -39,7 +43,7 @@ function resultItem(result){
 }
 async function run(){
  if(busy||inspecting||!queue.length)return;busy=true;results=[];refresh();$('metaResults').replaceChildren();$('metaProgress').hidden=false;$('metaProgress').value=0;
- for(const [i,x] of queue.entries()){const file=x.file;status('Cleaning '+(i+1)+' / '+queue.length+'…');let result;try{if(x.error)throw new Error(x.error);const cleaned=await cleanMetadata(file);result={name:formatName(file),...cleaned};const after=await inspectMetadata(new File([cleaned.blob],result.name,{type:cleaned.blob.type}));result.preserved=after.preserved;result.removed=[...new Set([...cleaned.removed,...x.inspection.detected.filter(tag=>!after.detected.includes(tag))])];if(results.some(r=>r.name===result.name))result.name=(i+1)+'-'+result.name;results.push(result);}catch(e){result={name:file.name,error:e.message||String(e)};}$('metaResults').append(resultItem(result));$('metaProgress').value=(i+1)/queue.length;}
+ for(const [i,x] of queue.entries()){const file=x.file;status('Cleaning '+(i+1)+' / '+queue.length+'…');let result;try{if(x.error)throw new Error(x.error);const cleaned=await cleanMetadata(file,budget);result={name:formatName(file),...cleaned};const after=await inspectMetadata(new File([cleaned.blob],result.name,{type:cleaned.blob.type}),budget);result.preserved=after.preserved;result.removed=[...new Set([...cleaned.removed,...x.inspection.detected.filter(tag=>!after.detected.includes(tag))])];if(results.some(r=>r.name===result.name))result.name=(i+1)+'-'+result.name;results.push(result);}catch(e){result={name:file.name,error:e.message||String(e)};}$('metaResults').append(resultItem(result));$('metaProgress').value=(i+1)/queue.length;}
  busy=false;$('metaProgress').hidden=true;refresh();status(results.length+' / '+queue.length+' file(s) ready. Review the removal report.');
 }
 $('metaFiles').onchange=e=>{add(e.target.files);e.target.value='';};$('metaFrontAdd').onclick=()=>$('metaFiles').click();

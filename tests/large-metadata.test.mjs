@@ -49,8 +49,9 @@ test('editor can clean a >250 MiB structural MP4/MOV without whole-blob reads; p
  const chunk=new Blob([pattern]),media=atom('mdat',Array(251).fill(chunk));
  const file=new TrackedFile([ftyp,moov,media],'large.mov',{type:'video/quicktime'});
  assert.ok(file.size>250*MIB&&file.size<high);
- await assert.rejects(cleanMetadata(file),/250 MB/);
- await assert.rejects(inspectMetadata(file),/250 MB/);
+ const inspected=await inspectMetadata(file,{videoMaxBytes:high});
+ assert.ok(inspected.detected.includes('udta container'));
+ await assert.rejects(inspectMetadata(file,{videoMaxBytes:180*MIB}),/device metadata-cleaning output limit/);
  const {blob,removed}=await cleanMetadata(file,{videoMaxBytes:high});
  assert.equal(blob.size,file.size);assert.equal(blob.type,'video/quicktime');
  assert.deepEqual(new Set(removed),new Set(['mvhd creation/modification dates','udta container','mdhd creation/modification dates']));
@@ -69,7 +70,7 @@ test('editor can clean a >250 MiB structural MP4/MOV without whole-blob reads; p
  await assert.rejects(cleanMetadata(file,{videoMaxBytes:2*high}),/Invalid video metadata-cleaning safety budget/);
  // The unchanged image cap cannot be enlarged by the video-specific option.
  const image=new TrackedFile([media],'large.png',{type:'image/png'});
- await assert.rejects(cleanMetadata(image,{videoMaxBytes:high}),/250 MB/);
+ await assert.rejects(cleanMetadata(image,{videoMaxBytes:high,imageMaxBytes:128*MIB}),/device metadata-cleaning limit/);
  assert.equal(image.reads.length,0);
 });
 test('large recognized metadata is zeroed, never materialized as an original-data ArrayBuffer',async()=>{
