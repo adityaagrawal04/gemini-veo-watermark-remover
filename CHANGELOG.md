@@ -1,5 +1,11 @@
 # Changelog
 
+## v75 / 2.7.1 — 28 December 2026
+
+- Replaced fixed image and metadata byte caps with device-aware, format-specific budgets; kept decoded-image, video duration and container parser safeguards.
+- Updated UI, guides, FAQs and repository documentation to match live budgets.
+- Deep overlap repair remains a single-video workflow.
+
 ## Live website release 74 — 2026-12-28
 - Descriptive image/video/root headings while preserving the cinematic layout; navigation responds to the current editor mode.
 - Optional MP4 metadata cleanup obeys the video output budget, uses bounded header reads and original Blob slices, and retains completed output on cleanup failure. The standalone inspector retains its separate 250 MiB cap.

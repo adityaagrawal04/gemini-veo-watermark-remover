@@ -60,7 +60,7 @@ The metadata cleaner provides an inspection report and removes recognized person
 - **Batch workflow:** two files in normal mode; separate MP4 downloads or ZIP. Deep overlap repair runs on one video at a time.
 - **Device-adaptive video limits:** up to 1 GB and 10 minutes per clip on suitable desktops; lower limits on memory-constrained devices. Fast preserves original dimensions, and Quick offers output up to 720p.
 - **Cached results:** repeated downloads and ZIP packaging reuse completed exports with identical settings.
-- **Metadata inspection:** JPEG, PNG, WebP, MP4 and MOV; 250 MiB per file / 500 MiB combined in the separate tool. Optional metadata cleanup on an exported MP4 uses the video editor’s device-aware output cap and preserves encoded audio/video.
+- **Metadata inspection:** JPEG, PNG, WebP, MP4 and MOV; device- and format-specific budgets instead of a fixed global cap (up to 512 MiB for images and 1 GiB for MP4/MOV on suitable desktops). Optional metadata cleanup on an exported MP4 uses the video editor’s device-aware output cap and preserves encoded audio/video.
 - **Adjustable correction:** automatic matching, manual alignment, opacity strength, edge crop, split and magnified previews.
 - **Responsive interface:** image, video and metadata navigation with light and dark modes.
 
@@ -70,7 +70,7 @@ The metadata cleaner provides an inspection report and removes recognized person
 | MP4 or MOV | Browser and codec dependent | Recognized container fields |
 | WebM | Browser and codec dependent | Not supported |
 
-For watermark editing, images are limited to 250 MB and 40 megapixels. Video acceptance limits vary by device; a maximum of 1 GB and 10 minutes is a guardrail, not a guarantee of export on every device. Video export requires a supported browser, one video track and at most one compatible audio track. Crop changes dimensions. Exact pixel restoration, universal logo compatibility, and lossless video export are not guaranteed.
+For watermark editing, image file-size limits depend on device memory (up to 768 MiB on suitable desktops), with the existing 40-megapixel decoded-image cap. Video acceptance limits vary by device; a maximum of 1 GB and 10 minutes is a guardrail, not a guarantee of export on every device. Video export requires a supported browser, one video track and at most one compatible audio track. Crop changes dimensions. Exact pixel restoration, universal logo compatibility, and lossless video export are not guaranteed.
 
 ## Real performance tests and video quality
 

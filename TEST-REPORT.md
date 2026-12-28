@@ -58,3 +58,9 @@
 - All 12 unit tests and nine regression scripts passed. Landing regression now checks the local file thumbnail and true source dimensions in the queue.
 - Desktop and 390px mobile layouts reviewed; support navigation wraps with no horizontal overflow. The visible-light pastel theme, charcoal workspace and pink/yellow/mint roles are original design adaptations; no reference screenshots or third-party UI assets are embedded.
 - Thumbnails are generated in browser memory from already-selected media and are not sent over the network. Prior privacy, frame tracking, crop, metadata and cancellation tests remain green.
+
+## v75 adaptive file budgets
+
+- Device-tier and large-MP4 regression tests cover >250 MiB admission, inspection, cleanup, and explicit lower-memory rejection.
+- A valid 263,196,133-byte MP4 fixture (3-second sample padded with a free atom) cleaned under the 4 GB device budget, with identical packet data hashes, timing and offsets, and passed FFmpeg decode. This tests container safety, not real large-video export performance.
+- The v73 deep-overlap engine and single-video control remain unchanged.
