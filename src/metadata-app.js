@@ -1,4 +1,4 @@
-import {cleanMetadata,inspectMetadata} from './metadata.js?v=31';
+import {cleanMetadata,inspectMetadata} from './metadata.js?v=74';
 import {zipFiles,download} from './zip.js';
 import {initSponsor} from './sponsor.js?v=31';
 const $=id=>document.getElementById(id);

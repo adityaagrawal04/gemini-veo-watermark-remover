@@ -1,4 +1,4 @@
-// ClearLayer: consent-aware Monetag In-Page Push. Editors never execute the provider tag in their own document.
+// ClearLayer: consent-aware Monetag In-Page Push. No eligible page executes the provider tag in its own document.
 export const AD_ZONE = '12564262';
 export const AD_SCRIPT = 'https://nap5k.com/tag.min.js';
 export const CHOICE_KEY = 'clearlayer.metadata.ads.v2';
@@ -39,21 +39,21 @@ export function initAds({doc=document,nav=navigator,loc=location,host=typeof win
   const page = loc.pathname.split('/').pop();
   const filePicker=()=>!!doc.querySelector('input[type=file]');
   const rail=doc.getElementById('cl-ad-panel');
-  const isolated=EDITOR_FILES.includes(page) && !!rail && filePicker();
-  const guide=GUIDE_FILES.includes(page) && !filePicker() && !rail;
-  if(!isolated&&!guide) return;
+  const editor=EDITOR_FILES.includes(page) && !!rail && filePicker();
+  const guide=GUIDE_FILES.includes(page) && !filePicker() && !!rail;
+  if(!editor&&!guide) return;
   const allow=doc.getElementById('cl-ads-allow'), deny=doc.getElementById('cl-ads-deny'),
     reset=doc.getElementById('cl-ads-reset'), status=doc.getElementById('cl-ads-status'),
     disclosure=doc.getElementById('cl-ad-disclosure'), container=doc.getElementById('advertising-choices');
   if(!allow || !deny || !reset || !status) return;
   if(!storage) { try { storage=host.localStorage; } catch {} }
   let loaded=false, settled=false, currentChoice=null, frame=null, frameListening=null, watchdog=null;
-  const noAdsUrl=()=>new URL(loc.href).searchParams.get('ads')==='off';
+  const noAdsUrl=()=>{if(new URL(loc.href).searchParams.get('ads')==='off')return true;try{return host?.sessionStorage?.getItem('clearlayer.ads.off')==='1';}catch{return false;}};
   const blocked=()=>nav.globalPrivacyControl===true || noAdsUrl() || (guide&&filePicker());
   const show=(message,choices=false,canDisable=false)=>{
     status.textContent=message; status.hidden=!choices; allow.hidden=!choices; deny.hidden=!choices; reset.hidden=!canDisable;
     if(disclosure) disclosure.hidden=!choices;
-    if(container) container.hidden=!(choices || (isolated && rail && !rail.hidden));
+    if(container) container.hidden=!(choices || (rail && !rail.hidden));
   };
   const clearFrame=()=>{
     if(watchdog!==null){unschedule(watchdog);watchdog=null;}
@@ -61,24 +61,13 @@ export function initAds({doc=document,nav=navigator,loc=location,host=typeof win
     frame?.remove();frame=null;if(rail)rail.hidden=true;
   };
   const tagError=()=>show('Advertising is currently unavailable. The free tools still work.',false,true);
-  const addGuideTag=()=>{
-    const tag=doc.createElement('script');tag.dataset.zone=AD_ZONE;
-    tag.src=AD_SCRIPT;tag.async=true;tag.id='cl-ad-tag';
-    tag.addEventListener('error',tagError,{once:true});
-    tag.addEventListener('load',()=>show('Advertising code loaded. Banner availability varies.',false,true),{once:true});
-    // Load the unmodified provider script as high as possible, after the page's CSP.
-    const anchor=doc.head.querySelector?.('meta[name="clearlayer-ad-zone"]');
-    if(anchor&&doc.head.insertBefore)doc.head.insertBefore(tag,anchor.nextSibling);
-    else doc.head.appendChild(tag);
-    show('Loading advertising code…',false,true);
-  };
   const addIsolatedPanel=()=>{
     if(!host){tagError();return;}
     let token;try{token=tokenFactory()}catch{tagError();return;}
     if(!/^[a-f0-9]{32}$/.test(token)){tagError();return;}
     const panel=doc.createElement('iframe');
     panel.id='cl-ad-frame';
-    panel.title='Sponsored content, isolated from the media editor';
+    panel.title='Sponsored content, isolated from this page';
     // Opaque origin. No same-origin, popups, forms, downloads or top navigation.
     panel.setAttribute('sandbox','allow-scripts');
     panel.setAttribute('referrerpolicy','no-referrer');
@@ -101,22 +90,21 @@ export function initAds({doc=document,nav=navigator,loc=location,host=typeof win
       started=true;
       panel.contentWindow?.postMessage({type:'clearlayer-ad-panel-start',token},'*');
     });
-    rail.hidden=false;rail.appendChild(panel);
+    rail.hidden=false;
     show('Loading isolated advertising panel…',false,true);
     watchdog=schedule(()=>{clearFrame();tagError();},9000);
+    rail.appendChild(panel);
   };
   const load=()=>{
     if(loaded || blocked() || currentChoice==='deny') return;
     loaded=true;
-    if(isolated)addIsolatedPanel();else addGuideTag();
+    addIsolatedPanel();
   };
   const controller=new AbortController();
   const remember=(choice)=>saveChoice(storage,choice,now());
   const decline=()=>{
     currentChoice='deny';settled=true;controller.abort();remember('deny');
-    if(isolated){clearFrame();loaded=false;show('Advertising is off. Your editing session is unchanged.',true,false);}
-    else if(loaded){const url=new URL(loc.href);url.searchParams.set('ads','off');loc.replace(url.href);}
-    else show('Advertising cookies declined on this browser.',true,false);
+    clearFrame();loaded=false;show(editor?'Advertising is off. Your editing session is unchanged.':'Advertising cookies declined on this browser.',true,false);
   };
   deny.addEventListener('click',decline);
   reset.addEventListener('click',decline);

@@ -188,3 +188,8 @@ body .ref-workbench.utility-hero .ref-steps {
 /* Download both videos without requiring a ZIP or re-encoding. */
 #batchResults:not([hidden]){display:grid;gap:7px;grid-column:1/-1;min-width:0}
 #batchResults .btn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;justify-content:flex-start;min-width:0}
+
+/* Descriptive visual H1s fit both tool modes without changing the cinematic hero. */
+body.watermark-page .ref-workbench .ref-heading h1{font-size:clamp(48px,6.05vw,86px);line-height:.91;max-width:100%;overflow-wrap:normal}
+@media(max-width:900px){body.watermark-page .ref-workbench .ref-heading h1{font-size:clamp(44px,7.4vw,66px)}}
+@media(max-width:520px){body.watermark-page .ref-workbench .ref-heading h1{font-size:clamp(34px,9vw,47px);line-height:.96;overflow-wrap:anywhere}}

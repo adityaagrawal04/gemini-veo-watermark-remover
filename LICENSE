@@ -1,21 +1,26 @@
-MIT License
+ClearLayer — future original code licensing notice
+Effective 28 December 2026
 
-Copyright (c) 2026 Aditya Agrawal
+Copyright © 2026 Aditya Sanjay Agrawal. New original additions and
+modifications first published under this notice are proprietary; all rights
+in those additions and modifications are reserved, except as permitted by
+applicable law, written permission, or the GitHub Terms of Service.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+The public ClearLayer website remains free to use for its offered editing
+functions, subject to its website terms. Public availability does not
+provide a general redistribution or relicensing permission for new
+proprietary original code. GitHub's terms separately govern viewing and
+forking through its service.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Legacy permission is preserved. This notice does not withdraw or restrict
+rights granted for material previously published under the MIT License.
+The last pre-transition deployed snapshot is:
+https://github.com/adityaagrawal04/gemini-veo-watermark-remover/tree/d785f0021714b16933d6b68bd248548c25052244
+The original MIT notice is reproduced intact in LICENSE-MIT-LEGACY.md.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Third-party code, reference assets, fonts and demonstration material
+continue to be governed by their own applicable license and attribution
+terms. This notice does not claim their copyright or override those terms.
+See THIRD-PARTY-NOTICES.md and the component license files.
+
+For permission and licensing inquiries, contact the repository owner.

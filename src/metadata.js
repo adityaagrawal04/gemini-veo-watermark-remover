@@ -46,43 +46,104 @@ export function stripWebp(a){
  const rebuilt=chunks.map(([type,data])=>{if(type==='VP8X'&&data.length>=10){data=data.slice();data[0]&=~0x0c;if(hasExif)data[0]|=0x08;}return webpChunk(type,data);});
  const body=concat([bytes('WEBP'),...rebuilt]),header=new Uint8Array(8);header.set(bytes('RIFF'));dv(header).setUint32(4,body.length,true);return {data:concat([header,body]),removed};
 }
-// MP4/MOV atoms are replaced in-place by free space; mdat bytes and all track
-// offsets, encoded audio/video, edit lists, rotations and timestamps stay intact.
-async function mp4Edits(blob){
- const edits=[],removed=[];let foundMovie=false,foundMedia=false;
- const read=async (start,n)=>new Uint8Array(await blob.slice(start,start+n).arrayBuffer());
+// Ordinary MP4/MOV descriptive atoms are replaced at their original offsets.
+// No media payload is decoded, copied into a typed array, or re-encoded.
+// A composed Blob reuses the original untouched slices, so chunk/track offsets
+// (and hence encoded audio/video, rotation and timing) remain unchanged.
+const MIB=1024*1024;
+const DEFAULT_METADATA_LIMIT=250*MIB;
+const MAX_EDITOR_VIDEO_BYTES=1024*MIB;
+export const MP4_METADATA_BUDGETS=Object.freeze({
+ atoms:16384, edits:1024, replacementBytes:64*MIB, headerReadBytes:16
+});
+const abortIf=(signal)=>{if(signal?.aborted)throw new DOMException('Metadata cleanup cancelled','AbortError');};
+let zeroChunk;
+function zeroedBlob(length){
+ // Keep the JS allocation fixed at one MiB, even if a metadata atom is large.
+ if(!length)return new Blob();
+ if(!zeroChunk)zeroChunk=new Blob([new Uint8Array(MIB)]);
+ const parts=[];
+ while(length>=MIB){parts.push(zeroChunk);length-=MIB;}
+ if(length)parts.push(zeroChunk.slice(0,length));
+ return new Blob(parts);
+}
+async function mp4Edits(blob,signal){
+ const edits=[],removed=new Set();let foundMovie=false,foundMedia=false,records=0,replacementBytes=0;
+ const read=async(start,n)=>{
+  abortIf(signal);
+  range(Number.isSafeInteger(start)&&Number.isSafeInteger(n)&&n>0&&n<=MP4_METADATA_BUDGETS.headerReadBytes&&start>=0&&start+n<=blob.size,'Invalid video header range.');
+  const data=new Uint8Array(await blob.slice(start,start+n).arrayBuffer());
+  abortIf(signal);range(data.length===n,'Truncated video atom.');return data;
+ };
+ function addEdit(start,end,header,label){
+  const length=end-start;
+  range(Number.isSafeInteger(length)&&length>=header.byteLength&&end<=blob.size,'Invalid metadata edit range.');
+  range(edits.length<MP4_METADATA_BUDGETS.edits,'Too many metadata edit records. The encoded video is unchanged.');
+  replacementBytes+=length;
+  range(replacementBytes<=MP4_METADATA_BUDGETS.replacementBytes,'Metadata replacement exceeds the 64 MiB safety budget. The encoded video is unchanged.');
+  edits.push({start,end,header});removed.add(label);
+ }
  async function walk(start,end,parent,depth){
   range(depth<7,'Unsupported nested video container.');let p=start;
-  while(p+8<=end){
-   const h=await read(p,16);range(h.length>=8);const d=dv(h),type=ascii(h,4,4);let size=d.getUint32(0),header=8;
-   if(size===1){range(h.length>=16);const v=d.getBigUint64(8);range(v<=BigInt(Number.MAX_SAFE_INTEGER));size=Number(v);header=16;}else if(size===0)size=end-p;
-   range(size>=header&&p+size<=end,'Malformed video atom.');
-   if(depth===0&&type==='moov')foundMovie=true;if(depth===0&&type==='mdat')foundMedia=true;
-   // Descriptive metadata in known movie/user-data and track user-data containers.
+  while(p<end){
+   abortIf(signal);range(end-p>=8,'Unexpected bytes in video container.');
+   range(++records<=MP4_METADATA_BUDGETS.atoms,'Video container exceeds the atom-count safety budget. The encoded video is unchanged.');
+   // Never read past this parent even for a truncated 64-bit atom header.
+   const h=await read(p,Math.min(16,end-p));const d=dv(h),type=ascii(h,4,4);let size=d.getUint32(0),header=8;
+   if(size===1){
+    range(h.length>=16,'Truncated extended video atom.');
+    const v=d.getBigUint64(8);range(v<=BigInt(Number.MAX_SAFE_INTEGER),'Video atom size is too large.');
+    size=Number(v);header=16;
+   }else if(size===0)size=end-p;
+   range(size>=header&&size<=end-p,'Malformed video atom.');
+   // Unknown UUID atoms retain their payload, but their user-type field must fit.
+   if(type==='uuid')range(size>=header+16,'Truncated UUID video atom.');
+   if(depth===0&&type==='moov')foundMovie=true;
+   if(depth===0&&type==='mdat')foundMedia=true;
    if(['udta','meta'].includes(type)&&['root','moov','trak','mdia'].includes(parent)){
-    const replacement=new Uint8Array(header);replacement.set(h.subarray(0,header));replacement.set(bytes('free'),4);
-    edits.push({start:p,end:p+size,parts:[replacement,new Uint8Array(size-header)]});removed.push(type+' container');
+    const replacement=h.slice(0,header);replacement.set(bytes('free'),4);
+    addEdit(p,p+size,replacement,type+' container');
    }else if(['mvhd','tkhd','mdhd'].includes(type)&&['moov','trak','mdia'].includes(parent)){
+    range(size>=header+4,'Truncated video time atom.');
     const version=(await read(p+header,1))[0],stamp=version===1?16:version===0?8:0;
-    if(stamp&&size>=header+4+stamp){const q=p+header+4,original=await read(q,stamp);if(original.some(x=>x!==0)){edits.push({start:q,end:q+stamp,parts:[new Uint8Array(stamp)]});removed.push(type+' creation/modification dates');}}
+    range(stamp&&size>=header+4+stamp,'Unsupported or truncated video time atom.');
+    const q=p+header+4,original=await read(q,stamp);
+    if(original.some(x=>x!==0))addEdit(q,q+stamp,new Uint8Array(0),type+' creation/modification dates');
    }else if(['moov','trak','mdia'].includes(type)&&['root','moov','trak'].includes(parent))await walk(p+header,p+size,type,depth+1);
    p+=size;
   }
-  range(p===end,'Unexpected bytes in video container.');
  }
- await walk(0,blob.size,'root',0);range(foundMovie&&foundMedia,'Only ordinary MP4/MOV video containers with media data are supported.');
- edits.sort((a,b)=>a.start-b.start);const parts=[];let offset=0;for(const e of edits){range(e.start>=offset);parts.push(blob.slice(offset,e.start),...e.parts);offset=e.end;}parts.push(blob.slice(offset));return{blob:new Blob(parts,{type:blob.type||'video/mp4'}),removed};
+ await walk(0,blob.size,'root',0);abortIf(signal);
+ range(foundMovie&&foundMedia,'Only ordinary MP4/MOV video containers with media data are supported.');
+ if(!edits.length)return{blob:blob.slice(0,blob.size,blob.type||'video/mp4'),removed:[]};
+ edits.sort((a,b)=>a.start-b.start);const parts=[];let offset=0;
+ for(const e of edits){
+  abortIf(signal);range(e.start>=offset,'Overlapping video metadata edits.');
+  parts.push(blob.slice(offset,e.start),e.header,zeroedBlob(e.end-e.start-e.header.byteLength));offset=e.end;
+ }
+ parts.push(blob.slice(offset));abortIf(signal);
+ const result=new Blob(parts,{type:blob.type||'video/mp4'});
+ range(result.size===blob.size,'Metadata cleanup could not preserve video container size.');
+ return {blob:result,removed:[...removed]};
 }
-export async function cleanMetadata(file){
- const ext=file.name.split('.').pop().toLowerCase(),type=file.type;
- if(file.size>250*1024*1024)throw new Error('Choose a file under 250 MB.');
- if(['mp4','mov','m4v'].includes(ext)||/video\/(mp4|quicktime)/.test(type))return mp4Edits(file);
+// The standalone metadata editor keeps its 250 MiB per-file policy.
+// The watermark editor may opt into its own existing, device-adaptive output
+// limit for the MP4 it has already encoded, but never for still images.
+export async function cleanMetadata(file,{videoMaxBytes=DEFAULT_METADATA_LIMIT,signal}={}){
+ abortIf(signal);
+ const ext=(file.name||'').split('.').pop().toLowerCase(),type=file.type;
+ const isVideo=['mp4','mov','m4v'].includes(ext)||/video\/(mp4|quicktime)/.test(type);
+ if(isVideo){
+  range(Number.isSafeInteger(videoMaxBytes)&&videoMaxBytes>0&&videoMaxBytes<=MAX_EDITOR_VIDEO_BYTES,'Invalid video metadata-cleaning safety budget.');
+  if(file.size>videoMaxBytes)throw new Error(videoMaxBytes===DEFAULT_METADATA_LIMIT?'Choose a file under 250 MB.':'This finished video exceeds the device metadata-cleaning output limit. Download it without metadata cleanup.');
+  return mp4Edits(file,signal);
+ }
+ if(file.size>DEFAULT_METADATA_LIMIT)throw new Error('Choose a file under 250 MB.');
  if(ext==='webm'||type==='video/webm')throw new Error('Metadata tool currently supports MP4/MOV videos. WebM is supported by the overlay editor.');
- const a=new Uint8Array(await file.arrayBuffer());
+ const a=new Uint8Array(await file.arrayBuffer());abortIf(signal);
  let result,mime;if(a[0]===255&&a[1]===216){result=stripJpeg(a);mime='image/jpeg';}else if(a[0]===137&&ascii(a,1,3)==='PNG'){result=stripPng(a);mime='image/png';}else if(starts(a,'RIFF')&&ascii(a,8,4)==='WEBP'){result=stripWebp(a);mime='image/webp';}else throw new Error('Supported metadata formats: JPEG, PNG, WebP, MP4 and MOV.');
  return {blob:new Blob([result.data],{type:mime}),removed:[...new Set(result.removed)]};
 }
-
 // Inspect only recognized metadata groups and technical fields, never display private values.
 // The cleaning planner validates containers and identifies the exact groups it can remove.
 function tiffFields(tiff){

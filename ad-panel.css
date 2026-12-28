@@ -15,3 +15,6 @@
 #advertising-choices[hidden],#cl-ad-disclosure[hidden],#cl-ads-status[hidden]{display:none!important}
 .cl-editor-ads:has(#cl-ad-panel:not([hidden])) .cl-ad-controls:has([hidden]){min-height:0}
 .cl-editor-ads:has(#cl-ad-panel:not([hidden])) .cl-ad-label{margin:0}
+
+#cl-ad-panel[hidden]{display:none!important}
+#advertising-choices:not(.cl-editor-ads) #cl-ad-panel{margin-inline:auto}

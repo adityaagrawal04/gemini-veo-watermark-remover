@@ -121,7 +121,14 @@ async function exportImage(item,mime,quality){
  await prepare(item);const c=document.createElement('canvas'),crop=isCrop(item)?getCrop(item):null;c.width=crop?.width||item.w;c.height=crop?.height||item.h;const ctx=c.getContext('2d',{willReadFrequently:true});if(crop)ctx.drawImage(item.bitmap,crop.x,crop.y,crop.width,crop.height,0,0,crop.width,crop.height);else{ctx.drawImage(item.bitmap,0,0);await processRegion(ctx,boxFor(item.base,item.w,item.h,item.settings));}
  const blob=await new Promise(r=>c.toBlob(r,mime,quality));if(!blob||blob.type!==mime)throw new Error('Browser cannot export this image format. Try PNG.');c.width=1;return blob;
 }
-async function maybeStrip(item,blob,mime){if(!item.stripMeta)return blob;const {cleanMetadata}=await import('./metadata.js?v=31');return (await cleanMetadata(new File([blob],nameFor(item,mime),{type:mime}))).blob;}
+async function maybeStrip(item,blob,mime,signal){
+ if(!item.stripMeta)return blob;
+ const {cleanMetadata}=await import('./metadata.js?v=74');
+ // This is the newly encoded editor MP4, not an unrestricted upload to the
+ // standalone metadata tool. Its encoder already enforced the same cap.
+ const options=item.kind==='video'&&mime==='video/mp4'?{videoMaxBytes:videoLimits().outputBytes,signal}:{signal};
+ return (await cleanMetadata(new File([blob],nameFor(item,mime),{type:mime}),options)).blob;
+}
 function showProgress(p,phase){
  exportPct=Math.max(exportPct,Math.min(1,p));exportPhase=phase;
  const percent=Math.round(exportPct*100);
@@ -136,10 +143,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&aborter)h
 function busy(flag){if(flag){$('recoverExport').hidden=true;$('recoverExport').onclick=null;pausePreview(current);renderToken++;clearTimeout(timer);aborter=new AbortController();exportStarted=performance.now();exportPct=0;exportPhase='';$('progressWrap').hidden=false;$('progress').value=0;$('progressWrap').dataset.state='working';$('cancel').hidden=false;showProgress(0,'Preparing');holdScreen();}else{aborter=null;$('cancel').hidden=true;wakeLock?.release().catch(()=>{});wakeLock=null;}queue();}
 function exportFailure(e,batch=false){
  const cancelled=e.name==='AbortError'||aborter?.signal.aborted;
- const message=cancelled?(batch?'Batch cancelled.':'Export cancelled.'):e.message||String(e);
+ const message=cancelled?(batch?'Batch cancelled.':'Export cancelled.')+(e.encodedVideoRetained?' The completed MP4 is retained; retry or turn off metadata cleanup to download it.':''):e.message||String(e);
  $('progressWrap').dataset.state=cancelled?'cancelled':'error';
- $('progressPhase').textContent=cancelled?'Cancelled':'Export failed';
- $('progressTime').textContent=cancelled?'':message+(mobileDevice?' · Keep the page open and try Fast encoding.':'');
+ $('progressPhase').textContent=cancelled?'Cancelled':e.encodedBlob?'Metadata cleanup failed':'Export failed';
+ $('progressTime').textContent=cancelled?(e.encodedVideoRetained?message:''):message+(!e.encodedBlob&&mobileDevice?' · Keep the page open and try Fast encoding.':'');
  status(message,cancelled?'':'error');
 }
 function completeExport(message){
@@ -148,7 +155,7 @@ function completeExport(message){
 // Cache only the most recent completed result per queued file, keyed by all
 // output-affecting settings. Re-downloading or packaging it never re-encodes.
 function outputMime(item){return item.kind==='video'?'video/mp4':item.format||'image/png';}
-function outputKey(item){return JSON.stringify([outputMime(item),item.preset,item.method,item.crop,item.settings,item.stripMeta,item.videoQuality||defaultVideoQuality,item.quality??95,deepActive(item)]);}
+function outputKey(item,stripMeta=item.stripMeta){return JSON.stringify([outputMime(item),item.preset,item.method,item.crop,item.settings,stripMeta,item.videoQuality||defaultVideoQuality,item.quality??95,deepActive(item)]);}
 function cachedOutput(item){return item.cachedOutput?.key===outputKey(item)?item.cachedOutput.blob:null;}
 function namedResults(list){
  const seen=new Set();
@@ -169,19 +176,31 @@ async function makeOutput(item,mime,signal,update){
  await prepare(item);
  const key=outputKey(item),cached=cachedOutput(item);
  if(cached){update(.97,'Using completed export');return cached;}
- // Release any previous incompatible output before allocating a new one.
+ // A completed unstripped video can be reused when only the metadata step
+ // failed, or when the user subsequently enables cleanup. Keep at most one
+ // completed full output per item; settings changes invalidate reuse.
+ const finishedVideo=item.kind==='video'&&item.stripMeta&&item.cachedOutput?.key===outputKey(item,false)?item.cachedOutput.blob:null;
  item.cachedOutput=null;
  let blob;
- if(item.kind==='image')blob=await exportImage(item,mime,(item.quality??95)/100);
+ if(finishedVideo){blob=finishedVideo;update(.97,'Using completed video');}
+ else if(item.kind==='image')blob=await exportImage(item,mime,(item.quality??95)/100);
  else{
   const {renderVideo}=await import('./video.js?v=73');
   blob=await renderVideo(item.file,boxFor(item.base,item.w,item.h,item.settings),{width:item.w,height:item.h,quality:item.videoQuality||defaultVideoQuality,autoMatch:autoVideo(item),deepOverlap:deepActive(item),crop:isCrop(item)?getCrop(item):null,signal,onProgress:update});
  }
  if(signal.aborted)throw new DOMException('Cancelled','AbortError');
  if(item.stripMeta)update(.98,'Cleaning metadata');
- try{blob=await maybeStrip(item,blob,mime);}catch(error){
-  const failure=new Error('Metadata cleanup failed: '+(error.message||String(error)));
-  if(item.kind==='video'&&!signal.aborted)failure.encodedBlob=blob;
+ try{blob=await maybeStrip(item,blob,mime,signal);}catch(error){
+  // The encoder succeeded. Keep that unchanged file separate from a clean
+  // result so no failure (or partial plan) can claim metadata was removed.
+  if(item.kind==='video')item.cachedOutput={key:outputKey(item,false),blob};
+  if(error.name==='AbortError'||signal.aborted){
+   const cancelled=new DOMException('Metadata cleanup cancelled','AbortError');
+   if(item.kind==='video')cancelled.encodedVideoRetained=true;
+   throw cancelled;
+  }
+  const failure=new Error('Metadata cleanup failed: '+(error.message||String(error))+(item.kind==='video'?' The completed MP4 is still available without metadata cleanup.':''));
+  if(item.kind==='video')failure.encodedBlob=blob;
   throw failure;
  }
  if(signal.aborted)throw new DOMException('Cancelled','AbortError');
@@ -190,7 +209,7 @@ async function makeOutput(item,mime,signal,update){
 function offerRecovery(error,item,mime){
  if(!error.encodedBlob||aborter?.signal.aborted)return;
  const retry=$('recoverExport');retry.hidden=false;
- retry.onclick=()=>{download(error.encodedBlob,nameFor(item,mime).replace('.mp4','-metadata-unchanged.mp4'));retry.hidden=true;retry.onclick=null;};
+ retry.onclick=()=>{download(error.encodedBlob,nameFor(item,mime).replace('.mp4','-metadata-unchanged.mp4'));retry.hidden=true;retry.onclick=null;status('Downloaded completed MP4 without metadata cleanup.','warn');};
 }
 async function doExport(){
  if(!current?.ready||aborter||loading)return;
