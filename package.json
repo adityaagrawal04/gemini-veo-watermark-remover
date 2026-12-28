@@ -1,6 +1,6 @@
 {
   "name": "clearlayer-studio",
-  "version": "2.7.1",
+  "version": "2.7.2",
   "private": true,
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
@@ -8,6 +8,10 @@
     "test": "node --test tests/*.test.mjs",
     "start": "python -m http.server 8000",
     "test:all": "python scripts/test-all.py",
-    "build": "node scripts/build.mjs"
+    "build": "node scripts/build.mjs",
+    "build:tool-css": "node scripts/build-tool-styles.mjs"
+  },
+  "devDependencies": {
+    "lightningcss": "1.30.2"
   }
 }

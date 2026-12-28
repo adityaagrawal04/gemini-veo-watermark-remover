@@ -13,3 +13,5 @@ ClearLayer runs as static HTML, CSS and local JavaScript modules. The default br
 Meta CSP limits parent resources; GitHub Pages cannot set arbitrary HTTP response headers. See SECURITY-DEPLOYMENT.md for the recommended route-specific HTTP CSP, framing and permissions configuration on a future host. The advertising iframe still needs compatible provider endpoints; do not weaken the parent sandbox to make ads load.
 
 Resource caps are safety guardrails, not a promise every device can finish a maximum-size file. Video is re-encoded for visible edits; metadata cleanup targets recognized personal/descriptive fields only. ClearLayer does not target invisible provenance, and exact underlying pixel recovery cannot be guaranteed.
+
+- **Homepage style generation:** `npm install` (dev-only Lightning CSS), then `npm run build:tool-css` after editing any of the five ordered stylesheet sources. Commit both sources and `tool-styles.css` together. Other routes retain their existing stylesheet stacks.

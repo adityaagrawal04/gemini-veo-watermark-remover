@@ -1,0 +1,10 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {transform} from 'lightningcss';
+import {resolve,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const dir=resolve(dirname(fileURLToPath(import.meta.url)),'..');
+const order=['styles.css','hero.css','optical.css','cinema.css','ad-panel.css'];
+const source=order.map(n=>readFileSync(resolve(dir,n),'utf8')).join('\n');
+const result=transform({filename:'tool-styles.css',code:Buffer.from(source),minify:true,targets:{chrome:104<<16,safari:15<<16,firefox:104<<16}});
+writeFileSync(resolve(dir,'tool-styles.css'),result.code);
+console.log('Tool CSS bundled:',result.code.length,'bytes');

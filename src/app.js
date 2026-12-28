@@ -1,5 +1,8 @@
 import {presetFor,boxFor,alphaFor,processRegion,blendPixels,invertPixels} from './engine.js';
-import {createVideoMatcher,constrainFlatEdge} from './video-match.js?v=68';
+// Matching is needed only after a user selects a file. Keep it off the initial request chain.
+let matcherModule;
+async function createVideoMatcher(...args){matcherModule??=await import('./video-match.js?v=68');return matcherModule.createVideoMatcher(...args);}
+function constrainFlatEdge(...args){return matcherModule.constrainFlatEdge(...args);}
 import {cropBox,videoOutputSize} from './crop.js?v=53';
 import {zipFiles,download} from './zip.js';
 import {initSponsor,maybeOfferSponsor} from './sponsor.js?v=31';

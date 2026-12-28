@@ -1,5 +1,9 @@
 # Changelog
 
+## v76 / 2.7.2 — 28 December 2026
+
+- Mobile load optimization: one minified tool stylesheet, eager hero/font preloads, locally compressed WebP and WOFF2, offscreen layout deferral and lazy matching. No changes to file correction, export, advertising or privacy logic.
+
 ## v75 / 2.7.1 — 28 December 2026
 
 - Replaced fixed image and metadata byte caps with device-aware, format-specific budgets; kept decoded-image, video duration and container parser safeguards.
