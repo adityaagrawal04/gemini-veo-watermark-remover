@@ -15,9 +15,9 @@ export class Input {
  async computeDuration(){return 2}
  dispose(){f().events.push('dispose')}
 }
-export class BufferTarget{buffer=new ArrayBuffer(5)}
+export class StreamTarget{constructor(stream){this.stream=stream}}
 export class Mp4OutputFormat{constructor(config){f().format=config}getSupportedAudioCodecs(){return ['aac']}}
-export class Output{constructor(){}addVideoTrack(){}addAudioTrack(){}async start(){}async finalize(){f().events.push('finalize');if(f().fail)throw new Error('test hardware failure')}async cancel(){f().events.push('cancel')}}
+export class Output{constructor({target}){this.writer=target.stream.getWriter()}addVideoTrack(){}addAudioTrack(){}async start(){}async finalize(){f().events.push('finalize');if(f().fail)throw new Error('test hardware failure');await this.writer.write({data:new Uint8Array(5),position:0});await this.writer.close()}async cancel(){f().events.push('cancel');await this.writer.abort()}}
 export class CanvasSource{constructor(c,config){f().config=config}async add(){f().events.push('video')}close(){f().events.push('video-close')}}
 export class VideoSampleSink{async *samples(){for(let i=0;i<2;i++)yield {timestamp:i,duration:1,draw(){},close(){f().events.push('sample-close')}}}}
 export class EncodedAudioPacketSource{async add(){f().events.push('audio')}close(){f().events.push('audio-close')}}
@@ -26,7 +26,7 @@ export async function canEncodeVideo(codec,config){f().probe.push(config);return
 `;
 const hook=registerHooks({resolve(specifier,context,next){
  if(specifier.endsWith('/vendor/mediabunny.min.mjs'))return {url:'data:text/javascript,'+encodeURIComponent(mock),shortCircuit:true};
- if(specifier==='./engine.js'&&context.parentURL?.endsWith('/src/video.js'))return {url:'data:text/javascript,export const alphaFor=async()=>new Float32Array(1),invertPixels=()=>{}',shortCircuit:true};
+ if(specifier==='./engine.js'&&context.parentURL?.endsWith('/src/video.js'))return {url:'data:text/javascript,export const alphaFor=async()=>new Float32Array(1),invertPixels=()=>{},presetFor=()=>({})',shortCircuit:true};
  if(specifier.startsWith('./video-match.js')&&context.parentURL?.endsWith('/src/video.js'))return {url:'data:text/javascript,export const createVideoMatcher=async()=>null,constrainFlatEdge=()=>{},videoSearchRegion=()=>({x:0,y:0,size:96})',shortCircuit:true};
  return next(specifier,context);
 }});

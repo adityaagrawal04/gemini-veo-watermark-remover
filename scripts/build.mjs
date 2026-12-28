@@ -1,18 +1,24 @@
-// Produce a deployable static directory without test fixtures or repository docs.
+// Build exact static runtime files. A different domain requires a deliberate SEO migration.
 import fs from 'node:fs';
 import path from 'node:path';
-import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {spawnSync} from 'node:child_process';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const dist=path.join(root,'dist');fs.rmSync(dist,{recursive:true,force:true});fs.mkdirSync(dist);
-for(const file of ['index.html','video.html','metadata.html','privacy.html','about.html','contact.html','terms-of-service.html','disclaimer.html','styles.css','robots.txt','LICENSE','THIRD-PARTY-NOTICES.md','assets','src','vendor']){
- fs.cpSync(path.join(root,file),path.join(dist,file),{recursive:true});
+const dist=path.join(root,'dist'),base='https://adityaagrawal04.github.io/gemini-veo-watermark-remover/';
+const requested=process.argv[2];if(requested&&new URL(requested.endsWith('/')?requested:requested+'/').href!==base)throw Error('New domain requires explicit canonical, link, structured-data and sitemap migration.');
+fs.rmSync(dist,{recursive:true,force:true});fs.mkdirSync(dist);
+for(const dir of ['assets','src','vendor'])fs.cpSync(path.join(root,dir),path.join(dist,dir),{recursive:true});
+for(const entry of fs.readdirSync(root,{withFileTypes:true})){
+ if(!entry.isFile()||!(/\.(?:html|css|ico|png)$/.test(entry.name)||['.nojekyll','robots.txt','sitemap.xml','ads.txt','LICENSE','LICENSE-MIT-LEGACY.md','THIRD-PARTY-NOTICES.md','SECURITY-DEPLOYMENT.md'].includes(entry.name)))continue;
+ if(!requested&&/^google[0-9a-z]+\.html$/i.test(entry.name))continue;
+ fs.copyFileSync(path.join(root,entry.name),path.join(dist,entry.name));
 }
-if(process.argv[2]){
- const r=spawnSync(process.execPath,[path.join(root,'scripts','seo.mjs'),process.argv[2]],{cwd:dist,stdio:'inherit'});if(r.status!==0)process.exit(r.status||1);
+if(requested){
+ const r=spawnSync(process.execPath,[path.join(root,'scripts','seo.mjs'),base],{cwd:dist,stdio:'inherit'});if(r.status!==0)process.exit(r.status||1);
 }else{
- for(const f of ['index.html','video.html','metadata.html','privacy.html','about.html','contact.html','terms-of-service.html','disclaimer.html']){const p=path.join(dist,f);let h=fs.readFileSync(p,'utf8');if(/<meta name="robots"[^>]+>/.test(h))h=h.replace(/<meta name="robots"[^>]+>/,'<meta name="robots" content="noindex,nofollow">');else h=h.replace('</head>','<meta name="robots" content="noindex,nofollow"></head>');fs.writeFileSync(p,h);}
+ for(const f of fs.readdirSync(dist).filter(n=>n.endsWith('.html'))){const p=path.join(dist,f);let h=fs.readFileSync(p,'utf8');if(/<meta[^>]+name="robots"[^>]*>/i.test(h))h=h.replace(/<meta[^>]+name="robots"[^>]*>/i,'<meta name="robots" content="noindex,nofollow">');else h=h.replace('</head>','<meta name="robots" content="noindex,nofollow"></head>');fs.writeFileSync(p,h);}
  fs.writeFileSync(path.join(dist,'robots.txt'),'User-agent: *\nDisallow: /\n');
- console.log('Staging build: noindex. Supply the verified public HTTPS URL to create a production sitemap.');
+ fs.rmSync(path.join(dist,'sitemap.xml'),{force:true});
+ console.log('Staging build: noindex; sitemap and ownership verification file omitted.');
 }
 console.log('Static output: '+dist);

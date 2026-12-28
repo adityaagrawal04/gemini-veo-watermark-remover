@@ -18,23 +18,48 @@ function geometry(alpha,size){
  }
  geometryCache.set(alpha,points);return points;
 }
-export function fitKnownPatch(rgba,alpha,size,options={}){
- if(size<12||rgba.length!==size*size*4||alpha.length!==size*size)return null;
- const samples=[],sectors=new Array(8).fill(0),points=geometry(alpha,size);
+// Keep the exact contour, median and acceptance criteria, but avoid sorting
+// hundreds of sample objects on each candidate and repeated canvas readbacks.
+const scratchCache=new WeakMap();
+function sampleScratch(alpha,points){
+ let a=scratchCache.get(alpha);if(!a){a={values:new Float64Array(points.length),bins:new Uint8Array(points.length),ordered:new Float64Array(points.length)};scratchCache.set(alpha,a);}return a;
+}
+function selectMedian(a,n){
+ const k=Math.floor(n/2);let lo=0,hi=n-1;
+ while(lo<hi){
+  const pivot=a[(lo+hi)>>1];let i=lo,j=hi;
+  while(i<=j){while(a[i]<pivot)i++;while(a[j]>pivot)j--;if(i<=j){const t=a[i];a[i++]=a[j];a[j--]=t;}}
+  if(k<=j)hi=j;else if(k>=i)lo=i;else break;
+ }
+ return a[k];
+}
+function fitSamples(alpha,size,options,l){
+ const points=geometry(alpha,size),{values,bins,ordered}=sampleScratch(alpha,points);
  const validWidth=options.validWidth??size,validHeight=options.validHeight??size,clipped=validWidth!==size||validHeight!==size;
- const l=i=>Math.min(rgba[i*4],rgba[i*4+1],rgba[i*4+2]);
+ const minGain=options.minGain??.18;let count=0,low=0,high=0;
  for(const p of points){
   if(clipped&&(p.lo%size>=validWidth||p.hi%size>=validWidth||Math.floor(p.lo/size)>=validHeight||Math.floor(p.hi/size)>=validHeight))continue;
   const raw=(l(p.hi)-l(p.lo))/p.delta/Math.max(24,255-l(p.base));
-  const t=raw/(1+p.min*raw);if(Number.isFinite(t))samples.push({t,sector:p.sector});
+  const t=raw/(1+p.min*raw);if(Number.isFinite(t)){values[count]=ordered[count]=t;bins[count++]=p.sector;if(t<minGain)low++;if(t>1.45)high++;}
  }
- if(samples.length<18)return null;
- const sorted=samples.map(p=>p.t).sort((a,b)=>a-b),gain=sorted[Math.floor(sorted.length*.5)];
- if(gain<(options.minGain??.18)||gain>1.45)return null;
+ if(count<18||low>Math.floor(count/2)||high>=count-Math.floor(count/2))return null;
+ const gain=selectMedian(ordered,count);
+ if(gain<minGain||gain>1.45)return null;
  const tolerance=Math.max(.12,gain*.39);
- let inliers=0;for(const p of samples)if(Math.abs(p.t-gain)<=tolerance){inliers++;sectors[p.sector]++;}
- const agreement=inliers/samples.length,coverage=sectors.filter(n=>n>0).length;
+ let inliers=0,sectors=0;for(let i=0;i<count;i++)if(Math.abs(values[i]-gain)<=tolerance){inliers++;sectors|=1<<bins[i];}
+ let coverage=0;for(let bits=sectors;bits;bits&=bits-1)coverage++;
+ const agreement=inliers/count;
  if(agreement<(options.minAgreement??.84)||coverage<(options.minCoverage??6))return null;
- // Require independent normalized-gradient consistency across the contour.
- return {gain:Math.min(1.5,gain),score:agreement,coverage,samples:samples.length};
+ return {gain:Math.min(1.5,gain),score:agreement,coverage,samples:count};
+}
+export function fitKnownPatch(rgba,alpha,size,options={}){
+ if(size<12||rgba.length!==size*size*4||alpha.length!==size*size)return null;
+ return fitSamples(alpha,size,options,i=>Math.min(rgba[i*4],rgba[i*4+1],rgba[i*4+2]));
+}
+// Use one full corner luminance array throughout a frame, including all native
+// rescue candidates. Clipped samples are still handled by fitSamples.
+export function fitKnownLuma(luma,stride,x,y,alpha,size,options={}){
+ if(size<12||alpha.length!==size*size)return null;
+ const start=y*stride+x;
+ return fitSamples(alpha,size,options,i=>luma[start+Math.floor(i/size)*stride+i%size]);
 }

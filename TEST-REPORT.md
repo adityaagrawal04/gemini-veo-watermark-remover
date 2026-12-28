@@ -1,3 +1,12 @@
+# Current release 74 verification — 28 Dec 2026
+
+- Production unit and release integrity tests: 37 passed in the combined gh-pages candidate.
+- Source branch: 50/50 unit tests passed, including additional still-compatible earlier coverage; current static test validates 16 canonical URLs, exact production build and noindex staging.
+- Metadata regression: a real synthetic 263,196,133-byte padded H.264/AAC MP4 cleaned with original size, byte-identical encoded 18 video and 71 audio packets, packet offsets, PTS/DTS, durations and sizes; full decoding passed. Standalone/image caps remain.
+- Ads: local fake-object tests cover all nine eligible guides, sandbox/frame messages, consent, GPC, opt-out and parent script isolation. No provider requests or artificial impressions. This is not provider ad-fill certification.
+- Headings: static integrity and simulated navigation checks. Browser smoke test should be repeated on the deployed artifact.
+- Legacy unit and browser reports below are historic; do not treat them as current field performance or full browser-certification claims.
+
 # ClearLayer 1.0 verification
 - Unit tests: 4/4 (inverse blend round-trip, identity at zero gain, clamp high alpha, valid bounded geometry).
 - Headless Chromium: sample image loads at 1200×800, split slider, strength/reset controls, mask zoom, PNG download, valid 2-image ZIP, clear/reset, 390 px mobile viewport without horizontal overflow. Synthetic overlay test: 2,423 changed pixels, zero outside expected region.

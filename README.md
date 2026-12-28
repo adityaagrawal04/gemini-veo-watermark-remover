@@ -60,7 +60,7 @@ The metadata cleaner provides an inspection report and removes recognized person
 - **Batch workflow:** two files in normal mode; separate MP4 downloads or ZIP. Deep overlap repair runs on one video at a time.
 - **Device-adaptive video limits:** up to 1 GB and 10 minutes per clip on suitable desktops; lower limits on memory-constrained devices. Fast preserves original dimensions, and Quick offers output up to 720p.
 - **Cached results:** repeated downloads and ZIP packaging reuse completed exports with identical settings.
-- **Metadata inspection:** JPEG, PNG, WebP, MP4 and MOV; up to 500 MB combined per batch.
+- **Metadata inspection:** JPEG, PNG, WebP, MP4 and MOV; 250 MiB per file / 500 MiB combined in the separate tool. Optional metadata cleanup on an exported MP4 uses the video editor’s device-aware output cap and preserves encoded audio/video.
 - **Adjustable correction:** automatic matching, manual alignment, opacity strength, edge crop, split and magnified previews.
 - **Responsive interface:** image, video and metadata navigation with light and dark modes.
 
@@ -80,7 +80,7 @@ ClearLayer avoids media upload time, focuses visible-overlay reads on the releva
 | --- | --- |
 | Two short 1080 × 1920 synthetic clips, 10 seconds total at 30 fps | About 19 seconds; both outputs retained 150 frames and AAC audio each |
 | Real 10-second 720 × 1280 clip, 24 fps, Deep overlap repair | 17 seconds in a desktop browser; all 240 frames and identical encoded AAC audio |
-| Automated regression suite | 30 tests passed, including stable overlay calibration, mid-clip double mark and unmarked-frame protection |
+| Automated regression suite | The deployed regression suite covers stable overlay calibration, mid-clip double marks, unmarked-frame protection, large MP4 metadata, consent isolation and release integrity |
 
 Read the [performance benchmark and methodology](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/clearlayer-video-performance.html) and [comparison of local watermark and metadata tools](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/compare-local-watermark-metadata-removers.html). Actual speed depends on hardware, source video, codec and export settings.
 
@@ -124,15 +124,14 @@ Read the [technical architecture](docs/ARCHITECTURE.md) for implementation detai
 
 ## Project documentation
 
-For developers and reviewers, see the [architecture](docs/ARCHITECTURE.md), [deployment and SEO guide](docs/DEPLOYMENT.md), [test report](TEST-REPORT.md), [changelog](CHANGELOG.md) and [security policy](SECURITY.md). The website is the recommended way to use ClearLayer. The [live deployment branch](https://github.com/adityaagrawal04/gemini-veo-watermark-remover/tree/gh-pages) contains the current public website and tests; the default-branch screenshots and technical documents may depict earlier versions.
+For developers and reviewers, see the [architecture](docs/ARCHITECTURE.md), [deployment and SEO guide](docs/DEPLOYMENT.md), [test report](TEST-REPORT.md), [changelog](CHANGELOG.md) and [security policy](SECURITY.md). The website is the recommended way to use ClearLayer. The default branch now contains the synchronized production runtime and its tests. The [live deployment branch](https://github.com/adityaagrawal04/gemini-veo-watermark-remover/tree/gh-pages) publishes those same runtime files. The screenshots above are historical interface captures; see the live website for the current design.
 
 ## Third-party credits
 
 The applicable licenses and credits for bundled third-party components, reference masks and demonstration assets remain documented in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The independent website is not affiliated with Google or NASA. The code and assets have separate applicable license terms; see the repository license below.
 
-## License & Copyright
+## License & copyright
 
-![License: All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-red.svg)
+**New original code: proprietary from 28 December 2026. Legacy MIT rights are preserved.**
 
-Copyright © 2026 **Aditya Sanjay Agrawal**. All rights reserved.  
-This project is proprietary software. Copying, modifying, distributing, sublicensing, reverse-engineering, or creating derivative works without prior written permission is strictly prohibited. See [LICENSE](LICENSE) for full terms.
+The public website remains free to use under its website terms. See [current code licensing](LICENSE), [the preserved legacy MIT notice](LICENSE-MIT-LEGACY.md), and [third-party notices](THIRD-PARTY-NOTICES.md). Earlier material released under MIT remains subject to that grant; third-party components retain their own terms. Public repository access remains subject to GitHub's Terms of Service.

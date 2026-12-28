@@ -1,20 +1,15 @@
 # Architecture and privacy
 
-ClearLayer is buildless at runtime: semantic HTML, CSS and browser JavaScript modules. There is no remote media service, upload endpoint, analytics, server-side key or mandatory third-party script.
+ClearLayer runs as static HTML, CSS and local JavaScript modules. The default branch mirrors the runtime deployed at the gh-pages root. There is no remote media processing endpoint.
 
-- src/crop.js: bounded edge-crop geometry; video output dimensions are even.
-- src/video-match.js: independent per-frame corner matching, local contrast and contour confidence checks; adaptive opacity estimate and conservative edge correction on nearly uniform fields. Low-confidence frames are skipped.
-- src/engine.js: preset geometry, reference masks, region-only inverse alpha math and experimental scan. The engine adjusts only selected RGB pixels.
-- src/app.js: two-file queue, per-file output settings, asynchronous token checks, file resource cleanup, local image export and mixed batch.
-- src/video.js: decode, Canvas patch and H.264 encode via MediaBunny and WebCodecs; pass through compatible encoded audio. Preserves relative timing of presentable audio and video; rejects extra unsupported streams. Rotated portrait display dimensions are supported.
-- src/metadata.js: targeted JPEG, PNG and WebP metadata chunks; retain orientation and color fields. MP4/MOV descriptive containers are replaced with same-size free-space boxes and recognized creation/modification date fields cleared. Encoded media and offsets remain unchanged.
-- src/zip.js: store-only ZIP with streaming CRC; avoids duplicating entire video blobs.
-- src/sponsor.js: optional sponsor dialog. No external link until enabled by the owner.
+- **Image and video editing:** Canvas, reference-mask inverse alpha estimates, crop controls, split preview and per-file settings. Inverse compositing is approximate; uncertain frames are not automatically trusted.
+- **Video:** WebCodecs/MediaBunny for H.264 MP4, compatible encoded audio packet passthrough, device-aware limits, frame-by-frame matching, stable clip calibration and optional single-video deep overlap analysis. Completion encodes every presentable source frame; unsupported tracks fail explicitly.
+- **Metadata:** targeted JPEG/PNG/WebP and compatible MP4/MOV container edits. The standalone tool has a 250 MiB per-file / 500 MiB batch cap. Exported editor MP4 cleanup uses the device-aware output cap (at most 1 GiB) and bounded header reads, record/atom/replacement limits, and original Blob slices. It does not re-encode the tracks. If cleanup fails, the completed original-metadata MP4 is retained for explicit recovery.
+- **Batch:** normal two-file queue, one-at-a-time processing, per-file settings, individual/download or ZIP, completed result reuse. Deep repair permits one video only.
+- **Ads:** first-party consent code with stored choice, GPC and explicit tab opt-out; existing regional rule applies. On eligible editor and guide pages the provider is placed in an opaque-origin sandboxed iframe, not the parent document. The private metadata editor has no ad module. No selected file, filename or preview is sent to the provider. The public application can make ordinary site, consent-country and documented advertising network requests; see Privacy Policy and Disclaimer. Ad fill/compatibility must be confirmed with the provider.
 
-## Trust boundary
+## Deployment boundaries
 
-Selected files enter via the File API, object URLs and Canvas. Page CSP limits resource loads to the local origin and local blob/data media; connect-src none blocks script-initiated network requests. MediaBunny is bundled and lazily loaded. No media is uploaded. Hosting providers may log ordinary static asset requests. Sponsor links, if enabled, only open another site after an explicit click.
+Meta CSP limits parent resources; GitHub Pages cannot set arbitrary HTTP response headers. See SECURITY-DEPLOYMENT.md for the recommended route-specific HTTP CSP, framing and permissions configuration on a future host. The advertising iframe still needs compatible provider endpoints; do not weaken the parent sandbox to make ads load.
 
-## Limits
-
-The alpha model is approximate, not guaranteed restoration. Correlation scan is not a probability. Browser color conversion and encoding can affect outputs. MP4 overlay export is re-encoded. Metadata cleaning is targeted, not forensic anonymization or an invisible-provenance remover. Technical and unknown fields can remain.
+Resource caps are safety guardrails, not a promise every device can finish a maximum-size file. Video is re-encoded for visible edits; metadata cleanup targets recognized personal/descriptive fields only. ClearLayer does not target invisible provenance, and exact underlying pixel recovery cannot be guaranteed.

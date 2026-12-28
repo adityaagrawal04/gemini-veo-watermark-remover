@@ -1,21 +1,26 @@
-PROPRIETARY LICENSE — ALL RIGHTS RESERVED
+ClearLayer — future original code licensing notice
+Effective 28 December 2026
 
-Copyright © 2026 Aditya Sanjay Agrawal. All rights reserved.
+Copyright © 2026 Aditya Sanjay Agrawal. New original additions and
+modifications first published under this notice are proprietary; all rights
+in those additions and modifications are reserved, except as permitted by
+applicable law, written permission, or the GitHub Terms of Service.
 
-This repository, including all source code, assets, documentation, designs,
-and associated materials (collectively, the "Work"), is the exclusive
-proprietary property of Aditya Sanjay Agrawal.
+The public ClearLayer website remains free to use for its offered editing
+functions, subject to its website terms. Public availability does not
+provide a general redistribution or relicensing permission for new
+proprietary original code. GitHub's terms separately govern viewing and
+forking through its service.
 
-No permission is granted to any person or entity to:
-  1. Copy, reproduce, or duplicate any part of the Work.
-  2. Modify, adapt, translate, or create derivative works based on the Work.
-  3. Distribute, publish, display, transmit, rent, lease, or sublicense the Work.
-  4. Reverse-engineer, decompile, disassemble, or attempt to derive the source
-     code or underlying ideas of the Work, except where prohibited by applicable law.
-  5. Use the Work for any commercial or non-commercial purpose.
+Legacy permission is preserved. This notice does not withdraw or restrict
+rights granted for material previously published under the MIT License.
+The last pre-transition deployed snapshot is:
+https://github.com/adityaagrawal04/gemini-veo-watermark-remover/tree/d785f0021714b16933d6b68bd248548c25052244
+The original MIT notice is reproduced intact in LICENSE-MIT-LEGACY.md.
 
-Any unauthorized use, reproduction, or distribution of the Work without prior
-express written permission from Aditya Sanjay Agrawal is strictly prohibited
-and may result in civil and/or criminal penalties.
+Third-party code, reference assets, fonts and demonstration material
+continue to be governed by their own applicable license and attribution
+terms. This notice does not claim their copyright or override those terms.
+See THIRD-PARTY-NOTICES.md and the component license files.
 
-For licensing inquiries, please contact the repository owner through GitHub.
+For permission and licensing inquiries, contact the repository owner.

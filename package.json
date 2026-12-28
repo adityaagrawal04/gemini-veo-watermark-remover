@@ -1,9 +1,9 @@
 {
   "name": "clearlayer-studio",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "private": true,
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "start": "python -m http.server 8000",

@@ -1,0 +1,2 @@
+# Standard Monetag In-Page Push (zone 12564262) is configured on information guides and an isolated image/video panel.
+# No authorized-seller records have been supplied by the network.

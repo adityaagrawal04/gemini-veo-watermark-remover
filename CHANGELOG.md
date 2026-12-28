@@ -1,5 +1,13 @@
 # Changelog
 
+## Live website release 74 — 2026-12-28
+- Descriptive image/video/root headings while preserving the cinematic layout; navigation responds to the current editor mode.
+- Optional MP4 metadata cleanup obeys the video output budget, uses bounded header reads and original Blob slices, and retains completed output on cleanup failure. The standalone inspector retains its separate 250 MiB cap.
+- All eligible pages use the isolated advertising iframe; parent CSP is first-party, existing regional/GPC choices remain in place, and explicit tab ad opt-out follows navigation.
+- Original new code is proprietary from this release; prior MIT and third-party rights are preserved.
+- Source/runtime parity across main and gh-pages, complete production/staging build checks and CI definition.
+
+
 ## Live website update — 2026-12-28
 - Published the current browser editor on the gh-pages deployment branch, with clip-wide calibration and an optional single-video deep overlap analysis pass.
 - Standard two-file video batches, separate MP4/ZIP downloads and completed-result reuse remain available.

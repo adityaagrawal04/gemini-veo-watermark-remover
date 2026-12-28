@@ -1,23 +1,18 @@
-# Static hosting and SEO checklist
+# Static deployment and SEO
 
-## Build
-- npm run build creates dist with noindex,nofollow and robots disallowing crawling, for staging.
-- npm run build -- https://YOUR-VERIFIED-PUBLIC-URL/ generates production canonical tags, social-preview URLs, sitemap.xml and robots.txt.
-- Output contains runtime HTML, CSS, JS, vendor, assets and license notices. Tests and repository documentation are excluded.
+## Source and publication
 
-Deploy dist to a static host (GitHub Pages, Cloudflare Pages, Netlify or Vercel, subject to plan eligibility). Serve the source directory directly for local review. Don't publish a placeholder domain or index staging.
+The production runtime is synchronized between main and gh-pages. Main additionally contains repository documentation, test/build tools and historical test fixtures. Do not publish private media, credentials or caches. GitHub Pages currently publishes gh-pages root with .nojekyll; use a non-forced update from an exact release commit.
 
-## Public launch checklist
-1. Confirm HTTPS, both tools, working downloads and all navigation.
-2. Verify titles, descriptions, canonical URL, WebApplication schema, sitemap and robots.txt.
-3. Confirm CSP and static asset caching; do not add upload endpoints or tracking without reviewing privacy.
-4. Submit the production sitemap in Search Console and Bing Webmaster Tools after ownership verification if desired. Avoid keyword stuffing and ranking guarantees.
-5. Set GitHub About description, relevant topics and verified live URL only when the site exists. Private repositories cannot be publicly indexed.
-6. Test desktop and mobile with real authorized media. Verify optional ads and applicable consent before monetization.
+- `npm test` runs the Node unit suite.
+- `npm run test:all` runs the Node suite plus the current static build/link validation. Earlier browser scripts are retained as historical/manual checks; verify the exact production artifact in a supported browser and report the actual checks.
+- `npm run build` writes a staging dist with noindex and blocked crawling.
+- `npm run build -- https://adityaagrawal04.github.io/gemini-veo-watermark-remover/` copies the exact production HTML, assets, modules, licenses, favicon, sitemap and robots file. It validates the existing canonical domain instead of rewriting a partial page list. A new domain requires an intentional full migration of canonical/social/structured-data URLs, sitemap and verification.
 
-## Suggested repository topics
-gemini-watermark-remover, veo-watermark-remover, google-flow, nano-banana, ai-watermark-remover, image-processing, video-processing, metadata-remover, exif-remover, webcodecs, canvas-api, client-side, privacy, alpha-unblending, javascript, static-site.
+Run release QA before pushing: image/video and deep modes, metadata and batch errors, file limits, consent isolation, navigation with ads disabled, output frame/audio integrity, 16 sitemap URLs and current legal notices. Verify the public HTTPS files after Pages propagation.
 
-## GitHub Pages project
+See SECURITY-DEPLOYMENT.md for header-capable hosting recommendations. GitHub Pages cannot set custom framing or policy headers, so the existing live meta CSP and restricted ad iframe are not represented as full HTTP header protection.
 
-For the public project, build with npm run build -- https://adityaagrawal04.github.io/gemini-veo-watermark-remover/. Publish the contents of dist to the gh-pages branch root (including a .nojekyll file), then set Settings → Pages to deploy that branch. Do not publish private test media, .env, caches, or fixture outputs. Rebuild and update the publishing branch for future releases.
+## Search discovery
+
+Google indexing is not guaranteed by a sitemap. The verified project property should inspect the exact full sitemap and the primary tool pages. Use accurate titles, unique content, real testing evidence, internal links and appropriate licensing claims; do not create artificial impressions, fake mentions or misleading benchmarks.
