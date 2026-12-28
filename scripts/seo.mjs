@@ -1,6 +1,6 @@
 // Validate the existing complete production sitemap instead of rewriting it.
 import fs from 'node:fs';
-const base='https://adityaagrawal04.github.io/gemini-veo-watermark-remover/';
+const base='https://gemini-veo-watermark-remover.pages.dev/';
 if(process.argv[2]!==base)throw new Error('Explicit migration required for a different domain.');
 const urls=[...fs.readFileSync('sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
 if(urls.length!==16||new Set(urls).size!==urls.length)throw new Error('Expected 16 unique sitemap URLs.');
