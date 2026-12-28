@@ -1,6 +1,6 @@
-# ClearLayer — Free Gemini, Nano Banana & Veo Watermark Remover Online
+# ClearLayer — Fast, Free Gemini, Nano Banana & Veo Watermark Remover Online
 
-**Remove compatible visible Gemini, Nano Banana and Google Flow/Veo watermarks from images and videos with ClearLayer's free online tools.** Inspect photo and video metadata, preview a correction, and export a new copy. The file-processing editors run locally in your browser, so selected media is not uploaded to a processing server.
+**Built for speed, privacy and efficiency.** ClearLayer is a high-performance, free online watermark remover for compatible visible Gemini, Nano Banana and Google Flow/Veo image and video overlays, with an integrated EXIF and metadata cleaner. Preview and export directly in your browser — no media uploads, registration, installation or paid processing API.
 
 <div align="center">
 
@@ -10,9 +10,31 @@
 
 [![ClearLayer website](https://img.shields.io/badge/Website-Open%20ClearLayer-2454df?style=for-the-badge)](https://gemini-veo-watermark-remover.pages.dev/)
 
+![Local processing](https://img.shields.io/badge/Media%20processing-100%25%20local-16803c?style=flat-square) ![Price](https://img.shields.io/badge/Price-Free-16803c?style=flat-square) ![Media upload](https://img.shields.io/badge/Media%20uploads-None-2563eb?style=flat-square) ![Video](https://img.shields.io/badge/Video%20input-Up%20to%201%20GB-2563eb?style=flat-square)
+
 [![ClearLayer's actual web interface showing image, video and metadata tool navigation, upload area and local processing notice](docs/home-preview.jpg)](https://gemini-veo-watermark-remover.pages.dev/)
 
 </div>
+
+## Built for speed, privacy & efficiency
+
+| Performance feature | Why it matters |
+| --- | --- |
+| **Zero media upload time** | Start processing locally without waiting for a remote media transfer. |
+| **Targeted overlay correction** | Focuses processing on compatible overlay regions instead of running a generative model over the entire frame. |
+| **Device-adaptive limits** | Supports video inputs up to 1 GB and 10 minutes per clip on suitable desktops. |
+| **Fast and Quick export modes** | Choose original dimensions in Fast mode or up to 720p in Quick mode. |
+| **Batch editing and cached exports** | Process two queued files in standard mode and reuse completed exports without rendering them again when settings are unchanged. |
+| **Metadata-only editing** | Removes recognized metadata from supported files without re-encoding the encoded media. |
+
+### Measured performance at a glance
+
+| Benchmark | Observed processing time | Output verification |
+| --- | --- | --- |
+| Two 1080 × 1920 clips, 10 seconds total, 30 fps | **~19 seconds** | 150 frames and AAC audio per clip |
+| 720 × 1280 clip, 10 seconds, 24 fps, Deep overlap repair | **17 seconds** | All 240 frames and identical encoded AAC audio |
+
+These are existing controlled project benchmarks, not independent competitor rankings. Actual performance depends on hardware, browser, codec, clip complexity and settings. [Read the benchmark methodology](https://gemini-veo-watermark-remover.pages.dev/clearlayer-video-performance.html).
 
 ## Start editing online
 
@@ -72,9 +94,9 @@ The metadata cleaner provides an inspection report and removes recognized person
 
 For watermark editing, image file-size limits depend on device memory (up to 768 MiB on suitable desktops), with the existing 40-megapixel decoded-image cap. Video acceptance limits vary by device; a maximum of 1 GB and 10 minutes is a guardrail, not a guarantee of export on every device. Video export requires a supported browser, one video track and at most one compatible audio track. Crop changes dimensions. Exact pixel restoration, universal logo compatibility, and lossless video export are not guaranteed.
 
-## Real performance tests and video quality
+## Performance engineering and video quality
 
-ClearLayer avoids media upload time, focuses visible-overlay reads on the relevant corner and retains completed exports for reuse. These are observed results on our test setup, not a universal speed promise or a ranking against competitors.
+ClearLayer is engineered to reduce unnecessary work: local processing eliminates the media upload stage, targeted reads reduce unnecessary overlay analysis, and cached exports avoid repeating identical renders. The following project test results document performance and output integrity.
 
 | Controlled test | Observed result |
 | --- | --- |
