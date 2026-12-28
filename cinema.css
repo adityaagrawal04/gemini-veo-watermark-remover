@@ -1,6 +1,6 @@
 /* Cinematic workbench adapted from the owner's gemini-veo-watermar design.
    Static, self-hosted UI. Existing processing and privacy isolation stay intact. */
-@font-face{font-family:"Barlow Condensed";src:url("./assets/fonts/BarlowCondensed-SemiBold.ttf") format("truetype");font-weight:600;font-display:swap}
+@font-face{font-family:"Barlow Condensed";src:url("./assets/fonts/BarlowCondensed-SemiBold.woff2") format("woff2");font-weight:600;font-display:swap}
 :root{
  --cinema-display:"Barlow Condensed","Arial Narrow",Impact,sans-serif;
  --signal:#e3272f;--signal-light:#ff656b;--stage:#111113;--stage-panel:#17171a;--stage-line:#38363a;
@@ -23,7 +23,7 @@ body .brand{font-family:var(--studio-font)!important;font-size:20px;font-weight:
 .ref-topbar .brand-dot{color:var(--signal-light)}
 .ref-workbench.utility-hero{max-width:1320px;display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-areas:"heading heading" "bar bar" "upload visual" "steps steps";padding:0 0 32px;gap:0 16px;align-items:stretch}
 .ref-workbench .ref-heading{
- background:linear-gradient(90deg,#09090bf5 0%,#18080ace 42%,#20080b56 100%),linear-gradient(0deg,#09090bc4,transparent 65%),url("./assets/mountain-study.jpg") center 47%/cover no-repeat;
+ background:linear-gradient(90deg,#09090bf5 0%,#18080ace 42%,#20080b56 100%),linear-gradient(0deg,#09090bc4,transparent 65%),url("./assets/mountain-study.webp") center 47%/cover no-repeat;
  border:1px solid #383036;min-height:350px;padding:48px 44px 32px;align-self:stretch;position:relative;isolation:isolate;display:flex;align-items:flex-end;color:#f8f3f1
 }
 .ref-workbench .ref-heading:before{content:"Local media studio";position:absolute;top:24px;left:44px;font:500 12px var(--studio-mono);color:#f3e9e8;border-left:24px solid var(--signal);padding-left:10px;line-height:1.1}
@@ -37,7 +37,7 @@ body .brand{font-family:var(--studio-font)!important;font-size:20px;font-weight:
 .cinema-studio-bar span:first-child:before{content:"";display:inline-block;width:8px;height:8px;background:var(--signal);margin-right:10px;border-radius:50%}
 .cinema-studio-bar span:last-child{color:#c1b7bb;font-size:11px}
 .ref-workbench .ref-drop-card.desk-card{margin:0;background:var(--stage);border:1px solid var(--stage-line);padding:13px;align-self:stretch;display:flex;box-shadow:none}
-.ref-workbench .upload-zone{position:relative;background:linear-gradient(0deg,#09090be0,#21080c7a),url("./assets/mountain-study.jpg") center/cover no-repeat;border:1px solid #6a565a;min-height:300px;color:#f8efed;justify-content:center;flex:1;gap:12px}
+.ref-workbench .upload-zone{position:relative;background:linear-gradient(0deg,#09090be0,#21080c7a),url("./assets/mountain-study.webp") center/cover no-repeat;border:1px solid #6a565a;min-height:300px;color:#f8efed;justify-content:center;flex:1;gap:12px}
 .ref-workbench .upload-zone:before,.ref-workbench .upload-zone:after{content:"";position:absolute;width:17px;height:17px;pointer-events:none;border-color:#fff8}
 .ref-workbench .upload-zone:before{top:13px;left:13px;border-left:1px solid;border-top:1px solid}
 .ref-workbench .upload-zone:after{bottom:13px;right:13px;border-right:1px solid;border-bottom:1px solid}
@@ -116,7 +116,7 @@ body.has-files .export .btn,body.has-files .controls .btn,body.has-files .previe
 body.has-files .drop,body.has-files .export-card,body.has-files .panel select,body.has-files .queue button{background:var(--studio-soft)!important;color:var(--studio-ink)!important;border-color:var(--studio-strong)!important}
 body.has-files .privacy-note{background:var(--studio-soft)!important;border-left:3px solid var(--signal)!important;color:var(--studio-ink)!important}
 body.has-files .preview .segmented button[aria-pressed=true]{background:#c51f28!important;color:white!important;border-radius:0!important}
-body.metadata-page .ref-workbench .upload-zone{background:linear-gradient(0deg,#09090be5,#21080c8f),url("./assets/mountain-study.jpg") center/cover no-repeat!important}
+body.metadata-page .ref-workbench .upload-zone{background:linear-gradient(0deg,#09090be5,#21080c8f),url("./assets/mountain-study.webp") center/cover no-repeat!important}
 body .ref-workbench .ref-heading>div{margin:0!important;max-width:100%!important;width:100%}
 /* Keep the start screen focused on the user's file, not a decorative demonstration. */
 body.watermark-page .ref-workbench.utility-hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "bar" "upload" "steps";column-gap:0}
@@ -193,3 +193,21 @@ body .ref-workbench.utility-hero .ref-steps {
 body.watermark-page .ref-workbench .ref-heading h1{font-size:clamp(48px,6.05vw,86px);line-height:.91;max-width:100%;overflow-wrap:normal}
 @media(max-width:900px){body.watermark-page .ref-workbench .ref-heading h1{font-size:clamp(44px,7.4vw,66px)}}
 @media(max-width:520px){body.watermark-page .ref-workbench .ref-heading h1{font-size:clamp(34px,9vw,47px);line-height:.96;overflow-wrap:anywhere}}
+
+/* Below-the-fold information is still rendered before it reaches the viewport.
+   Reserve the existing approximate section height until each section is laid out. */
+@supports (content-visibility:auto) {
+ body.watermark-page main > .info-section {
+  content-visibility:auto;
+  contain-intrinsic-block-size:auto 450px;
+ }
+ body.watermark-page main > .info-section[aria-label="ClearLayer performance and comparisons"] {contain-intrinsic-block-size:auto 196px}
+ body.watermark-page main > .info-section[aria-label="ClearLayer guides"] {contain-intrinsic-block-size:auto 358px}
+ body.watermark-page main > #faq {contain-intrinsic-block-size:auto 744px}
+ @media(max-width:600px) {
+  body.watermark-page main > .info-section{contain-intrinsic-block-size:auto 686px}
+  body.watermark-page main > .info-section[aria-label="ClearLayer performance and comparisons"]{contain-intrinsic-block-size:auto 364px}
+  body.watermark-page main > .info-section[aria-label="ClearLayer guides"]{contain-intrinsic-block-size:auto 767px}
+  body.watermark-page main > #faq{contain-intrinsic-block-size:auto 725px}
+ }
+}
