@@ -4,13 +4,13 @@
 
 <div align="center">
 
-### [▶ Open ClearLayer — Use the free website](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/)
+### [▶ Open ClearLayer — Use the free website](https://gemini-veo-watermark-remover.pages.dev/)
 
-[Image watermark remover](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/#image) · [Veo video watermark remover](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/video.html) · [EXIF & metadata remover](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/metadata.html)
+[Image watermark remover](https://gemini-veo-watermark-remover.pages.dev/#image) · [Veo video watermark remover](https://gemini-veo-watermark-remover.pages.dev/video.html) · [EXIF & metadata remover](https://gemini-veo-watermark-remover.pages.dev/metadata.html)
 
-[![ClearLayer website](https://img.shields.io/badge/Website-Open%20ClearLayer-2454df?style=for-the-badge)](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/)
+[![ClearLayer website](https://img.shields.io/badge/Website-Open%20ClearLayer-2454df?style=for-the-badge)](https://gemini-veo-watermark-remover.pages.dev/)
 
-[![ClearLayer's actual web interface showing image, video and metadata tool navigation, upload area and local processing notice](docs/home-preview.jpg)](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/)
+[![ClearLayer's actual web interface showing image, video and metadata tool navigation, upload area and local processing notice](docs/home-preview.jpg)](https://gemini-veo-watermark-remover.pages.dev/)
 
 </div>
 
@@ -20,9 +20,9 @@ No terminal, installation, registration or paid generation API is required to us
 
 | Free online tool | What it does | Open |
 | --- | --- | --- |
-| Gemini & Nano Banana image watermark remover | Preview and correct compatible visible sparkle overlays, or crop an edge. Export PNG, JPG or WebP. | [Remove image watermark](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/#image) |
-| Google Flow & Veo video watermark remover | Preview a video frame, adjust alignment and render a compatible MP4 with frame-by-frame visible overlay correction. | [Remove video watermark](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/video.html) |
-| Photo & video metadata remover | Inspect and remove recognized EXIF, GPS, XMP, IPTC and compatible container metadata without re-encoding the encoded media. | [Remove metadata](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/metadata.html) |
+| Gemini & Nano Banana image watermark remover | Preview and correct compatible visible sparkle overlays, or crop an edge. Export PNG, JPG or WebP. | [Remove image watermark](https://gemini-veo-watermark-remover.pages.dev/#image) |
+| Google Flow & Veo video watermark remover | Preview a video frame, adjust alignment and render a compatible MP4 with frame-by-frame visible overlay correction. | [Remove video watermark](https://gemini-veo-watermark-remover.pages.dev/video.html) |
+| Photo & video metadata remover | Inspect and remove recognized EXIF, GPS, XMP, IPTC and compatible container metadata without re-encoding the encoded media. | [Remove metadata](https://gemini-veo-watermark-remover.pages.dev/metadata.html) |
 
 ### How to use ClearLayer
 
@@ -34,19 +34,19 @@ No terminal, installation, registration or paid generation API is required to us
 
 ### Gemini and Nano Banana image watermark remover
 
-[![ClearLayer image editor showing a real before-and-after comparison, correction controls and export panel](docs/editor-preview.jpg)](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/#image)
+[![ClearLayer image editor showing a real before-and-after comparison, correction controls and export panel](docs/editor-preview.jpg)](https://gemini-veo-watermark-remover.pages.dev/#image)
 
 The browser-based image editor uses an inverse alpha estimate for compatible translucent overlays. Zoomed corner previews help identify alignment and check the result at useful detail. You can also choose edge cropping when that better suits the authorized edit.
 
 ### Google Flow and Veo video watermark remover
 
-[![ClearLayer's video editor showing frame preview, watermark correction and video export controls](docs/video-preview.jpg)](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/video.html)
+[![ClearLayer's video editor showing frame preview, watermark correction and video export controls](docs/video-preview.jpg)](https://gemini-veo-watermark-remover.pages.dev/video.html)
 
 Compatible video clips can be decoded locally, previewed along the timeline and exported as MP4. Clip-wide calibration follows compatible stable or moving overlays, with individual frame checks and an optional **Deep overlap repair** mode for stubborn double marks. Deep repair processes one original video at a time; standard mode supports two queued videos. Video is re-encoded; source codec, compression and audio-track compatibility affect the result.
 
 ### EXIF, GPS and video metadata remover
 
-[![ClearLayer private metadata inspector showing detected fields, preserved information, cleaned files and ZIP download](docs/metadata-preview.jpg)](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/metadata.html)
+[![ClearLayer private metadata inspector showing detected fields, preserved information, cleaned files and ZIP download](docs/metadata-preview.jpg)](https://gemini-veo-watermark-remover.pages.dev/metadata.html)
 
 The metadata cleaner provides an inspection report and removes recognized personal or descriptive tags from supported photos and videos. Required orientation, color information and playback data are preserved where the parser supports them. Technical or unknown tags may remain.
 
@@ -82,11 +82,11 @@ ClearLayer avoids media upload time, focuses visible-overlay reads on the releva
 | Real 10-second 720 × 1280 clip, 24 fps, Deep overlap repair | 17 seconds in a desktop browser; all 240 frames and identical encoded AAC audio |
 | Automated regression suite | The deployed regression suite covers stable overlay calibration, mid-clip double marks, unmarked-frame protection, large MP4 metadata, consent isolation and release integrity |
 
-Read the [performance benchmark and methodology](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/clearlayer-video-performance.html) and [comparison of local watermark and metadata tools](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/compare-local-watermark-metadata-removers.html). Actual speed depends on hardware, source video, codec and export settings.
+Read the [performance benchmark and methodology](https://gemini-veo-watermark-remover.pages.dev/clearlayer-video-performance.html) and [comparison of local watermark and metadata tools](https://gemini-veo-watermark-remover.pages.dev/compare-local-watermark-metadata-removers.html). Actual speed depends on hardware, source video, codec and export settings.
 
 ### Still seeing a second sparkle in a video?
 
-Open the original clip in the [video watermark remover](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/video.html), keep adaptive overlay at 100% strength and enable **Deep overlap repair (single video)** in the export panel. It analyzes the full timeline before encoding, checks for repeated evidence of a second contour and uses nearby texture only when a reliable motion match is available. Review the resulting MP4; exact recovery is not always possible.
+Open the original clip in the [video watermark remover](https://gemini-veo-watermark-remover.pages.dev/video.html), keep adaptive overlay at 100% strength and enable **Deep overlap repair (single video)** in the export panel. It analyzes the full timeline before encoding, checks for repeated evidence of a second contour and uses nearby texture only when a reliable motion match is available. Review the resulting MP4; exact recovery is not always possible.
 
 ## How the watermark correction works
 
@@ -108,17 +108,17 @@ Read the [technical architecture](docs/ARCHITECTURE.md) for implementation detai
 
 ## Featured guides
 
-- [Google Flow and Veo video watermark guide](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/google-flow-veo-video-guide.html)
-- [Gemini and Nano Banana image watermark guide](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/gemini-nano-banana-watermark-guide.html)
-- [Fix slow or stuck MP4 export](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/video-export-troubleshooting.html)
-- [Remove GPS location and EXIF metadata](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/remove-photo-location-metadata.html)
-- [Batch edit media locally](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/batch-media-editing-guide.html)
+- [Google Flow and Veo video watermark guide](https://gemini-veo-watermark-remover.pages.dev/google-flow-veo-video-guide.html)
+- [Gemini and Nano Banana image watermark guide](https://gemini-veo-watermark-remover.pages.dev/gemini-nano-banana-watermark-guide.html)
+- [Fix slow or stuck MP4 export](https://gemini-veo-watermark-remover.pages.dev/video-export-troubleshooting.html)
+- [Remove GPS location and EXIF metadata](https://gemini-veo-watermark-remover.pages.dev/remove-photo-location-metadata.html)
+- [Batch edit media locally](https://gemini-veo-watermark-remover.pages.dev/batch-media-editing-guide.html)
 
 ## Website, privacy and support
 
-[ClearLayer homepage](https://adityaagrawal04.github.io/) · [Live tools](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/) · [About the project](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/about.html) · [Contact & support](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/contact.html)
+[ClearLayer homepage](https://adityaagrawal04.github.io/) · [Live tools](https://gemini-veo-watermark-remover.pages.dev/) · [About the project](https://gemini-veo-watermark-remover.pages.dev/about.html) · [Contact & support](https://gemini-veo-watermark-remover.pages.dev/contact.html)
 
-[Privacy Policy](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/privacy.html) · [Terms of Service](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/terms-of-service.html) · [Disclaimer & DMCA](https://adityaagrawal04.github.io/gemini-veo-watermark-remover/disclaimer.html)
+[Privacy Policy](https://gemini-veo-watermark-remover.pages.dev/privacy.html) · [Terms of Service](https://gemini-veo-watermark-remover.pages.dev/terms-of-service.html) · [Disclaimer & DMCA](https://gemini-veo-watermark-remover.pages.dev/disclaimer.html)
 
 [Report a reproducible issue](https://github.com/adityaagrawal04/gemini-veo-watermark-remover/issues) · [Support ClearLayer](https://buymeacoffee.com/adityaagrawal04)
 
