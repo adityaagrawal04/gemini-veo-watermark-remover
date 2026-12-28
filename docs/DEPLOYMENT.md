@@ -7,7 +7,7 @@ The production runtime is synchronized between main and gh-pages. Main additiona
 - `npm test` runs the Node unit suite.
 - `npm run test:all` runs the Node suite plus the current static build/link validation. Earlier browser scripts are retained as historical/manual checks; verify the exact production artifact in a supported browser and report the actual checks.
 - `npm run build` writes a staging dist with noindex and blocked crawling.
-- `npm run build -- https://adityaagrawal04.github.io/gemini-veo-watermark-remover/` copies the exact production HTML, assets, modules, licenses, favicon, sitemap and robots file. It validates the existing canonical domain instead of rewriting a partial page list. A new domain requires an intentional full migration of canonical/social/structured-data URLs, sitemap and verification.
+- `npm run build -- https://gemini-veo-watermark-remover.pages.dev/` copies the exact production HTML, assets, modules, licenses, favicon, sitemap and robots file. It validates the existing canonical domain instead of rewriting a partial page list. A new domain requires an intentional full migration of canonical/social/structured-data URLs, sitemap and verification.
 
 Run release QA before pushing: image/video and deep modes, metadata and batch errors, file limits, consent isolation, navigation with ads disabled, output frame/audio integrity, 16 sitemap URLs and current legal notices. Verify the public HTTPS files after Pages propagation.
 
