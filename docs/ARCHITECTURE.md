@@ -1,6 +1,6 @@
 # Architecture and privacy
 
-ClearLayer runs as static HTML, CSS and local JavaScript modules. The default branch mirrors the runtime deployed at the gh-pages root. There is no remote media processing endpoint.
+ClearLayer runs as static HTML, CSS and local JavaScript modules. The `main` branch contains the source; the official Cloudflare Pages production URL is https://gemini-veo-watermark-remover.pages.dev/. The legacy `gh-pages` branch is not the canonical deployment. There is no remote media processing endpoint.
 
 - **Image and video editing:** Canvas, reference-mask inverse alpha estimates, crop controls, split preview and per-file settings. Inverse compositing is approximate; uncertain frames are not automatically trusted.
 - **Video:** WebCodecs/MediaBunny for H.264 MP4, compatible encoded audio packet passthrough, device-aware limits, frame-by-frame matching, stable clip calibration and optional single-video deep overlap analysis. Completion encodes every presentable source frame; unsupported tracks fail explicitly.
@@ -10,7 +10,7 @@ ClearLayer runs as static HTML, CSS and local JavaScript modules. The default br
 
 ## Deployment boundaries
 
-Meta CSP limits parent resources; GitHub Pages cannot set arbitrary HTTP response headers. See SECURITY-DEPLOYMENT.md for the recommended route-specific HTTP CSP, framing and permissions configuration on a future host. The advertising iframe still needs compatible provider endpoints; do not weaken the parent sandbox to make ads load.
+Meta CSP limits parent resources; The legacy GitHub Pages host cannot set arbitrary HTTP response headers; Cloudflare Pages can configure supported response headers with a deployment `_headers` file. See SECURITY-DEPLOYMENT.md for the recommended route-specific HTTP CSP, framing and permissions configuration on a future host. The advertising iframe still needs compatible provider endpoints; do not weaken the parent sandbox to make ads load.
 
 Resource caps are safety guardrails, not a promise every device can finish a maximum-size file. Video is re-encoded for visible edits; metadata cleanup targets recognized personal/descriptive fields only. ClearLayer does not target invisible provenance, and exact underlying pixel recovery cannot be guaranteed.
 
