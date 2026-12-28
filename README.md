@@ -4,7 +4,7 @@
 
 <div align="center">
 
-### [▶ Open ClearLayer — Use the free website](https://gemini-veo-watermark-remover.pages.dev/)
+### [▶ Open ClearLayer — Official website](https://gemini-veo-watermark-remover.pages.dev/)
 
 [Image watermark remover](https://gemini-veo-watermark-remover.pages.dev/#image) · [Veo video watermark remover](https://gemini-veo-watermark-remover.pages.dev/video.html) · [EXIF & metadata remover](https://gemini-veo-watermark-remover.pages.dev/metadata.html)
 
@@ -116,7 +116,7 @@ Read the [technical architecture](docs/ARCHITECTURE.md) for implementation detai
 
 ## Website, privacy and support
 
-[ClearLayer homepage](https://adityaagrawal04.github.io/) · [Live tools](https://gemini-veo-watermark-remover.pages.dev/) · [About the project](https://gemini-veo-watermark-remover.pages.dev/about.html) · [Contact & support](https://gemini-veo-watermark-remover.pages.dev/contact.html)
+[Official ClearLayer website](https://gemini-veo-watermark-remover.pages.dev/) · [Live tools](https://gemini-veo-watermark-remover.pages.dev/) · [About the project](https://gemini-veo-watermark-remover.pages.dev/about.html) · [Contact & support](https://gemini-veo-watermark-remover.pages.dev/contact.html)
 
 [Privacy Policy](https://gemini-veo-watermark-remover.pages.dev/privacy.html) · [Terms of Service](https://gemini-veo-watermark-remover.pages.dev/terms-of-service.html) · [Disclaimer & DMCA](https://gemini-veo-watermark-remover.pages.dev/disclaimer.html)
 
@@ -124,7 +124,7 @@ Read the [technical architecture](docs/ARCHITECTURE.md) for implementation detai
 
 ## Project documentation
 
-For developers and reviewers, see the [architecture](docs/ARCHITECTURE.md), [deployment and SEO guide](docs/DEPLOYMENT.md), [test report](TEST-REPORT.md), [changelog](CHANGELOG.md) and [security policy](SECURITY.md). The website is the recommended way to use ClearLayer. The default branch now contains the synchronized production runtime and its tests. The [live deployment branch](https://github.com/adityaagrawal04/gemini-veo-watermark-remover/tree/gh-pages) publishes those same runtime files. The screenshots above are historical interface captures; see the live website for the current design.
+For developers and reviewers, see the [architecture](docs/ARCHITECTURE.md), [deployment and SEO guide](docs/DEPLOYMENT.md), [test report](TEST-REPORT.md), [changelog](CHANGELOG.md) and [security policy](SECURITY.md). The website is the recommended way to use ClearLayer. The official public website is **[gemini-veo-watermark-remover.pages.dev](https://gemini-veo-watermark-remover.pages.dev/)**, hosted on Cloudflare Pages. The `main` branch contains the source and tests. The legacy `gh-pages` branch and GitHub Pages URL are not the official website and should not be used for canonical links. The screenshots above are historical interface captures; see the live website for the current design.
 
 ## Third-party credits
 
