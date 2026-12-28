@@ -8,8 +8,9 @@
     "test": "node --test tests/*.test.mjs",
     "start": "python -m http.server 8000",
     "test:all": "python scripts/test-all.py",
-    "build": "node scripts/build.mjs",
-    "build:tool-css": "node scripts/build-tool-styles.mjs"
+    "build": "node scripts/build.mjs https://gemini-veo-watermark-remover.pages.dev/",
+    "build:tool-css": "node scripts/build-tool-styles.mjs",
+    "build:staging": "node scripts/build.mjs"
   },
   "devDependencies": {
     "lightningcss": "1.30.2"
