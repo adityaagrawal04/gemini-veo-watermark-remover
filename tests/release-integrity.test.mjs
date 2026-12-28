@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('16 public sitemap entries, canonical to the deployed project; private editor excluded',()=>{
  const urls=[...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
- const base='https://adityaagrawal04.github.io/gemini-veo-watermark-remover/';
+ const base='https://gemini-veo-watermark-remover.pages.dev/';
  assert.equal(urls.length,16);assert.equal(new Set(urls).size,16);
  for(const u of urls){assert.ok(u.startsWith(base));const p=u.slice(base.length)||'index.html';const html=read(p);assert.ok(html.includes('rel="canonical" href="'+u+'"')||html.includes('href="'+u+'" rel="canonical"'),p);assert.equal((html.match(/<h1\b/gi)||[]).length,1,p);assert.doesNotMatch(html,/<meta[^>]+name="robots"[^>]+noindex/i);}
  assert.doesNotMatch(urls.join('\n'),/metadata-editor|ad-panel/);assert.match(read('metadata-editor.html'),/noindex/);assert.match(read('ad-panel.html'),/noindex/);

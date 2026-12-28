@@ -4,7 +4,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlparse,unquote
 import subprocess,xml.etree.ElementTree as ET
 root=Path(__file__).resolve().parents[1]
-base='https://adityaagrawal04.github.io/gemini-veo-watermark-remover/'
+base='https://gemini-veo-watermark-remover.pages.dev/'
 class Page(HTMLParser):
  def __init__(self):super().__init__();self.ids=[];self.links=[];self.h1=0;self.canon=[];self.meta={};self.title=False
  def handle_starttag(self,tag,attrs):

@@ -4,7 +4,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const dist=path.join(root,'dist'),base='https://adityaagrawal04.github.io/gemini-veo-watermark-remover/';
+const dist=path.join(root,'dist'),base='https://gemini-veo-watermark-remover.pages.dev/';
 const requested=process.argv[2];if(requested&&new URL(requested.endsWith('/')?requested:requested+'/').href!==base)throw Error('New domain requires explicit canonical, link, structured-data and sitemap migration.');
 fs.rmSync(dist,{recursive:true,force:true});fs.mkdirSync(dist);
 for(const dir of ['assets','src','vendor'])fs.cpSync(path.join(root,dir),path.join(dist,dir),{recursive:true});
