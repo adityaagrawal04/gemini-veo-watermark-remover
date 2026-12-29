@@ -1,5 +1,12 @@
 # Changelog
 
+## Live website update — 30 December 2026
+
+- All three online tools open their native file chooser directly on the official Cloudflare Pages site; no separate editor website or redirect is required.
+- Fixed duplicate exports for two selected images: each image is processed separately, duplicate filenames are disambiguated, and individual downloads and ZIP exports retain per-file settings.
+- Replaced the standalone In-Page Push advertising placement with Monetag Multitag on the eligible public pages. The opaque advertising sandbox, regional consent and first-party local processing boundary remain in place; actual ad fill and format availability are not guaranteed.
+- Verified the production deployment and passing 57-test regression suite; browser-advertising tests used mocked provider requests, not real paid impressions.
+
 ## v76 / 2.7.2 — 28 December 2026
 
 - Mobile load optimization: one minified tool stylesheet, eager hero/font preloads, locally compressed WebP and WOFF2, offscreen layout deferral and lazy matching. No changes to file correction, export, advertising or privacy logic.
