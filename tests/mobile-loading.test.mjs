@@ -6,7 +6,8 @@ test('watermark editor serves one render-blocking stylesheet and preloads existi
  for(const file of ['index.html','video.html']){
   const h=read(file);
   assert.equal((h.match(/<link rel="stylesheet"/g)||[]).length,1);
-  assert.match(h,/tool-styles\.css\?v=76/);
+  assert.match(h,/tool-styles\.css\?v=\d+/);
+  assert.ok(Number(h.match(/tool-styles\.css\?v=(\d+)/)[1])>=76);
   assert.match(h,/rel="preload" as="image" href="\.\/assets\/mountain-study\.webp" fetchpriority="high"/);
   assert.match(h,/rel="preload" as="font" href="\.\/assets\/fonts\/BarlowCondensed-SemiBold\.woff2"/);
   assert.match(h,/body class="watermark-page (image|video)-page dark-theme"/);
