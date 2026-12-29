@@ -11,7 +11,12 @@ test('Cloudflare public build contains one public deployment contains discovery,
  for(const u of urls){let p=new URL(u);assert.equal(p.origin,'https://gemini-veo-watermark-remover.pages.dev');const page=p.pathname==='/'?'index.html':p.pathname.slice(1)+'.html';const h=read('dist-public/'+page);assert.match(h,/rel="canonical"/);assert.ok(h.includes(u),page);assert.doesNotMatch(h,/<input\b[^>]*type\s*=\s*["']?file\b/i);assert.doesNotMatch(h,/12564262|97490de06530a2ff6aca168a79031bf8|src\/metadata-guide-ads\.js|src\/app\.js/);assert.match(h,/\.css\?v=[0-9a-f]{12}/);for(const [,src] of h.matchAll(/<script\b[^>]*src="([^"]+)"/g)){assert.ok(src.startsWith('./src/'),src);assert.ok(fs.existsSync(new URL(src.split('?')[0],output)),src);}}
  for(const [p,mode] of [['index.html','image'],['video.html','video'],['metadata.html','metadata']]) {const h=read('dist-public/'+p);assert.ok(h.includes(mode==='metadata'?'/editor/metadata-editor.html#file-desk':'/editor/#'+mode));assert.doesNotMatch(h,/href="https:\/\/clearlayer-studio\.pages\.dev/);}
  assert.match(read('dist-public/index.html'),/3519f5ee10b618d093e291fd713778c6/);
- assert.match(read('dist-public/src/ad-slot.js'),/328755/);assert.match(read('dist-public/src/ad-slot.js'),/quge5\.com\/88\/tag\.min\.js/);assert.doesNotMatch(read('dist-public/src/public-ads.js'),/nap5k|quge5|dataset.zone/);assert.match(read('dist-public/src/public-ads.js'),/setAttribute\('sandbox','allow-scripts'\)/);
+ assert.match(read('dist-public/src/ad-slot.js'),/12591321/);assert.match(read('dist-public/src/ad-slot.js'),/nap5k\.com\/tag\.min\.js/);assert.doesNotMatch(read('dist-public/src/public-ads.js'),/nap5k|quge5|dataset.zone/);assert.match(read('dist-public/src/public-ads.js'),/setAttribute\('sandbox','allow-scripts'\)/);
+ assert.match(read('dist-public/ad-slot.html'),/content="12591321"/);
+ assert.doesNotMatch(read('dist-public/src/ad-slot.js'),/328755|quge5/);
+ assert.match(read('dist-public/privacy.html'),/In-Page Push tag loads from nap5k.com/);
+ assert.match(read('dist-public/src/public-ads.js'),/ad-slot.html\?v=2#/);
+ assert.match(read('dist-public/index.html'),/public-ads.js\?v=[0-9a-f]{12}/);
  assert.match(read('dist-public/src/public-ads.js'),/globalPrivacyControl/);assert.match(read('dist-public/src/public-ads.js'),/ads.*off/);assert.match(read('dist-public/src/public-ads.js'),/input\[type=file\]/);
  assert.match(read('dist-public/_headers'),/X-Frame-Options: DENY/);assert.match(read('dist-public/_redirects'),/\/editor\/metadata-editor/);assert.doesNotMatch(read('dist-public/_redirects'),/https:\/\//);
  const headers=read('dist-public/_headers');assert.match(headers,/sandbox allow-scripts; frame-ancestors 'self'/);assert.match(headers,/\/editor\/\*[\s\S]*?frame-src 'none'/);

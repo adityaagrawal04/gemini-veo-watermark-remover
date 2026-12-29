@@ -10,9 +10,9 @@
     if(started||event.source!==parentWindow||event.origin!==expected||event.data?.type!=='clearlayer-ad-panel-start'||event.data?.token!==token)return;
     started=true;
     const tag=document.createElement('script');
-    tag.dataset.zone='328755';
+    tag.dataset.zone='12591321';
     tag.dataset.cfasync='false';
-    tag.src='https://quge5.com/88/tag.min.js';
+    tag.src='https://nap5k.com/tag.min.js';
     tag.async=true;
     tag.id='cl-ad-tag';
     tag.addEventListener('load',()=>{
