@@ -40,3 +40,15 @@ The public landing/guide/legal templates and public-only ad/navigation modules l
 The three Cloudflare public tool routes now use the approved V3 prototype composition, interactive synthetic-mark sample wipe, 3D tilt cards, and simulated video/metadata demonstrations. Sample visuals are illustrations, not performance or restoration proof. Public HTML, CSS and demo scripts live under `cloudflare-public/`; shared local fonts and optimized demo images are copied from `assets/`. Actual processing remains in `src/app.js`, `src/video.js`, `src/engine.js` and `src/metadata-app.js`.
 
 Build the separate private workspace with `node scripts/build-cloudflare-editor.mjs`, output `dist-editor`. This output retains real processing and export code, noindex, and a redesigned working interface; no public ad scripts, ad frames, or Monetag verification tags are shipped there. Deploy that folder only to the `clearlayer-studio` Pages project. Never use the public build for the editor or the editor build for the public domain.
+
+### Single public address for all editing
+Visitors enter the tool through the public site's `/workspace?tool=image`,
+`/workspace?tool=video` or `/workspace?tool=metadata`, without navigating to the
+processing hostname. That ad-free first-party page embeds the private editor,
+which accepts framing only by the exact public production origin. The private
+build remains a separate deployment and must be uploaded first when updating
+the embedding integration; the public Git-connected build follows.
+Test the complete flow from the public landing page, including image, MP4, ZIP
+and metadata downloads. Do not loosen the origin checks or add ad scripts to
+the workspace shell. Preview deployment hostnames intentionally cannot frame
+the production editor.

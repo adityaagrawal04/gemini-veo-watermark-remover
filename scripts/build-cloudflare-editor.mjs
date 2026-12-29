@@ -16,6 +16,7 @@ for(const f of fs.readdirSync(root)){
  h=h.replace(/https:\/\/github\.com\/adityaagrawal04/g,'https://github.com/mradityaagrawal');
  // No third-party network scripts, frames or connections. Browser editor does not require ads.
  h=h.replace(/<meta[^>]*http-equiv="Content-Security-Policy"[^>]*>/i,'<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' blob: data:; media-src \'self\' blob:; connect-src \'self\' https://api.github.com; frame-src \'none\'; object-src \'none\'; base-uri \'self\'; form-action \'none\'">');
+ h=h.replace('</body>','<script type="module" src="./src/embed-bridge.js?v=1"></script></body>');
  if(!/<meta[^>]*name="robots"/i.test(h))h=h.replace('</head>','<meta name="robots" content="noindex,nofollow"></head>');
  if(['index.html','video.html'].includes(f)){
   const preview=f==='video.html'?'neon-tokyo.webp':'alpine-dusk.webp';
@@ -27,5 +28,5 @@ for(const f of fs.readdirSync(root)){
  fs.writeFileSync(path.join(out,f),h);
 }
 fs.writeFileSync(path.join(out,'robots.txt'),'User-agent: *\nDisallow: /\n');
-fs.writeFileSync(path.join(out,'_headers'),`/*\n  X-Robots-Tag: noindex, nofollow\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: no-referrer\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()\n  Content-Security-Policy: frame-ancestors 'none'\n  Cache-Control: no-cache\n/assets/*\n  Cache-Control: public, max-age=86400\n/src/*\n  Cache-Control: public, max-age=600\n/vendor/*\n  Cache-Control: public, max-age=86400\n/*.css\n  Cache-Control: public, max-age=600\n`);
+fs.writeFileSync(path.join(out,'_headers'),`/*\n  X-Robots-Tag: noindex, nofollow\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()\n  Content-Security-Policy: frame-ancestors https://gemini-veo-watermark-remover.pages.dev\n  Cache-Control: no-cache\n/assets/*\n  Cache-Control: public, max-age=86400\n/src/*\n  Cache-Control: public, max-age=600\n/vendor/*\n  Cache-Control: public, max-age=86400\n/*.css\n  Cache-Control: public, max-age=600\n`);
 console.log('Private workspace: '+out);
