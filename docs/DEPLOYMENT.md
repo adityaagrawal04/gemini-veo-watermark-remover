@@ -31,24 +31,24 @@ Search rankings and indexing are not guaranteed. Prefer original, accurate conte
 
 Do not publish private media, credentials or caches. See `SECURITY-DEPLOYMENT.md` for security controls. Cloudflare Pages supports response headers through a published `_headers` file, unlike GitHub Pages, but test headers carefully because scripts and browser-local media processing have CSP requirements.
 
-## Git-connected Cloudflare public site (production)
-Set the existing Pages project `gemini-veo-watermark-remover` (production branch `main`) to build with `node scripts/build-cloudflare-public.mjs` and publish the `dist-public` directory. Keep the root directory at the repository root. This keeps the public pages and Monetag zone 12591321 separate from the ad-free file-processing workspace at `clearlayer-studio.pages.dev`. Never point this project at the repo root or generic `dist` output.
+## Single Git-connected Cloudflare Pages project (production)
+The existing Pages project `gemini-veo-watermark-remover` builds from the default
+`main` branch with `node scripts/build-cloudflare-public.mjs` and publishes
+`dist-public`. The public landing, guide and legal templates are in
+`cloudflare-public/`. The build adds the tested media editor at `/editor/`.
+Image, video and metadata editing and exports stay on the same public hostname.
+No separate Pages project is required; do not deploy the root or generic `dist`.
+Old `/workspace?tool=...` bookmarks route to the local editor on this hostname.
 
-The public landing/guide/legal templates and public-only ad/navigation modules live in `cloudflare-public/`. Shared CSS, fonts, image assets, favicon and verification files are copied from the repository root; CSS references are fingerprinted with their content. Edit public page layout or copy in the public templates and shared theme in the root CSS. Run `node scripts/build-cloudflare-public.mjs` and `npm test` before promotion. No external ad impressions are needed to test this build.
+The public tool routes use the approved V3 interactive synthetic-mark
+comparisons and simulated video/metadata demonstrations. Actual processing
+remains in the first-party editor modules. Advertising is confined to an
+opaque sandboxed frame on eligible public landing pages and guides. The
+editor contains no ad code; all file bytes stay on the user's device. The
+provider tag is the Monetag Multitag zone 328755 (the previous In-Page Push tag is not loaded). Real ad fill is not
+guaranteed; synthetic tests stub the provider and never generate paid impressions.
 
-### V3 design and ad-free editor
-The three Cloudflare public tool routes now use the approved V3 prototype composition, interactive synthetic-mark sample wipe, 3D tilt cards, and simulated video/metadata demonstrations. Sample visuals are illustrations, not performance or restoration proof. Public HTML, CSS and demo scripts live under `cloudflare-public/`; shared local fonts and optimized demo images are copied from `assets/`. Actual processing remains in `src/app.js`, `src/video.js`, `src/engine.js` and `src/metadata-app.js`.
-
-Build the separate private workspace with `node scripts/build-cloudflare-editor.mjs`, output `dist-editor`. This output retains real processing and export code, noindex, and a redesigned working interface; no public ad scripts, ad frames, or Monetag verification tags are shipped there. Deploy that folder only to the `clearlayer-studio` Pages project. Never use the public build for the editor or the editor build for the public domain.
-
-### Single public address for all editing
-Visitors enter the tool through the public site's `/workspace?tool=image`,
-`/workspace?tool=video` or `/workspace?tool=metadata`, without navigating to the
-processing hostname. That ad-free first-party page embeds the private editor,
-which accepts framing only by the exact public production origin. The private
-build remains a separate deployment and must be uploaded first when updating
-the embedding integration; the public Git-connected build follows.
-Test the complete flow from the public landing page, including image, MP4, ZIP
-and metadata downloads. Do not loosen the origin checks or add ad scripts to
-the workspace shell. Preview deployment hostnames intentionally cannot frame
-the production editor.
+Run `npm test` and `node scripts/build-cloudflare-public.mjs` before promotion.
+Verify image, MP4, ZIP and metadata downloads from the canonical public landing
+pages, plus response CSP, ad sandbox isolation and regional consent. Keep all
+16 public sitemap pages, and exclude editor and ad slot routes from indexing.
