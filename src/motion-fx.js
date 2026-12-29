@@ -1,4 +1,5 @@
 // ClearLayer Motion FX — zero-dependency, CSP-safe, respects prefers-reduced-motion.
+const editing = () => document.hidden || document.body.classList.contains("has-files") || document.body.classList.contains("meta-has-files");
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function initScrollRail() {
@@ -124,6 +125,7 @@ function initHeroShaderWipe() {
 
   const start = performance.now();
   const loop = (now) => {
+    if(editing()){requestAnimationFrame(loop);return;}
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform1f(uTime, (now - start) * 0.001);
@@ -135,7 +137,7 @@ function initHeroShaderWipe() {
 }
 
 function initTiltCards() {
-  if (reduced) return;
+  if (reduced || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
   const selector = '.method-guide, .setting-note, .ref-steps > span, .guide-table, .ref-drop-card.desk-card';
   const nodes = Array.from(document.querySelectorAll(selector));
   if (!nodes.length) return;
@@ -165,6 +167,7 @@ function initTiltCards() {
   });
 
   const tick = () => {
+    if(editing()){for(const c of cards){c.el.style.transform='';c.tx=c.ty=c.cx=c.cy=0;}requestAnimationFrame(tick);return;}
     for (const c of cards) {
       c.cx += (c.tx - c.cx) * 0.14;
       c.cy += (c.ty - c.cy) * 0.14;

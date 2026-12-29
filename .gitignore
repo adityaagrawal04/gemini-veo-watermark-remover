@@ -13,3 +13,5 @@ __pycache__/
 *.db
 
 /dist-public/
+
+/dist-editor/

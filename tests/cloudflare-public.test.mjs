@@ -4,7 +4,7 @@ test('Cloudflare public build contains discovery pages and distinct private edit
  const run=spawnSync(process.execPath,['scripts/build-cloudflare-public.mjs'],{cwd:root,encoding:'utf8'});assert.equal(run.status,0,run.stderr);
  const output=new URL('dist-public/',root); const names=fs.readdirSync(output); const pages=names.filter(n=>n.endsWith('.html')&&!/^google[a-z0-9]+\.html$/i.test(n));
  assert.equal(pages.length,16);
- assert.deepEqual(fs.readdirSync(new URL('src/',output)).sort(),['appearance.js','public-ads.js','public-navigation.js']);
+ assert.deepEqual(fs.readdirSync(new URL('src/',output)).sort(),['appearance.js','public-ads.js','public-guide-redesign.js','public-navigation.js','public-redesign.js']);
  assert.equal(fs.existsSync(new URL('metadata-editor.html',output)),false);
  assert.equal(fs.existsSync(new URL('vendor/mediabunny.min.mjs',output)),false);
  const sitemap=read('dist-public/sitemap.xml');const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);assert.equal(new Set(urls).size,16);
@@ -15,4 +15,6 @@ test('Cloudflare public build contains discovery pages and distinct private edit
  assert.match(read('dist-public/src/public-ads.js'),/globalPrivacyControl/);assert.match(read('dist-public/src/public-ads.js'),/ads.*off/);assert.match(read('dist-public/src/public-ads.js'),/input\[type=file\]/);
  assert.match(read('dist-public/_headers'),/X-Frame-Options: DENY/);assert.match(read('dist-public/_redirects'),/clearlayer-studio.pages.dev/);
  assert.match(read('dist-public/cinema.css'),/#141821/);
+ for(const [f,mode] of [['index.html','image'],['video.html','video'],['metadata.html','metadata']]){const h=read('dist-public/'+f);assert.match(h,new RegExp('data-mode="'+mode+'"'));assert.match(h,/class="hero-grid"|class="container hero-grid"/);assert.match(h,/demo-canvas/);assert.match(h,/Illustrative sample only/);assert.doesNotMatch(h,/AVG ΔE|local-preview-input/);}
+ assert.match(read('dist-public/src/public-redesign.js'),/getContext\('webgl'/);assert.match(read('dist-public/src/public-ads.js'),/location.hostname==='gemini-veo-watermark-remover.pages.dev'/);
 });

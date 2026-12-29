@@ -1,0 +1,41 @@
+/* V3 editor presentation only. No processing selectors, inputs or canvases are replaced. */
+body.watermark-page,body.metadata-page{--studio-red: #ff4d5a;}
+body.dark-theme{background:#141821!important}
+.nav.global-nav{backdrop-filter:blur(16px);border-bottom:1px solid rgba(160,175,200,.18)}
+.nav-tool-tabs{border-radius:999px!important;padding:4px!important;gap:3px}
+.nav-tool-tabs a{border-radius:999px!important}
+.nav-tool-tabs a.active{background:linear-gradient(125deg,#ff4d5a,#d61f3c)!important;color:white!important;box-shadow:0 5px 18px #e11d4840}
+.ref-workbench .ref-heading{border-radius:20px!important;isolation:isolate;overflow:hidden}
+.ref-workbench .ref-heading:before{letter-spacing:.055em}
+.ref-workbench .ref-heading h1{font-size:clamp(48px,5.8vw,84px)!important;line-height:.94!important}
+.ref-workbench .ref-heading h1 em{color:#ff6b72!important}
+.ref-workbench .desk-card,.ref-workbench .ref-visual,.ref-workbench .ref-steps>span{border-radius:16px!important;overflow:hidden}
+.ref-workbench .upload-zone{border-radius:13px!important;min-height:190px!important}
+.ref-workbench .desk-add,.ref-workbench .ref-sample{border-radius:12px!important}
+.cinema-studio-bar{border-radius:10px!important;margin:12px 0!important}
+.panel,.metadata-tool .panel,.simple-guide .method-guide{border-radius:16px!important}
+.panel.preview{overflow:hidden}
+@media(min-width:1000px){
+ body.watermark-page:not(.has-files) .ref-workbench.utility-hero,
+ body.metadata-page:not(.meta-has-files) .ref-workbench.utility-hero{
+  grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)!important;
+  grid-template-areas:"heading visual" "heading upload" "bar bar" "steps steps"!important;gap:14px!important;align-items:stretch!important;
+ }
+ .ref-workbench .ref-heading{min-height:460px!important;display:flex!important;align-items:center!important;padding:60px 35px 34px!important}
+ .ref-workbench .ref-heading h1{font-size:clamp(48px,5.6vw,78px)!important}
+ .ref-workbench .ref-heading p{max-width:550px}
+ .ref-workbench .ref-drop-card{min-height:190px!important}
+ .ref-workbench .ref-visual{min-width:0}
+}
+@media(max-width:999px){.ref-workbench .ref-heading h1{font-size:clamp(36px,7vw,70px)!important}.ref-workbench .ref-heading{min-height:0!important}}
+@media(prefers-reduced-motion:reduce){.cl-tilt,.cl-hero-fx{transform:none!important;animation:none!important}}
+.private-demo-stage{grid-area:visual;position:relative;overflow:hidden;border:1px solid rgba(165,175,195,.26);border-radius:16px;margin:0;min-height:190px;background:#1b212e;color:#fff}
+.private-demo-stage img{width:100%;height:100%;object-fit:cover;display:block;max-height:270px}
+.private-demo-stage figcaption{position:absolute;bottom:0;left:0;right:0;padding:20px 17px 14px;background:linear-gradient(transparent,#141821ed);display:grid;gap:3px;color:white}
+.private-demo-stage figcaption span{font-size:12px;color:#c5cbd5}
+@media(max-width:760px){.private-demo-stage{min-height:160px}.private-demo-stage img{max-height:200px}}
+body.dark-theme .ref-workbench .ref-heading{background:radial-gradient(ellipse at 85% 30%,#30232d 0,#212838 47%,#171d29 85%)!important}
+body.dark-theme .ref-workbench .upload-zone{background:linear-gradient(125deg,#202737,#151a25)!important}
+body.dark-theme .ref-workbench .ref-drop-card.desk-card{border-radius:16px!important}
+body .nav.global-nav .nav-tool-tabs,body.dark-theme .nav.global-nav .nav-tool-tabs{border-radius:999px!important}
+body .nav.global-nav .nav-tool-tabs>a,body.dark-theme .nav.global-nav .nav-tool-tabs>a{border-radius:999px!important}
