@@ -1,9 +1,9 @@
 import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {createHash} from 'node:crypto';
-const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),out=path.join(root,'dist-editor');
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),out=path.join(root,process.argv.includes('--single-site')?'dist-single-editor':'dist-editor');
 fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out);
 for(const dir of ['assets','vendor'])fs.cpSync(path.join(root,dir),path.join(out,dir),{recursive:true});
 fs.mkdirSync(path.join(out,'src'));
-const excluded=new Set(['ad-panel.js','ads-config.js','metadata-guide-ads.js','sponsor.js']);
+const excluded=new Set(['ad-panel.js','ads-config.js','metadata-guide-ads.js','sponsor.js',...(process.argv.includes('--single-site')?['embed-bridge.js']:[])]);
 for(const f of fs.readdirSync(path.join(root,'src')))if(f.endsWith('.js')&&!excluded.has(f))fs.copyFileSync(path.join(root,'src',f),path.join(out,'src',f));
 fs.writeFileSync(path.join(out,'src/sponsor.js'),'// No advertising or sponsor integration on the workspace origin.\nexport function initSponsor(){}\nexport function maybeOfferSponsor(){}\n');
 for(const f of fs.readdirSync(root)){
@@ -16,7 +16,7 @@ for(const f of fs.readdirSync(root)){
  h=h.replace(/https:\/\/github\.com\/adityaagrawal04/g,'https://github.com/mradityaagrawal');
  // No third-party network scripts, frames or connections. Browser editor does not require ads.
  h=h.replace(/<meta[^>]*http-equiv="Content-Security-Policy"[^>]*>/i,'<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' blob: data:; media-src \'self\' blob:; connect-src \'self\' https://api.github.com; frame-src \'none\'; object-src \'none\'; base-uri \'self\'; form-action \'none\'">');
- h=h.replace('</body>','<script type="module" src="./src/embed-bridge.js?v=1"></script></body>');
+ if(!process.argv.includes('--single-site'))h=h.replace('</body>','<script type="module" src="./src/embed-bridge.js?v=1"></script></body>');
  if(!/<meta[^>]*name="robots"/i.test(h))h=h.replace('</head>','<meta name="robots" content="noindex,nofollow"></head>');
  if(['index.html','video.html'].includes(f)){
   const preview=f==='video.html'?'neon-tokyo.webp':'alpine-dusk.webp';
