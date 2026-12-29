@@ -45,3 +45,9 @@ enforces CSP sandbox allow-scripts even if opened directly. Provider code
 cannot access the website origin, file inputs, media previews or storage.
 The processing documents are noindex and excluded from the public sitemap.
 Actual ad fill and provider compatibility remain to be observed.
+
+The direct video picker uses a dedicated ad-free same-origin workbench under
+/workbench/. Only this route allows same-origin framing. All /editor/* documents
+remain unframeable; third-party advertising remains sandboxed without
+allow-same-origin. The parent invokes the native chooser during the user's
+click without reading, persisting, transmitting or copying the selected file.

@@ -52,3 +52,13 @@ Run `npm test` and `node scripts/build-cloudflare-public.mjs` before promotion.
 Verify image, MP4, ZIP and metadata downloads from the canonical public landing
 pages, plus response CSP, ad sandbox isolation and regional consent. Keep all
 18 public sitemap pages, and exclude editor and ad slot routes from indexing. The public build combines guide/policy CSS in one content-fingerprinted bundle; editor code and the opaque ad-slot policy are unchanged. The sitemap lists article-specific WebP images and the date of the meaningful December 29 content and schema update. Update lastmod only on substantial future changes.
+
+The public /video route opens its file picker directly from the user gesture.
+The dedicated /workbench/video.html document lives on the same hostname and
+contains the existing first-party video editor; the landing page does not
+read or transfer any files. Its only frame ancestor is the same origin.
+All /editor/* documents retain DENY and ad frames retain their opaque sandbox.
+The workbench is noindex and is excluded from the sitemap.
+Serve dist-public locally and run `python tests/direct-video-picker-check.py`
+(with CHROMIUM pointing to a compatible Chromium executable). For production
+verification set DIRECT_VIDEO_URL to the public /video route with ?ads=off.

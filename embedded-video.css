@@ -1,0 +1,11 @@
+/* Embedded workbench: preserve all editing controls, remove repeated landing material. */
+body.embedded-video{margin:0!important;min-height:0!important;height:auto!important;overflow-x:hidden}
+body.embedded-video .main{width:100%!important;max-width:none!important;margin:0!important;padding:8px!important;min-height:0!important;height:auto!important}
+body.embedded-video header,body.embedded-video footer,body.embedded-video .skip,
+body.embedded-video .main>section:not(#file-desk):not(#studio),
+body.embedded-video .private-demo-stage,body.embedded-video .ref-heading,
+body.embedded-video .utility-steps,body.embedded-video .ref-visual,
+body.embedded-video .sponsor-slot,body.embedded-video #advertising-choices{display:none!important}
+body.embedded-video:not(.has-files) .ref-workbench.utility-hero{display:block!important;min-height:0!important;padding:0!important;margin:0!important}
+body.embedded-video .ref-workbench .ref-drop-card{width:100%!important;min-height:0!important}
+body.embedded-video .studio-section{margin:0!important}

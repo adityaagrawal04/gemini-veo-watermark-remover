@@ -4,7 +4,7 @@ test('Cloudflare public build contains one public deployment contains discovery,
  const run=spawnSync(process.execPath,['scripts/build-cloudflare-public.mjs'],{cwd:root,encoding:'utf8'});assert.equal(run.status,0,run.stderr);
  const output=new URL('dist-public/',root); const names=fs.readdirSync(output); const pages=names.filter(n=>n.endsWith('.html')&&!/^google[a-z0-9]+\.html$/i.test(n));
  assert.equal(pages.length,21);
- assert.deepEqual(fs.readdirSync(new URL('src/',output)).sort(),['ad-slot.js','appearance.js','public-ads.js','public-guide-redesign.js','public-navigation.js','public-redesign.js','workspace.js']);
+ assert.deepEqual(fs.readdirSync(new URL('src/',output)).sort(),['ad-slot.js','appearance.js','direct-video-picker.js','public-ads.js','public-guide-redesign.js','public-navigation.js','public-redesign.js','workspace.js']);
  assert.equal(fs.existsSync(new URL('metadata-editor.html',output)),false);
  assert.equal(fs.existsSync(new URL('vendor/mediabunny.min.mjs',output)),false);
  const sitemap=read('dist-public/sitemap.xml');const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);assert.equal(new Set(urls).size,18);
@@ -20,6 +20,17 @@ test('Cloudflare public build contains one public deployment contains discovery,
  for(const f of ['src/app.js','src/video.js','src/engine.js','src/metadata-app.js','src/metadata.js','src/deep-overlap.js','vendor/mediabunny.min.mjs'])assert.deepEqual(fs.readFileSync(new URL(f,root)),fs.readFileSync(new URL('dist-public/editor/'+f,root)),f);
  assert.equal(fs.existsSync(new URL('editor/src/ad-panel.js',output)),false);
  assert.equal(fs.existsSync(new URL('editor/src/embed-bridge.js',output)),false);
+ const direct=read('dist-public/video.html'),workbench=read('dist-public/workbench/video.html');
+ assert.match(direct,/data-direct-video-picker/);assert.match(direct,/CHOOSE VIDEO/);
+ assert.match(direct,/src="\/workbench\/video.html"/);
+ assert.doesNotMatch(direct,/<input\b[^>]*type\s*=\s*["']?file\b/i);
+ assert.match(workbench,/embedded-video/);assert.match(workbench,/<input[^>]*type="file"/);
+ assert.match(workbench,/noindex,nofollow/);
+ assert.doesNotMatch(workbench,/public-ads|nap5k|quge5|ad-panel\.js|name="monetag"/);
+ assert.match(headers,/\/workbench\/\*[\s\S]*?X-Frame-Options: SAMEORIGIN[\s\S]*?frame-ancestors 'self'/);
+ assert.doesNotMatch(sitemap,/workbench/);
+ assert.match(read('dist-public/src/direct-video-picker.js'),/picker\.click\(\)/);
+
  const allHtml=[...pages,...['editor/index.html','editor/video.html','editor/metadata-editor.html']];
  for(const p of allHtml)assert.doesNotMatch(read('dist-public/'+p),/clearlayer-studio\.pages\.dev/);
 
