@@ -92,10 +92,10 @@
           <p class="hero-lead reveal in-view" id="hero-lead">Remove recognized camera, location and descriptive metadata locally without re-encoding supported media. Originals stay unchanged.</p>
 
           <div class="hero-cta-row reveal in-view">
-            <a class="primary-cta magnetic" id="primary-launch-btn" href="/workspace?tool=metadata">
+            <a class="primary-cta magnetic" id="primary-launch-btn" href="/workspace?tool=metadata" data-direct-metadata-picker>
               <span class="cta-shimmer" aria-hidden="true"></span>
               <svg viewbox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5.5A1.5 1.5 0 014.5 4h3l1.5 1.8h6.5A1.5 1.5 0 0117 7.3v7.2a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 013 14.5v-9z" stroke="currentColor" stroke-width="1.6"></path></svg>
-              <span id="primary-launch-label">OPEN METADATA EDITOR</span>
+              <span id="primary-launch-label">CHOOSE FILES</span>
               <span class="arrow">→</span>
             </a>
             <a class="secondary-cta" href="#tools">Explore tools</a>
@@ -224,10 +224,14 @@
 
           <div class="stage-footer-note">
             <span id="stage-footer-hint">Illustrative sample only · Use the private editor for your own files</span>
-            <a href="/workspace?tool=metadata" id="stage-direct-link">Launch editor →</a>
+            <a href="/workspace?tool=metadata" id="stage-direct-link" data-direct-metadata-picker>Choose files →</a>
           </div>
         </div>
       </div>
+    </section>
+
+    <section id="direct-metadata-panel" class="container direct-video-panel" aria-label="Local metadata editor">
+      <iframe id="direct-metadata-frame" title="Private metadata editor" src="/workbench/metadata.html" loading="eager" referrerpolicy="no-referrer" allow="camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'; usb 'none'"></iframe>
     </section>
 
     <!-- Endless Kinetic Marquee -->
@@ -526,5 +530,5 @@
     </div>
   </footer>
 
-  <script type="module" src="./src/public-redesign.js"></script><script type="module" src="./src/public-ads.js?v=2"></script><script type="module" src="./src/public-navigation.js?v=2"></script></body>
+  <script type="module" src="./src/public-redesign.js"></script><script type="module" src="./src/public-ads.js?v=2"></script><script type="module" src="./src/public-navigation.js?v=2"></script><script type="module" src="./src/direct-video-picker.js?v=2"></script></body>
 </html>
