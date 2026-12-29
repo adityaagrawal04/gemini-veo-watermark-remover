@@ -1,50 +1,524 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Free Photo &amp; Video Metadata Remover: EXIF &amp; GPS | ClearLayer</title><meta name="description" content="Inspect and remove supported EXIF, GPS, XMP and MP4/MOV metadata locally. Free batch cleaner without re-encoding supported media."><meta name="robots" content="index,follow,max-image-preview:large"><meta name="referrer" content="no-referrer"><meta property="og:type" content="website"><meta property="og:title" content="Free Photo &amp; Video Metadata Remover: EXIF &amp; GPS | ClearLayer"><meta property="og:description" content="Inspect and remove supported EXIF, GPS, XMP and MP4/MOV metadata locally. Free batch cleaner without re-encoding supported media."><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: blob: data:; media-src 'self' https: blob:; font-src 'self' https: data:; connect-src 'self' https:; frame-src https:; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="clearlayer-ad-zone" content="12591321"><link rel="stylesheet" href="./styles.css?v=56">
-<link rel="stylesheet" href="./hero.css?v=1">
-<link rel="stylesheet" href="./optical.css?v=62">
-<link rel="stylesheet" href="./cinema.css?v=6"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Free Photo &amp; Video Metadata Remover: EXIF &amp; GPS | ClearLayer</title><meta name="description" content="Inspect and remove supported EXIF, GPS, XMP and MP4/MOV metadata locally. Free batch cleaner without re-encoding supported media."><meta name="robots" content="index,follow,max-image-preview:large"><meta name="referrer" content="no-referrer"><meta property="og:type" content="website"><meta property="og:title" content="Free Photo &amp; Video Metadata Remover: EXIF &amp; GPS | ClearLayer"><meta property="og:description" content="Inspect and remove supported EXIF, GPS, XMP and MP4/MOV metadata locally. Free batch cleaner without re-encoding supported media."><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: blob: data:; media-src 'self' https: blob:; font-src 'self' https: data:; connect-src 'self' https:; frame-src https:; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="clearlayer-ad-zone" content="12591321"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="shortcut icon" href="/favicon.ico">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"ClearLayer Metadata Remover","applicationCategory":"MultimediaApplication","operatingSystem":"Web browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is this metadata remover free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. No account or paid API is needed. Files are processed locally in the browser."}}, {"@type": "Question", "name": "Will removing EXIF change my photo quality?", "acceptedAnswer": {"@type": "Answer", "text": "The separate metadata cleaner does not decode and re-encode supported image data. It preserves required orientation and color information."}}, {"@type": "Question", "name": "Can I remove GPS metadata?", "acceptedAnswer": {"@type": "Answer", "text": "Recognized GPS fields in supported EXIF structures can be removed. Technical or unknown fields can remain, so review the result before publishing sensitive files."}}, {"@type": "Question", "name": "What happens to MP4 or MOV audio?", "acceptedAnswer": {"@type": "Answer", "text": "The metadata tool edits recognized container fields without changing encoded video and audio packets. By contrast, the visible watermark tool re-encodes video."}}, {"@type": "Question", "name": "Can I clean multiple files at once?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Add supported files within the device-specific batch safety limit, then download individually or as a ZIP."}}, {"@type": "Question", "name": "Do you support PDF or Office documents?", "acceptedAnswer": {"@type": "Answer", "text": "No, this version focuses on JPEG, PNG, WebP, MP4 and MOV. It does not pretend to clean unsupported formats."}}, {"@type": "Question", "name": "Why does my report say no targeted metadata detected?", "acceptedAnswer": {"@type": "Answer", "text": "There may be no supported removable fields. ClearLayer preserves the media rather than inventing changes."}}, {"@type": "Question", "name": "Can metadata removal hide that a file was AI-generated?", "acceptedAnswer": {"@type": "Answer", "text": "No guarantee. Invisible provenance, visual characteristics and platform records may remain. Follow disclosure requirements."}}, {"@type": "Question", "name": "Can I inspect metadata before cleaning?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Select files to see recognized metadata groups and technical information before pressing Remove metadata. The report does not expose private field values."}}, {"@type": "Question", "name": "Does WebM metadata removal work?", "acceptedAnswer": {"@type": "Answer", "text": "WebM is supported by the watermark editor only. The metadata cleaner currently supports JPEG, PNG, WebP, MP4 and MOV."}}]}</script>
 
 
-<!-- canonical:begin --><link rel="canonical" href="https://gemini-veo-watermark-remover.pages.dev/metadata"><meta property="og:url" content="https://gemini-veo-watermark-remover.pages.dev/metadata"><meta property="og:image" content="https://gemini-veo-watermark-remover.pages.dev/assets/social-preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="https://gemini-veo-watermark-remover.pages.dev/assets/social-preview.jpg"><!-- canonical:end -->
-<style>#advertising-choices [hidden]{display:none!important} #advertising-choices{scroll-margin-top:130px}</style><link rel="stylesheet" href="./ad-panel.css?v=3"><meta property="og:site_name" content="ClearLayer">
-</head>
-<body class="metadata-page">
-<header class="nav global-nav ref-topbar"><div class="nav-inner"><a class="brand" href="./" aria-label="ClearLayer home"><img src="./assets/icon.svg?v=51" width="32" height="32" alt=""><span>ClearLayer<span class="brand-dot">.</span></span><span class="brand-by">by Aditya</span></a><button type="button" class="mobile-menu" aria-expanded="false" aria-controls="globalLinks" aria-label="Menu"><svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><nav id="globalLinks" aria-label="Main navigation"><div class="nav-tool-tabs" aria-label="Editing tools"><a data-nav="image" href="./"><svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="9" r="1.4"/><path d="m5 16 4-3.5 3 2.6 4-4 3 3"/></svg><span>Image Remover</span></a><a data-nav="video" href="./video"><svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4"/></svg><span>Video Remover</span></a><a data-nav="meta" href="./metadata" class="active" aria-current="page"><svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 19 6v5c0 4.1-2.5 7.8-7 10-4.5-2.2-7-5.9-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Metadata</span></a></div><div class="nav-secondary"><a data-nav="how" href="./#how">How it works</a><a data-nav="faq" href="./#faq">FAQ</a><a class="nav-mobile-only" href="./about">About</a><a class="nav-mobile-only" href="https://buymeacoffee.com/adityaagrawal04">Support</a></div></nav><div class="nav-actions"><a class="nav-chip source-chip" href="https://github.com/mradityaagrawal/gemini-veo-watermark-remover" aria-label="View source on GitHub"><svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-3 1-3-1.5-4-2m11 4v-3.5c0-1 .1-1.4-.5-2 2.4-.3 4.9-1.2 4.9-5.5a4.3 4.3 0 0 0-1.2-3.2c.1-.8.1-2-.3-2.8 0 0-1-.3-3.4 1.2a11.2 11.2 0 0 0-6.2 0C6.9 4 5.9 4 5.9 4c-.4.8-.4 2-.3 2.8A4.3 4.3 0 0 0 4.4 10c0 4.3 2.5 5.2 4.9 5.5-.4.4-.6.9-.6 2V21"/></svg><span>GitHub Source</span></a><a class="nav-chip donate-chip" aria-label="Support ClearLayer" href="https://buymeacoffee.com/adityaagrawal04" rel="noopener noreferrer"><svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zm12 1h2a2.5 2.5 0 0 1 0 5h-2M3 21h16M8 3v2m4-2v2"/></svg><span>Support</span></a><button type="button" class="appearance-toggle" aria-label="Toggle dark mode" aria-pressed="false"><svg class="theme-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg><svg class="theme-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg><span class="appearance-label sr-only">Dark</span></button></div></div></header>
-<main class="metadata-main"><section id="file-desk" class="app-deck utility-hero ref-workbench" aria-label="Metadata remover entry point">
-  <div class="desk-heading ref-heading"><div><h1>Free photo &amp; video<br><em>metadata remover.</em></h1><p>Inspect and remove supported location, camera and descriptive tags without re-encoding your media.</p><span class="cl-trust-banner cl-hero-trust"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.7"/></svg><span><strong>Local processing</strong><small>Files stay on this device when using the private editor.</small></span></span></div></div>
-  <div class="cinema-studio-bar" aria-hidden="true"><span>Editing workspace</span><span>Local session · 001</span></div><div class="desk-card ref-drop-card"><div class="desk-upload upload-zone" ><div class="upload-art"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M8 20a6 6 0 0 1-1.2-11.9A9 9 0 0 1 24 9.5a5.5 5.5 0 0 1-.5 11M16 28V13m-5 5 5-5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="ref-actions"><a href="https://clearlayer-studio.pages.dev/metadata-editor.html#file-desk" rel="noopener noreferrer" class="desk-add" style="text-decoration:none"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 6h7l2 2h9v11H3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Open private editor</span></a></div><p>JPG, PNG, WebP, MP4, MOV · device-aware file and batch limits</p><span class="drop-hint">Open the secure editor to choose or drag and drop your files.</span></div></div>
-  <figure class="cl-hero-visual cl-meta-visual" aria-label="Illustration of supported metadata inspection and cleaning">
-  <div class="cl-visual-heading"><div><h2>Inspect the file</h2><p>Example metadata categories</p></div></div>
-  <div class="cl-meta-art">
-    <div class="cl-meta-file"><img src="./assets/sample-photo.jpg" width="1280" height="853" loading="eager" alt="Sample Earth photograph by NASA / Don Pettit" decoding="async"><span><strong>sample-photo.jpg</strong><small>Media stays local</small></span></div>
-    <div class="cl-meta-row"><span class="cl-meta-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M16 8c0 4-6 9-6 9S4 12 4 8a6 6 0 1 1 12 0Z"/><circle cx="10" cy="8" r="2"/></svg></span><span><strong>Location</strong><small>GPS fields</small></span><span class="cl-meta-flag">Review</span></div>
-    <div class="cl-meta-row"><span class="cl-meta-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6h4l1-2h4l1 2h4v11H3Z"/><circle cx="10" cy="11" r="3"/></svg></span><span><strong>Camera</strong><small>EXIF fields</small></span><span class="cl-meta-flag">Review</span></div>
-    <div class="cl-meta-row"><span class="cl-meta-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m3 10 4 4L17 4"/></svg></span><span><strong>Image data</strong><small>Encoded media</small></span><span class="cl-meta-keep">Preserve</span></div>
-  </div>
-  <figcaption>Illustrative tag categories only, not a report from the sample. Inspect your own supported files in the private editor.</figcaption>
-</figure>
-  <div class="utility-steps ref-steps" aria-label="Three-step process"><span><b>1</b><span><strong>Drop media</strong><small>Stays in local memory</small></span></span><span><b>2</b><span><strong>Inspect tags</strong><small>Review detected fields</small></span></span><span><b>3</b><span><strong>Clean &amp; download</strong><small>Preserve encoded media</small></span></span></div>
- </section>
+<!-- canonical:begin --><link rel="canonical" href="/metadata"><meta property="og:url" content="https://gemini-veo-watermark-remover.pages.dev/metadata"><meta property="og:image" content="https://gemini-veo-watermark-remover.pages.dev/assets/social-preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="https://gemini-veo-watermark-remover.pages.dev/assets/social-preview.jpg"><!-- canonical:end -->
+<meta property="og:site_name" content="ClearLayer">
+<link rel="stylesheet" href="./public-redesign.css"></head>
+<body data-mode="metadata" class="public-redesign">
+  <!-- Scroll progress laser rail -->
+  <div class="scroll-rail" aria-hidden="true"><span id="scroll-progress"></span></div>
 
+  <!-- Ambient optical backdrop -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="aura aura-a" aria-hidden="true"></div>
+  <div class="aura aura-b" aria-hidden="true"></div>
+  <div class="noise-overlay" aria-hidden="true"></div>
 
+  <!-- Top Navigation -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="ClearLayer home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewbox="0 0 28 28" fill="none">
+            <rect x="4" y="4" width="14" height="14" rx="3" stroke="currentColor" stroke-width="1.8"></rect>
+            <rect x="10" y="10" width="14" height="14" rx="3" fill="var(--accent)" fill-opacity="0.22" stroke="var(--accent)" stroke-width="1.8"></rect>
+            <path d="M17 13.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z" fill="var(--accent)"></path>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>ClearLayer<span class="accent">.</span></strong>
+          <small>by Aditya</small>
+        </span>
+      </a>
 
-<section id="how" class="simple-guide"><div class="simple-guide-title"><span class="section-kicker">How to use ClearLayer</span><h2>Choose the right tool</h2><p>Three simple steps. No upload, account or installation.</p></div><div class="method-grid"><article class="method-guide method-meta"><div class="method-heading"><span class="method-icon" aria-hidden="true">◎</span><div><span class="section-kicker">EXIF and GPS</span><h3>Remove personal file details</h3></div></div><p>Clear recognized camera, location and descriptive tags without re-encoding supported media.</p><ol class="method-steps"><li><div><b>Select your files</b><span>Open the private editor, then choose JPG, PNG, WebP, MP4 or MOV.</span></div></li><li><div><b>Clean supported fields</b><span>Remove recognized metadata locally, while preserving needed orientation and media data.</span></div></li><li><div><b>Download clean copies</b><span>Review the actual removed fields and save the results. Originals stay unchanged.</span></div></li></ol><a class="btn method-link" href="https://clearlayer-studio.pages.dev/metadata-editor.html#file-desk" rel="noopener noreferrer">Open metadata remover →</a></article><article class="method-guide method-image"><div class="method-heading"><span class="method-icon" aria-hidden="true">▧</span><div><span class="section-kicker">Gemini and Nano Banana</span><h3>Clean a visible image watermark</h3></div></div><p>For compatible translucent corner marks in PNG, JPG and WebP files.</p><ol class="method-steps"><li><div><b>Choose an image</b><span>Drag in up to two photos you have permission to edit.</span></div></li><li><div><b>Preview the correction</b><span>The local reverse-alpha engine estimates pixels beneath the mark. Fine-tune the position or crop an edge.</span></div></li><li><div><b>Save your image</b><span>Compare the result, then export at the original dimensions when not cropping.</span></div></li></ol><a class="btn method-link" href="./#file-desk">Open image remover →</a></article><article class="method-guide method-video"><div class="method-heading"><span class="method-icon" aria-hidden="true">▷</span><div><span class="section-kicker">Flow and Veo</span><h3>Clean a visible video watermark</h3></div></div><p>Frame-by-frame browser processing for compatible MP4, WebM and MOV clips.</p><ol class="method-steps"><li><div><b>Choose a clip</b><span>Select a video within the size and duration limit shown for your device.</span></div></li><li><div><b>Check the frames</b><span>Auto tracking follows compatible marks. Scrub through the preview and adjust as needed.</span></div></li><li><div><b>Export an MP4</b><span>Download your re-encoded video. Compatible single-track audio is retained.</span></div></li></ol><a class="btn method-link" href="./video">Open video remover →</a></article></div><p class="guide-limits"><b>Good to know:</b> Watermark batches: up to two files; images use device-aware file-size limits and a 40 MP decoded-image cap, videos use device-adaptive size and duration limits of up to 1 GB / 10 minutes on suitable desktops. Metadata batches use device- and format-specific limits. Results depend on the overlay. PNG encoding is lossless, but exact pixel recovery is not guaranteed; video is re-encoded. ClearLayer does not target invisible AI provenance. Edit only media you have permission to use.</p><aside class="setting-note"><span class="section-kicker">Before you export</span><h2>Four checks for a safe, usable edit</h2><ol><li>Use files you have permission to modify and share.</li><li>Keep the original, including any required attribution or origin information.</li><li>Review the metadata inspection report; retain necessary rights notices and do not assume all hidden identifiers have been removed.</li><li>Follow the source provider’s terms and your publication platform’s disclosure rules.</li></ol></aside></section>
-<section class="info-section content-block compact-explainer"><span class="section-kicker">Supported metadata</span><h2>What can be inspected and removed?</h2><p>JPEG: EXIF, GPS when present in recognized EXIF, XMP, IPTC/APP13 and comments. PNG: eXIf and text/time chunks. WebP: EXIF and XMP. MP4/MOV: recognized user-data and metadata atoms, plus creation/modification dates. Encoded media stays intact; necessary orientation and color profile data are retained where present. WebM is watermark-editor only. Invisible SynthID is outside the scope of this tool.</p></section><section class="info-section content-block" aria-label="ClearLayer guides"><span class="section-kicker">Practical guides</span><h2>Better exports and private files</h2><ul><li><a href="./video-export-troubleshooting">Video export slow or stuck at 95%?</a> — Troubleshoot slow browser-based MP4 exports on Android or desktop. Learn about encoding, memory, finalization, audio and practical retry steps.</li><li><a href="./remove-photo-location-metadata">Remove GPS location data from photos</a> — Check and remove supported photo GPS, camera and EXIF metadata locally before sharing JPEG, PNG or WebP files, without re-encoding supported images.</li><li><a href="./image-format-guide">PNG, JPG or WebP: which should you export?</a> — Choose a file format for edited Gemini and Nano Banana images. Compare PNG, JPEG and WebP, transparency, compression and original dimensions.</li><li><a href="./gemini-nano-banana-watermark-guide">Gemini and Nano Banana images: visible watermark editing</a> — Choose the official Gemini setting when available, compare compatible image overlays locally, check crop and export quality, and preserve required AI disclosure.</li><li><a href="./google-flow-veo-video-guide">Google Flow and Veo: check visible marks and export video</a> — A practical local MP4, MOV or WebM workflow for compatible Flow and Veo video overlays, frame previews, audio, quality settings and export checks.</li><li><a href="./batch-media-editing-guide">Batch edit images and videos without uploading files</a> — How ClearLayer keeps two-file image and video queues, exports a ZIP or individual MP4s, and separately cleans supported photo or video metadata.</li><li><a href="./clearlayer-video-performance">Video export benchmarks and processing limits</a> — Measured browser tests, device-dependent limits and ways to reuse completed exports.</li><li><a href="./compare-local-watermark-metadata-removers">Compare local watermark and metadata tools</a> — Compare supported formats, batch limits and local versus server workflows.</li></ul></section><section id="faq" class="info-section faq content-block"><span class="section-kicker">Common questions</span><h2>Metadata remover FAQ</h2>
-<details><summary>Is this metadata remover free?</summary><p>Yes. No account or paid API is needed. Files are processed locally in the browser.</p></details>
-<details><summary>Will removing EXIF change my photo quality?</summary><p>The separate metadata cleaner does not decode and re-encode supported image data. It preserves required orientation and color information.</p></details>
-<details><summary>Can I remove GPS metadata?</summary><p>Recognized GPS fields in supported EXIF structures can be removed. Technical or unknown fields can remain, so review the result before publishing sensitive files.</p></details>
-<details><summary>What happens to MP4 or MOV audio?</summary><p>The metadata tool edits recognized container fields without changing encoded video and audio packets. By contrast, the visible watermark tool re-encodes video.</p></details>
-<details><summary>Can I clean multiple files at once?</summary><p>Yes. Add supported files within the device-specific batch safety limit, then download individually or as a ZIP.</p></details>
-<details><summary>Do you support PDF or Office documents?</summary><p>No, this version focuses on JPEG, PNG, WebP, MP4 and MOV. It does not pretend to clean unsupported formats.</p></details>
-<details><summary>Why does my report say no targeted metadata detected?</summary><p>There may be no supported removable fields. ClearLayer preserves the media rather than inventing changes.</p></details>
-<details><summary>Can metadata removal hide that a file was AI-generated?</summary><p>No guarantee. Invisible provenance, visual characteristics and platform records may remain. Follow disclosure requirements.</p></details>
-<details><summary>Can I inspect metadata before cleaning?</summary><p>Yes. Select files to see recognized metadata groups and technical information before pressing Remove metadata. The report does not expose private field values.</p></details><details><summary>Does WebM metadata removal work?</summary><p>WebM is supported by the watermark editor only. The metadata cleaner currently supports JPEG, PNG, WebP, MP4 and MOV.</p></details><details><summary>Do you store my files or use them to train AI?</summary><p>No project upload server or AI training endpoint processes your selected media. The editor works in your browser. Hosting requests and any voluntary support messages are different; read our <a href="./privacy">Privacy Policy</a><button id="cl-ads-reset" type="button" class="ad-privacy-link" style="background:none;border:0;padding:2px 0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;text-align:left;min-height:24px;width:fit-content">Advertising privacy choices</button> for details.</p></details>
-<details><summary>Can I use the edited result commercially?</summary><p>Only if you have the necessary rights and the intended edit and publication comply with licenses, provider terms and applicable law. An altered file is not a certificate of ownership or permission. See our <a href="./terms-of-service">Terms of Service</a>.</p></details>
-<details><summary>What if I find copyright infringement or a privacy issue?</summary><p>For hosted material, consult our <a href="./disclaimer">copyright reporting checklist</a>. For privacy enquiries and reproducible technical issues, see <a href="./contact">Contact &amp; support</a>. Do not share private files in public reports.</p></details>
-</section><!-- No ad slots in the private editor; optional ads on guide only --><div class="sponsor-slot" id="sponsorSlot" hidden><span>ADVERTISEMENT</span><a target="_blank" rel="noopener noreferrer sponsored">Visit our sponsor</a></div><section id="advertising-choices" class="info-section content-block" aria-label="Advertising choices" hidden><h2>Advertising preferences</h2><p>Help support ClearLayer with advertising. Monetag and its partners may use cookies or device identifiers. For more details, see the <a href="./privacy#section-5">Privacy Policy</a>. Your choice does not affect access to any editor.</p><div class="ref-actions"><button class="btn outline" type="button" id="cl-ads-allow">Allow advertising cookies</button><button class="btn outline" type="button" id="cl-ads-deny">Reject advertising cookies</button></div></section></main>
-<footer class="site-footer"><div class="footer-interior"><div class="footer-brand-block"><a class="brand" href="./"><img src="./assets/icon.svg" width="32" height="32" alt="">ClearLayer<span class="brand-dot">.</span><span class="brand-by">by Aditya</span></a><p>Useful media tools, without sending your files away.</p><p class="footer-owner">An independent project maintained by <a href="https://github.com/mradityaagrawal">Aditya Agrawal</a>.</p><div class="footer-buttons"><a href="https://github.com/mradityaagrawal/gemini-veo-watermark-remover" class="footer-button">GitHub →</a><a href="https://buymeacoffee.com/adityaagrawal04" class="footer-button coffee-link" rel="noopener noreferrer">Buy me a coffee</a></div></div><div class="footer-links"><h3>Tools</h3><a href="./">Image watermark remover</a><a href="./video">Video watermark remover</a><a href="./metadata">Metadata remover</a></div><div class="footer-links"><h3>Project</h3><a href="./about">About Us</a><a href="./contact">Contact</a><a href="./#faq">Help &amp; FAQ</a><a href="./LICENSE">Code licensing</a><a href="./LICENSE-MIT-LEGACY.md">Legacy MIT notice</a></div><div class="footer-links"><h3>Legal</h3><a href="./privacy">Privacy Policy</a><a href="./terms-of-service">Terms of Service</a><a href="./disclaimer">Disclaimer &amp; DMCA</a><a href="./THIRD-PARTY-NOTICES.md">Third-party notices</a></div></div><div class="footer-bottom"><span>© 2026 ClearLayer · New original code proprietary; legacy rights preserved</span><span>Independent project · Not affiliated with Google</span></div></footer><script type="module" src="./src/appearance.js?v=63"></script><script type="module" src="./src/public-ads.js?v=1"></script><script type="module" src="./src/public-navigation.js?v=1"></script></body></html>
+      <!-- Sliding pill tool switcher -->
+      <nav class="tool-switcher" aria-label="Editing tools">
+        <span class="pill-indicator" aria-hidden="true"></span>
+        <a class="tool-tab" data-mode="image" href="/">
+          <svg viewbox="0 0 20 20" fill="none" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.6"></rect><circle cx="7.5" cy="8.5" r="1.4" fill="currentColor"></circle><path d="M4 14l4-4 3 3 2-2 3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <span>Image Remover</span>
+        </a>
+        <a class="tool-tab" data-mode="video" href="/video">
+          <svg viewbox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11" rx="2" stroke="currentColor" stroke-width="1.6"></rect><path d="M8.5 7.8l4.2 2.2-4.2 2.2V7.8z" fill="currentColor"></path></svg>
+          <span>Video Remover</span>
+        </a>
+        <a class="tool-tab is-active" data-mode="metadata" href="/metadata" aria-current="page">
+          <svg viewbox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5l6.5 2.7v4.7c0 4-2.8 6.9-6.5 7.9-3.7-1-6.5-3.9-6.5-7.9V5.2L10 2.5z" stroke="currentColor" stroke-width="1.6"></path><path d="M7.5 10l1.8 1.8 3.5-3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <span>Metadata</span>
+        </a>
+      </nav>
 
+      <div class="header-actions">
+        <a class="nav-link hide-md" href="#tools">Tools</a>
+        <a class="nav-link hide-md" href="#limits">Limits</a>
+        <a class="nav-link hide-md" href="#faq">FAQ</a>
+        <a class="ghost-btn hide-sm" href="https://github.com/mradityaagrawal/gemini-veo-watermark-remover" target="_blank" rel="noopener">
+          <svg viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg>
+          <span>GitHub</span>
+        </a>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle color theme" aria-pressed="true" title="Switch theme">
+          <svg class="sun-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+          <svg class="moon-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg>
+        </button>
+      </div>
+    </div>
+  </header>
 
+  <main id="top">
+    <!-- Hero + Cinema-Grade Interactive Stage -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="kicker-pill reveal in-view">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="hero-kicker">LOCAL MEDIA STUDIO · 0 MEDIA BYTES UPLOADED</span>
+          </div>
 
+          <h1 class="hero-title">
+            <span class="line-mask"><span class="line-inner" id="hero-title-top">EXIF, GPS &amp; TAGS</span></span>
+            <span class="line-mask"><span class="line-inner accent-italic" id="hero-title-bottom">PHOTO &amp; VIDEO METADATA REMOVER</span></span>
+          </h1>
+
+          <p class="hero-lead reveal in-view" id="hero-lead">Remove recognized camera, location and descriptive metadata locally without re-encoding supported media. Originals stay unchanged.</p>
+
+          <div class="hero-cta-row reveal in-view">
+            <a class="primary-cta magnetic" id="primary-launch-btn" href="https://clearlayer-studio.pages.dev/metadata-editor.html#file-desk" target="_blank" rel="noopener noreferrer">
+              <span class="cta-shimmer" aria-hidden="true"></span>
+              <svg viewbox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5.5A1.5 1.5 0 014.5 4h3l1.5 1.8h6.5A1.5 1.5 0 0117 7.3v7.2a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 013 14.5v-9z" stroke="currentColor" stroke-width="1.6"></path></svg>
+              <span id="primary-launch-label">OPEN METADATA EDITOR</span>
+              <span class="arrow">→</span>
+            </a>
+            <a class="secondary-cta" href="#tools">Explore tools</a>
+          </div>
+
+          <div id="hero-specs" class="spec-strip reveal in-view"><span class="spec-chip"><span class="chip-dot"></span>JPG · PNG · WebP</span><span class="spec-chip"><span class="chip-dot"></span>MP4 · MOV</span><span class="spec-chip"><span class="chip-dot"></span>No re-encode</span><span class="spec-chip"><span class="chip-dot"></span>0 media uploads</span></div>
+
+          <div class="privacy-callout reveal in-view">
+            <div class="callout-icon" aria-hidden="true">
+              <svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="11" width="16" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 018 0v3"></path></svg>
+            </div>
+            <div>
+              <strong>Zero-upload private workspace</strong>
+              <span id="workspace-note">Opens the dedicated browser studio at <code>clearlayer-studio.pages.dev</code>. Your media never leaves device memory.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cinematic Interactive Motion Stage -->
+        <div class="stage-shell tilt-card reveal in-view" data-tilt-max="4" id="demo-stage-shell">
+          <div class="stage-topbar">
+            <div class="stage-status">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span id="stage-mode-label">ILLUSTRATIVE METADATA INSPECTOR</span>
+            </div>
+            <div class="stage-controls">
+              <button class="stage-mini-btn" id="auto-scan-toggle" type="button" aria-pressed="false">Auto-scan</button>
+              <span class="stage-session">DEMO · SAMPLE</span>
+            </div>
+          </div>
+
+          <!-- View 1: Photorealistic Image Wiper + Dissolve Particles -->
+          <div class="stage-viewport" data-stage="image" id="image-stage">
+            <canvas id="demo-canvas" width="960" height="580" aria-label="Interactive photorealistic watermark removal comparison"></canvas>
+            <canvas id="particle-canvas" width="960" height="580" aria-hidden="true"></canvas>
+
+            <span class="bracket tl" aria-hidden="true"></span>
+            <span class="bracket tr" aria-hidden="true"></span>
+            <span class="bracket bl" aria-hidden="true"></span>
+            <span class="bracket br" aria-hidden="true"></span>
+
+            <div class="split-line" id="split-line" role="slider" tabindex="0" aria-label="Drag to compare original watermarked image and cleaned result" aria-valuemin="0" aria-valuemax="100" aria-valuenow="52">
+              <div class="split-handle" aria-hidden="true">
+                <svg viewbox="0 0 20 20" fill="none"><path d="M7 6l-4 4 4 4M13 6l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              </div>
+            </div>
+
+            <span class="stage-badge badge-left">ORIGINAL · MARKED</span>
+            <span class="stage-badge badge-right">CLEAN SAMPLE</span>
+
+            <!-- Floating 4x Optical Loupe -->
+            <div class="zoom-loupe" aria-hidden="true">
+              <div class="loupe-header">
+                <span>DETAIL LOUPE</span>
+                <span class="loupe-delta" id="loupe-alpha">SYNTHETIC SAMPLE</span>
+              </div>
+              <canvas id="loupe-canvas" width="240" height="128"></canvas>
+            </div>
+
+            <!-- Scene switcher floating bar -->
+            <div class="scene-switcher" role="group" aria-label="Switch preview scene">
+              <button class="scene-btn is-active" type="button" data-scene="alpine">Alpine Dusk</button>
+              <button class="scene-btn" type="button" data-scene="neon">Neon Tokyo</button>
+              </div>
+
+            <div class="stage-telemetry">
+              <div><small>PREVIEW</small><strong>WebGL / 2D</strong></div>
+              <div><small>RESOLUTION</small><strong id="stage-res">1200 × 675</strong></div>
+              <div><small>MODE</small><strong class="ok">Illustration</strong></div>
+              <div><small>UPLOAD</small><strong class="ok">0 KB</strong></div>
+            </div>
+          </div>
+
+          <!-- View 2: Cinematic Video Camera Pan + Optical-Flow Tracking -->
+          <div class="stage-viewport" data-stage="video" id="video-stage">
+            <canvas id="video-demo-canvas" width="960" height="580" aria-label="Animated video frame watermark tracking demonstration"></canvas>
+            <span class="bracket tl" aria-hidden="true"></span>
+            <span class="bracket tr" aria-hidden="true"></span>
+            <span class="bracket bl" aria-hidden="true"></span>
+            <span class="bracket br" aria-hidden="true"></span>
+            <span class="stage-badge badge-left">SIMULATED TRACKING</span>
+            <span class="stage-badge badge-right" id="video-frame-counter">FRAME 001 / 240</span>
+
+            <div class="filmstrip-bar">
+              <button class="vid-play-btn" id="vid-play-btn" type="button" aria-label="Pause or play video preview">❚❚</button>
+              <div class="filmstrip-track" id="filmstrip-track">
+                <div class="filmstrip-progress" id="filmstrip-progress"></div>
+                <div class="filmstrip-frames" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="stage-telemetry">
+              <div><small>DEMO</small><strong>Tracking</strong></div>
+              <div><small>BUDGET</small><strong>Up to 1 GB</strong></div>
+              <div><small>AUDIO</small><strong class="ok">Compatible</strong></div>
+              <div><small>FORMAT</small><strong class="ok">MP4</strong></div>
+            </div>
+          </div>
+
+          <!-- View 3: Lossless Metadata X-Ray Inspector -->
+          <div class="stage-viewport metadata-viewport is-visible" data-stage="metadata" id="metadata-stage">
+            <div class="meta-scan-beam" aria-hidden="true"></div>
+            <div class="meta-header-row">
+              <div>
+                <small class="mono">EXIF · GPS · CONTAINER INSPECTOR</small>
+                <strong>EXAMPLE.JPG · <span class="accent" id="meta-remaining">4 example fields</span></strong>
+              </div>
+              <button class="meta-clean-btn" id="meta-replay-btn" type="button">Replay Scrub ↻</button>
+            </div>
+            <ul class="meta-list" id="meta-list">
+              <li class="meta-item"><span class="meta-key">GPS Coordinates</span><span class="meta-val">Illustrative coordinate</span><span class="meta-state">SCRUBBING</span></li>
+              <li class="meta-item"><span class="meta-key">Camera &amp; Lens</span><span class="meta-val">Example camera &amp; lens</span><span class="meta-state">SCRUBBING</span></li>
+              <li class="meta-item"><span class="meta-key">DateTime Original</span><span class="meta-val">Example capture date</span><span class="meta-state">SCRUBBING</span></li>
+              <li class="meta-item"><span class="meta-key">Software Tag</span><span class="meta-val">Example software</span><span class="meta-state">SCRUBBING</span></li>
+              <li class="meta-item keep"><span class="meta-key">Orientation &amp; ICC</span><span class="meta-val">Display P3 · Upright</span><span class="meta-state">PRESERVED</span></li>
+            </ul>
+            <div class="stage-telemetry">
+              <div><small>METHOD</small><strong>Lossless Strip</strong></div>
+              <div><small>RE-ENCODE</small><strong class="ok">No</strong></div>
+              <div><small>FORMATS</small><strong>JPG/PNG/MP4</strong></div>
+              <div><small>UPLOAD</small><strong class="ok">0 KB</strong></div>
+            </div>
+          </div>
+
+          <div class="stage-footer-note">
+            <span id="stage-footer-hint">Illustrative sample only · Use the private editor for your own files</span>
+            <a href="https://clearlayer-studio.pages.dev/metadata-editor.html#file-desk" target="_blank" rel="noopener noreferrer" id="stage-direct-link">Launch real editor ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Endless Kinetic Marquee -->
+    <section class="marquee-wrap" aria-label="Supported formats and guarantees">
+      <div class="marquee-track">
+        <div class="marquee-group">
+          <span>PNG · JPG · WEBP</span><span class="sep">✦</span>
+          <span>MP4 · MOV · WEBM</span><span class="sep">✦</span>
+          <span>REVERSE-ALPHA ENGINE</span><span class="sep">✦</span>
+          <span>0 MEDIA BYTES UPLOADED</span><span class="sep">✦</span>
+          <span>UP TO 40 MP IMAGES</span><span class="sep">✦</span>
+          <span>1 GB DESKTOP VIDEO</span><span class="sep">✦</span>
+          <span>EXIF &amp; GPS CLEANUP</span><span class="sep">✦</span>
+          <span>NO SIGN-UP</span><span class="sep">✦</span>
+        </div>
+        <div class="marquee-group" aria-hidden="true">
+          <span>PNG · JPG · WEBP</span><span class="sep">✦</span>
+          <span>MP4 · MOV · WEBM</span><span class="sep">✦</span>
+          <span>REVERSE-ALPHA ENGINE</span><span class="sep">✦</span>
+          <span>0 MEDIA BYTES UPLOADED</span><span class="sep">✦</span>
+          <span>UP TO 40 MP IMAGES</span><span class="sep">✦</span>
+          <span>1 GB DESKTOP VIDEO</span><span class="sep">✦</span>
+          <span>EXIF &amp; GPS CLEANUP</span><span class="sep">✦</span>
+          <span>NO SIGN-UP</span><span class="sep">✦</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Animated Signal Pipeline -->
+    <section class="pipeline-section">
+      <div class="container">
+        <div class="pipeline-track" aria-hidden="true"><div class="pipeline-beam"></div></div>
+        <div class="pipeline-grid">
+          <article class="pipe-step tilt-card reveal" data-tilt-max="6" style="--delay: 0ms">
+            <span class="pipe-num">01</span>
+            <h3>Drop media locally</h3>
+            <p>Decoded inside browser RAM. Never touches a cloud bucket, CDN, or third-party API.</p>
+          </article>
+          <article class="pipe-step tilt-card reveal" data-tilt-max="6" style="--delay: 110ms">
+            <span class="pipe-num">02</span>
+            <h3>Auto-unblend &amp; track</h3>
+            <p>Split preview, corner zoom, manual alignment nudge, and moving-mark lock-on.</p>
+          </article>
+          <article class="pipe-step tilt-card reveal" data-tilt-max="6" style="--delay: 220ms">
+            <span class="pipe-num">03</span>
+            <h3>Export cleanly</h3>
+            <p>Original dimensions when not cropping. Lossless PNG or retained-audio MP4 output.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Studio Bento Grid for Tools (with live mini-animations!) -->
+    <section class="section" id="tools">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="kicker">How to use ClearLayer</span>
+          <h2>One studio. Three precision tools.</h2>
+          <p>Focused local utilities engineered for speed, privacy, and honest results.</p>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Wide Featured Bento Card: Image Remover -->
+          <article class="bento-card bento-wide spotlight-card tilt-card reveal" data-tilt-max="5">
+            <div class="bento-copy">
+              <div class="card-badge">Gemini &amp; Nano Banana</div>
+              <h3>Clean visible image watermarks</h3>
+              <p>Mathematical reverse-alpha estimation for compatible translucent corner sparkles in PNG, JPG, and WebP. Batch up to 2 photos at once with original dimensions preserved when not cropping.</p>
+              <a class="card-cta" href="https://clearlayer-studio.pages.dev/#image" target="_blank" rel="noopener noreferrer">Open image editor <span>→</span></a>
+            </div>
+            <div class="mini-visual mini-image" aria-hidden="true">
+              <img src="assets/alpine-dusk.webp" alt="" loading="lazy" decoding="async">
+              <div class="mini-wipe-layer"></div>
+              <span class="mini-wipe-bar"></span>
+              <span class="mini-tag">REVERSE-α</span>
+            </div>
+          </article>
+
+          <!-- Bento Card: Video Remover -->
+          <article class="bento-card spotlight-card tilt-card reveal" data-tilt-max="7" style="--delay: 90ms">
+            <div class="card-badge">Flow &amp; Veo</div>
+            <h3>Clean video watermarks</h3>
+            <p>Frame-by-frame browser processing for compatible MP4, MOV, and WebM clips with auto-tracking and retained single-track audio.</p>
+            <div class="mini-visual mini-video" aria-hidden="true">
+              <div class="wave-bars">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="mini-playhead"></div>
+              <span class="mini-tag">TRACKING DEMO</span>
+            </div>
+            <a class="card-cta" href="/video" target="_blank" rel="noopener">Open video remover <span>→</span></a>
+          </article>
+
+          <!-- Bento Card: Metadata Remover -->
+          <article class="bento-card spotlight-card tilt-card reveal" data-tilt-max="7" style="--delay: 160ms">
+            <div class="card-badge">EXIF &amp; GPS</div>
+            <h3>Strip private file metadata</h3>
+            <p>Clear recognized camera, location, and descriptive tags locally without re-encoding supported JPG, PNG, WebP, MP4, or MOV files.</p>
+            <div class="mini-visual mini-meta" aria-hidden="true">
+              <div class="mini-meta-row"><span>GPS</span><span class="pill-clean">STRIPPED</span></div>
+              <div class="mini-meta-row"><span>EXIF</span><span class="pill-clean">STRIPPED</span></div>
+              <div class="mini-meta-row"><span>ICC</span><span class="pill-keep">KEPT</span></div>
+            </div>
+            <a class="card-cta" href="/metadata" target="_blank" rel="noopener">Open metadata tool <span>→</span></a>
+          </article>
+
+          <!-- Wide Notice Card: Official Google Settings -->
+          <article class="bento-card bento-wide notice-bento spotlight-card reveal" style="--delay: 200ms">
+            <div class="notice-copy">
+              <span class="kicker">Google settings</span>
+              <h3>Can you turn off a Gemini or Flow watermark natively?</h3>
+              <p>Sometimes. Google offers visible-watermark controls for eligible accounts. In India, Gemini requires AI Ultra and Flow requires its Ultra 20x plan to turn the visible mark off. A prompt is not a substitute for the setting. Invisible SynthID remains separate.</p>
+            </div>
+            <div class="notice-links">
+              <a class="pill-link" href="https://support.google.com/gemini/answer/17405358?hl=en" target="_blank" rel="noopener">Gemini settings ↗</a>
+              <a class="pill-link" href="https://support.google.com/flow/answer/16353333?hl=en" target="_blank" rel="noopener">Flow watermark settings ↗</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Animated Performance Benchmark -->
+    <section class="section metrics-section">
+      <div class="container">
+        <div class="bench-layout">
+          <div class="bench-copy reveal">
+            <span class="kicker">Why ClearLayer?</span>
+            <h2>Built for fast, private local editing</h2>
+            <p>Two files per normal batch, or a dedicated single-video deep overlap repair. Device-adaptive video limits up to 1 GB / 10 minutes on suitable desktops. Reuse a completed result without re-encoding when settings are unchanged.</p>
+            <div class="bench-links">
+              <a href="/clearlayer-video-performance" target="_blank" rel="noopener">See benchmark &amp; architecture →</a>
+              <a href="/compare-local-watermark-metadata-removers" target="_blank" rel="noopener">Compare local tools →</a>
+            </div>
+          </div>
+
+          <div class="bench-visual spotlight-card reveal">
+            <div class="stats-quad">
+              <div class="stat-box">
+                <strong class="counter" data-target="0" data-suffix=" KB">0 KB</strong>
+                <span>Selected media uploaded</span>
+              </div>
+              <div class="stat-box">
+                <strong class="counter" data-target="40" data-suffix=" MP">0 MP</strong>
+                <span>Decoded image cap</span>
+              </div>
+              <div class="stat-box">
+                <strong class="counter" data-target="19" data-suffix="s">0s</strong>
+                <span>Two 5s 1080×1920 clips*</span>
+              </div>
+              <div class="stat-box">
+                <strong class="counter" data-target="1" data-suffix=" GB">0 GB</strong>
+                <span>Max desktop video budget</span>
+              </div>
+            </div>
+
+            <p class="bench-note">*19 seconds total in one desktop regression test of two 5-second synthetic clips; no visible watermark. Not a phone or competitor benchmark. Results vary.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Honest Limits & Safety Checks -->
+    <section class="section" id="limits">
+      <div class="container limits-grid">
+        <div class="limits-card spotlight-card reveal">
+          <span class="kicker">Compatibility &amp; privacy</span>
+          <h2>Limits, honestly</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Media</th><th>Visible correction</th><th>Crop</th><th>Metadata cleanup</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>JPEG, PNG, WebP</strong></td><td>Compatible sparkle</td><td><span class="tag-ok">Yes</span></td><td>Supported fields</td></tr>
+                <tr><td><strong>MP4, MOV</strong></td><td>Compatible marks &amp; codecs</td><td><span class="tag-ok">Yes</span></td><td>Container tags</td></tr>
+                <tr><td><strong>WebM</strong></td><td>Compatible marks &amp; codecs</td><td><span class="tag-ok">Yes</span></td><td><span class="tag-muted">Not supported</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="limits-note"><strong>Visible logo ≠ metadata ≠ SynthID.</strong> Correction uses reverse-alpha estimation for compatible visible marks — not generative inpainting. Invisible SynthID provenance remains outside this tool’s scope.</p>
+        </div>
+
+        <div class="checks-card spotlight-card reveal">
+          <span class="kicker">Before you export</span>
+          <h2>Four checks for a safe edit</h2>
+          <ol class="checks-list">
+            <li><span class="check-circle">✓</span><span>Use files you have permission to modify and share.</span></li>
+            <li><span class="check-circle">✓</span><span>Keep the original, including any required attribution or origin information.</span></li>
+            <li><span class="check-circle">✓</span><span>Compare at full size before sharing. Lossless PNG output does not guarantee exact pixel restoration.</span></li>
+            <li><span class="check-circle">✓</span><span>Follow the source provider’s terms and your platform’s AI disclosure rules.</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Practical Guides -->
+    <section class="section guides-section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="kicker">Practical guides</span>
+          <h2>Better exports and private files</h2>
+        </div>
+        <div class="guides-grid">
+          <a class="guide-card spotlight-card reveal" href="/video-export-troubleshooting" target="_blank" rel="noopener">
+            <h3>Video export slow or stuck at 95%?</h3>
+            <p>Troubleshoot browser-based MP4 exports, encoding memory, finalization, and audio retry steps.</p>
+            <span>Read guide →</span>
+          </a>
+          <a class="guide-card spotlight-card reveal" href="/remove-photo-location-metadata" target="_blank" rel="noopener">
+            <h3>Remove GPS location data from photos</h3>
+            <p>Check and strip camera, GPS, and EXIF metadata locally before sharing without re-encoding.</p>
+            <span>Read guide →</span>
+          </a>
+          <a class="guide-card spotlight-card reveal" href="/image-format-guide" target="_blank" rel="noopener">
+            <h3>PNG, JPG or WebP: which to export?</h3>
+            <p>Compare transparency, compression, quality, and original dimensions for edited images.</p>
+            <span>Read guide →</span>
+          </a>
+          <a class="guide-card spotlight-card reveal" href="gemini-nano-banana-watermark-guide">
+            <h3>Gemini &amp; Nano Banana image guide</h3>
+            <p>Use official settings when available, compare local overlays, and preserve AI disclosure.</p>
+            <span>Read guide →</span>
+          </a>
+          <a class="guide-card spotlight-card reveal" href="/google-flow-veo-video-guide" target="_blank" rel="noopener">
+            <h3>Google Flow &amp; Veo video workflow</h3>
+            <p>Practical local MP4, MOV, and WebM guide for frame previews, audio, and export checks.</p>
+            <span>Read guide →</span>
+          </a>
+          <a class="guide-card spotlight-card reveal" href="/batch-media-editing-guide" target="_blank" rel="noopener">
+            <h3>Batch edit without uploading files</h3>
+            <p>Manage two-file queues, ZIP exports, and separate metadata cleanup locally.</p>
+            <span>Read guide →</span>
+          </a>
+        <a class="guide-card spotlight-card reveal" href="/clearlayer-video-performance"><h3>Video export performance</h3><p>Measured results and device-aware limits.</p><span>Read guide →</span></a><a class="guide-card spotlight-card reveal" href="/compare-local-watermark-metadata-removers"><h3>Compare local tools</h3><p>Compare supported formats, batch limits and workflows.</p><span>Read guide →</span></a></div>
+      </div>
+    </section>
+
+    <!-- Smooth FAQ Accordion -->
+    <section class="section" id="faq">
+      <div class="container faq-container">
+        <div class="section-head reveal">
+          <span class="kicker">Common questions</span>
+          <h2>Questions people actually ask</h2>
+        </div>
+
+        <div class="faq-list reveal in-view"><details class="faq-native"><summary>Is this metadata remover free?</summary><p>Yes. No account or paid API is needed. Files are processed locally in the browser.</p></details>
+<details class="faq-native"><summary>Will removing EXIF change my photo quality?</summary><p>The separate metadata cleaner does not decode and re-encode supported image data. It preserves required orientation and color information.</p></details>
+<details class="faq-native"><summary>Can I remove GPS metadata?</summary><p>Recognized GPS fields in supported EXIF structures can be removed. Technical or unknown fields can remain, so review the result before publishing sensitive files.</p></details>
+<details class="faq-native"><summary>What happens to MP4 or MOV audio?</summary><p>The metadata tool edits recognized container fields without changing encoded video and audio packets. By contrast, the visible watermark tool re-encodes video.</p></details>
+<details class="faq-native"><summary>Can I clean multiple files at once?</summary><p>Yes. Add supported files within the device-specific batch safety limit, then download individually or as a ZIP.</p></details>
+<details class="faq-native"><summary>Do you support PDF or Office documents?</summary><p>No, this version focuses on JPEG, PNG, WebP, MP4 and MOV. It does not pretend to clean unsupported formats.</p></details>
+<details class="faq-native"><summary>Why does my report say no targeted metadata detected?</summary><p>There may be no supported removable fields. ClearLayer preserves the media rather than inventing changes.</p></details>
+<details class="faq-native"><summary>Can metadata removal hide that a file was AI-generated?</summary><p>No guarantee. Invisible provenance, visual characteristics and platform records may remain. Follow disclosure requirements.</p></details>
+<details class="faq-native"><summary>Can I inspect metadata before cleaning?</summary><p>Yes. Select files to see recognized metadata groups and technical information before pressing Remove metadata. The report does not expose private field values.</p></details><details class="faq-native"><summary>Does WebM metadata removal work?</summary><p>WebM is supported by the watermark editor only. The metadata cleaner currently supports JPEG, PNG, WebP, MP4 and MOV.</p></details><details class="faq-native"><summary>Do you store my files or use them to train AI?</summary><p>No project upload server or AI training endpoint processes your selected media. The editor works in your browser. Hosting requests and any voluntary support messages are different; read our <a href="./privacy">Privacy Policy</a></p></details>
+<details class="faq-native"><summary>Can I use the edited result commercially?</summary><p>Only if you have the necessary rights and the intended edit and publication comply with licenses, provider terms and applicable law. An altered file is not a certificate of ownership or permission. See our <a href="./terms-of-service">Terms of Service</a>.</p></details>
+<details class="faq-native"><summary>What if I find copyright infringement or a privacy issue?</summary><p>For hosted material, consult our <a href="./disclaimer">copyright reporting checklist</a>. For privacy enquiries and reproducible technical issues, see <a href="./contact">Contact &amp; support</a>. Do not share private files in public reports.</p></details>
+</div>
+      </div>
+    </section>
+  <section id="advertising-choices" class="container public-ad-choice" aria-label="Advertising choices" hidden><h2>Advertising preferences</h2><p>Help support ClearLayer with advertising. Monetag and its partners may use cookies or device identifiers. For more details, see the <a href="./privacy#section-5">Privacy Policy</a>. Your choice does not affect access to any editor.</p><div class="ref-actions"><button class="btn outline" type="button" id="cl-ads-allow">Allow advertising cookies</button><button class="btn outline" type="button" id="cl-ads-deny">Reject advertising cookies</button></div></section></main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="/"><span class="brand-text"><strong>ClearLayer<span class="accent">.</span></strong> <small>by Aditya</small></span></a>
+        <p>Useful media tools, without sending your files away. An independent project maintained by Aditya Agrawal.</p>
+        <div class="footer-btns">
+          <a class="ghost-btn" href="https://github.com/mradityaagrawal/gemini-veo-watermark-remover" target="_blank" rel="noopener">GitHub →</a>
+          <a class="ghost-btn" href="https://buymeacoffee.com/adityaagrawal04" target="_blank" rel="noopener">Buy me a coffee</a>
+        </div>
+      </div>
+      <div>
+        <h4>TOOLS</h4>
+        <a href="https://clearlayer-studio.pages.dev/#image" target="_blank" rel="noopener noreferrer">Image watermark remover</a>
+        <a href="/video" target="_blank" rel="noopener">Video watermark remover</a>
+        <a href="/metadata" target="_blank" rel="noopener">Metadata remover</a>
+      </div>
+      <div>
+        <h4>PROJECT</h4>
+        <a href="/about" target="_blank" rel="noopener">About Us</a>
+        <a href="/contact" target="_blank" rel="noopener">Contact</a>
+        <a href="#faq">Help &amp; FAQ</a>
+      </div>
+      <div>
+        <h4>LEGAL</h4>
+        <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>
+        <a href="/terms-of-service" target="_blank" rel="noopener">Terms of Service</a>
+        <a href="/disclaimer" target="_blank" rel="noopener">Disclaimer &amp; DMCA</a>
+      <a href="/LICENSE">Code licensing</a><a href="/LICENSE-MIT-LEGACY.md">Legacy MIT notice</a><a href="/THIRD-PARTY-NOTICES.md">Third-party notices</a><button id="cl-ads-reset" type="button" class="ad-privacy-link">Advertising privacy choices</button></div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 ClearLayer · New original code proprietary; legacy rights preserved</span>
+      <span>Independent project · Not affiliated with Google</span>
+    </div>
+  </footer>
+
+  <script type="module" src="./src/public-redesign.js"></script><script type="module" src="./src/public-ads.js?v=2"></script><script type="module" src="./src/public-navigation.js?v=2"></script></body>
+</html>

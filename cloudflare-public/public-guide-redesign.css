@@ -1,0 +1,11 @@
+
+.public-redesign-guide{background:var(--bg)!important;color:var(--text)!important}
+.public-redesign-guide .site-header{position:sticky;top:0}
+.public-redesign-guide .guide-article,.public-redesign-guide .policy-layout,.public-redesign-guide .policy-wrap{max-width:960px;margin-inline:auto}
+.public-redesign-guide .guide-article{padding:55px 24px 40px}
+.public-redesign-guide .guide-article h1{font-family:var(--font-display);font-size:clamp(42px,5vw,66px);font-weight:700;line-height:.98;text-transform:uppercase;color:var(--text)}
+.public-redesign-guide .guide-article p,.public-redesign-guide .guide-article li{color:var(--muted)}
+.public-redesign-guide .guide-table{border-radius:14px;overflow-x:auto;border:1px solid var(--border)}
+.public-redesign-guide .site-footer{color:var(--text)}
+.public-redesign-guide .tool-tab{text-decoration:none}
+.public-redesign-guide .ghost-btn{color:var(--text)}
