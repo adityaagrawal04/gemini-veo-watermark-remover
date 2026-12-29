@@ -34,9 +34,9 @@ test('all consent routes: refusal, cutoff, lookup failure, GPC and tab opt-out',
  const a=editorSetup({...guide,choice:'allow'});await a.ready;assert.equal(a.lookups(),0);assert.equal(a.appended.length,1);
 });
 test('180-day acceptance expiry; refusal retained',()=>{const s=editorSetup({choice:'allow'});assert.equal(readChoice(s.storage,T+181*86400000),null);saveChoice(s.storage,'deny',T);assert.equal(readChoice(s.storage,T+181*86400000),'deny')});
-test('guide CSP and markup support only isolated first-party panel',async()=>{
+test('retired guide pages do not mount an ad panel or run any script',async()=>{
  const {readFileSync}=await import('node:fs');
  for(const page of GUIDE_FILES){const html=readFileSync(new URL('../'+page,import.meta.url),'utf8');
- assert.match(html,/script-src 'self';/);assert.match(html,/frame-src 'self';/);assert.match(html,/id="cl-ad-panel"/);assert.doesNotMatch(html,/<script[^>]+src="https:/i);assert.match(html,/name="referrer" content="no-referrer"/);}
+ assert.match(html,/http-equiv="refresh" content="0; url=https:\/\/gemini-veo-watermark-remover\.pages\.dev\//);assert.doesNotMatch(html,/<script\b|<iframe\b|id="cl-ad-panel"/i);assert.match(html,/name="referrer" content="no-referrer"/);}
 });
 test('no provider insertion code in parent',async()=>{const {readFileSync}=await import('node:fs');const code=readFileSync(new URL('../src/metadata-guide-ads.js',import.meta.url),'utf8');assert.doesNotMatch(code,/createElement\(['"]script['"]\)/);});
