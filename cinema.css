@@ -223,5 +223,76 @@ body.watermark-page .ref-workbench .ref-heading h1{font-size:clamp(48px,6.05vw,8
   body.watermark-page main > .info-section[aria-label="ClearLayer performance and comparisons"]{contain-intrinsic-block-size:auto 364px}
   body.watermark-page main > .info-section[aria-label="ClearLayer guides"]{contain-intrinsic-block-size:auto 767px}
   body.watermark-page main > #faq{contain-intrinsic-block-size:auto 725px}
+  body .ref-topbar .nav-inner,
+  body .site-footer .footer-interior,
+  body .site-footer .footer-bottom { padding-inline: 12px; }
  }
+}
+
+/* =====================================================================
+   ClearLayer Motion & Complete Visual Design Layer (v3)
+   Scroll rail, ambient auras, WebGL hero shader, 3D tilt glare, polish
+   ===================================================================== */
+.cl-scroll-rail{position:fixed;top:0;left:0;right:0;height:2px;z-index:200;pointer-events:none;background:transparent}
+.cl-scroll-rail span{display:block;height:100%;width:0;background:linear-gradient(90deg,#e3272f,#ff7b54);box-shadow:0 0 12px rgba(255,77,90,.65)}
+
+.cl-aura{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:-1;opacity:.22;animation:clAuraDrift 16s ease-in-out infinite alternate}
+.cl-aura-a{width:480px;height:480px;top:-140px;right:-80px;background:radial-gradient(circle,#ff4d5a,transparent 70%)}
+.cl-aura-b{width:420px;height:420px;bottom:-120px;left:-100px;background:radial-gradient(circle,#38bdf8,transparent 70%);opacity:.12;animation-delay:-7s}
+body:not(.dark-theme) .cl-aura{opacity:.10}
+@keyframes clAuraDrift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-36px,30px) scale(1.1)}}
+
+/* WebGL Hero Shader Canvas */
+.ref-workbench .ref-heading{overflow:hidden;border-radius:14px 14px 0 0}
+.cl-hero-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;mix-blend-mode:screen}
+.ref-workbench .ref-heading > div{position:relative;z-index:1}
+
+/* Pulsing workspace status dot */
+.cinema-studio-bar span:first-child:before{animation:clPulseDot 2s infinite}
+@keyframes clPulseDot{0%{box-shadow:0 0 0 0 rgba(227,39,47,.7)}70%{box-shadow:0 0 0 8px rgba(227,39,47,0)}100%{box-shadow:0 0 0 0 rgba(227,39,47,0)}}
+
+/* Primary CTA shimmer + rounded studio framing */
+body .ref-workbench .ref-actions .desk-add,
+body.video-page .ref-workbench .ref-actions .desk-add,
+body.metadata-page .ref-workbench .ref-actions .desk-add,
+body.dark-theme .ref-workbench .ref-actions .desk-add{
+ position:relative;overflow:hidden;border-radius:8px;
+ background:linear-gradient(135deg,#e3272f,#b91c25)!important;
+ border-color:#ff656b!important;
+ box-shadow:0 10px 28px rgba(227,39,47,.32);
+ transition:transform .2s ease,box-shadow .2s ease
+}
+body .ref-workbench .ref-actions .desk-add:hover{transform:translateY(-1px);box-shadow:0 14px 34px rgba(227,39,47,.46)}
+.ref-workbench .ref-actions .ref-sample{border-radius:8px;backdrop-filter:blur(8px);transition:transform .2s ease,background .2s ease}
+.ref-workbench .ref-actions .ref-sample:hover{transform:translateY(-1px)}
+.ref-workbench .ref-drop-card.desk-card{border-radius:0}
+.ref-workbench.utility-hero .ref-steps{border-radius:0 0 14px 14px;overflow:hidden}
+.ref-workbench .cl-hero-trust{border-radius:8px;backdrop-filter:blur(10px)}
+
+/* Interactive 3D Tilt + Radial Specular Glare */
+.cl-tilt{position:relative;overflow:hidden;will-change:transform;transform-style:preserve-3d}
+.cl-tilt::after{
+ content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+ opacity:var(--cl-go,0);transition:opacity .26s ease;
+ background:radial-gradient(380px circle at var(--cl-gx,50%) var(--cl-gy,50%),rgba(255,255,255,.13),rgba(255,77,90,.06) 30%,transparent 60%)
+}
+body:not(.dark-theme) .cl-tilt::after{
+ background:radial-gradient(380px circle at var(--cl-gx,50%) var(--cl-gy,50%),rgba(255,255,255,.55),rgba(227,39,47,.05) 30%,transparent 60%)
+}
+
+/* Smooth scroll reveals */
+.cl-reveal{opacity:0;transform:translateY(16px);transition:opacity .55s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1)}
+.cl-reveal.cl-in-view{opacity:1;transform:translateY(0)}
+
+/* Elevated guide articles */
+body .guide-article{max-width:860px;padding:48px 24px 28px}
+body .guide-article .guide-table{border-radius:10px;background:var(--studio-panel);padding:4px 12px;border:1px solid var(--studio-line)}
+body .guide-article .cl-trust-banner{border-radius:8px}
+body .guide-article h1{letter-spacing:-.015em}
+body .setting-note{border-radius:12px;border-left:3px solid var(--signal)}
+
+@media(prefers-reduced-motion:reduce){
+ .cl-aura,.cinema-studio-bar span:first-child:before,.cl-hero-fx{animation:none!important;display:none!important}
+ .cl-reveal{opacity:1!important;transform:none!important;transition:none!important}
+ .cl-tilt{transform:none!important}
 }
