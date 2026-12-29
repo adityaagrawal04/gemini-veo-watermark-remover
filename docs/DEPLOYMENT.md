@@ -45,7 +45,7 @@ comparisons and simulated video/metadata demonstrations. Actual processing
 remains in the first-party editor modules. Advertising is confined to an
 opaque sandboxed frame on eligible public landing pages and guides. The
 editor contains no ad code; all file bytes stay on the user's device. The
-provider tag is the previously earning Monetag In-Page Push zone 12591321 (Multitag is not loaded). Real ad fill is not
+provider tag is the Monetag Multitag zone 328755 (standalone In-Page Push is not loaded). Popunder, push notification and other formats requiring permissions beyond the isolated frame may not work; there is no root service worker. Real ad fill is not
 guaranteed; synthetic tests stub the provider and never generate paid impressions.
 
 Run `npm test` and `node scripts/build-cloudflare-public.mjs` before promotion.
