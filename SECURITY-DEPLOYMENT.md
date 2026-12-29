@@ -39,7 +39,7 @@ The current deployment is not represented as having these HTTP headers.
 One Cloudflare Pages project serves all tools. The first-party public and
 editor documents enforce script-src 'self'; editor documents prohibit frames
 and have no advertising module. The public landing and guide pages may load
-the configured Monetag Multitag zone inside a sandboxed iframe; no allow-same-origin,
+the configured Monetag In-Page Push zone inside a sandboxed iframe; no allow-same-origin,
 top navigation, forms or downloads are granted. The ad-slot response also
 enforces CSP sandbox allow-scripts even if opened directly. Provider code
 cannot access the website origin, file inputs, media previews or storage.

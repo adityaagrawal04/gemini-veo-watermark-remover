@@ -37,14 +37,16 @@ for(const f of fs.readdirSync(dest).filter(x=>x.endsWith('.html'))){
  if(f==='privacy.html'){
   h=h.replace('the media editors open within this website in an isolated browser frame on a dedicated processing origin.','all media editors are served on this same website in ad-free processing documents.')
     .replace('A separate, restricted browser origin isolates the actual file-processing document.','Advertising scripts run exclusively in an opaque, sandboxed iframe on the information pages, not in the editing document.')
-    .replace('normal Monetag In-Page Push advertising','Monetag Multitag advertising')
+    .replace('normal Monetag In-Page Push advertising','Monetag In-Page Push advertising')
     .replace('The public advertising page and private workspace use different web origins.','The advertising frame is assigned an opaque origin by the browser; it cannot read the website or editor documents.')
-    .replace("Monetag's In-Page Push tag loads from nap5k.com on the public information pages only","Monetag's Multitag loads from quge5.com in isolated advertising frames on public information pages only");
+    .replace("Monetag's In-Page Push tag loads from nap5k.com on the public information pages only","Monetag's In-Page Push tag loads from nap5k.com in isolated advertising frames on public information pages only");
  }
 
  h=h.replace(/((?:\.\/|\/)?(?:guide-styles|tool-styles|styles|hero|optical|cinema|ad-panel|public-redesign|public-guide-redesign|workspace)\.css)(?:\?v=[\w-]+)?(?=["'])/g,(all,url)=>{
  const css=fs.readFileSync(path.join(dest,path.basename(url)));return url+'?v='+createHash('sha256').update(css).digest('hex').slice(0,12);
  });
+ // Fingerprint ad orchestration code to replace cached placement scripts on release.
+ h=h.replace(/(\.\/src\/(?:public-ads|ad-slot)\.js)(?:\?v=[\w-]+)?(?=["'])/g,(_,url)=>url+'?v='+createHash('sha256').update(fs.readFileSync(path.join(dest,url))).digest('hex').slice(0,12));
  if(/<input\b[^>]*type\s*=\s*["']?file\b|<script\b[^>]*src\s*=\s*["'][^"']*(?:app\.js|metadata-app\.js|metadata-guide-ads\.js|ad-panel\.js)/i.test(h))throw Error('Public page contains processing or legacy advertising script: '+f);
  fs.writeFileSync(target,h);
 }
