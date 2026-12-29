@@ -20,13 +20,15 @@ test('Cloudflare public build contains one public deployment contains discovery,
  for(const f of ['src/app.js','src/video.js','src/engine.js','src/metadata-app.js','src/metadata.js','src/deep-overlap.js','vendor/mediabunny.min.mjs'])assert.deepEqual(fs.readFileSync(new URL(f,root)),fs.readFileSync(new URL('dist-public/editor/'+f,root)),f);
  assert.equal(fs.existsSync(new URL('editor/src/ad-panel.js',output)),false);
  assert.equal(fs.existsSync(new URL('editor/src/embed-bridge.js',output)),false);
- const direct=read('dist-public/video.html'),workbench=read('dist-public/workbench/video.html');
- assert.match(direct,/data-direct-video-picker/);assert.match(direct,/CHOOSE VIDEO/);
- assert.match(direct,/src="\/workbench\/video.html"/);
- assert.doesNotMatch(direct,/<input\b[^>]*type\s*=\s*["']?file\b/i);
- assert.match(workbench,/embedded-video/);assert.match(workbench,/<input[^>]*type="file"/);
- assert.match(workbench,/noindex,nofollow/);
- assert.doesNotMatch(workbench,/public-ads|nap5k|quge5|ad-panel\.js|name="monetag"/);
+ for(const [mode,page,label] of [['video','video.html','CHOOSE VIDEO'],['image','index.html','CHOOSE IMAGE'],['metadata','metadata.html','CHOOSE FILES']]){
+  const direct=read('dist-public/'+page),workbench=read('dist-public/workbench/'+mode+'.html');
+  assert.ok(direct.includes('data-direct-'+mode+'-picker'));assert.ok(direct.includes(label));
+  assert.ok(direct.includes('src="/workbench/'+mode+'.html"'));
+  assert.doesNotMatch(direct,/<input\b[^>]*type\s*=\s*["']?file\b/i);
+  assert.match(workbench,/embedded-video/);assert.match(workbench,/<input[^>]*type="file"/);
+  assert.match(workbench,/noindex,nofollow/);
+  assert.doesNotMatch(workbench,/public-ads|nap5k|quge5|ad-panel\.js|name="monetag"/);
+ }
  assert.match(headers,/\/workbench\/\*[\s\S]*?X-Frame-Options: SAMEORIGIN[\s\S]*?frame-ancestors 'self'/);
  assert.doesNotMatch(sitemap,/workbench/);
  assert.match(read('dist-public/src/direct-video-picker.js'),/picker\.click\(\)/);
