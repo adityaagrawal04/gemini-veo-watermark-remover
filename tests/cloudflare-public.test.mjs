@@ -1,0 +1,18 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import {spawnSync} from 'node:child_process';
+const root=new URL('../',import.meta.url);const read=f=>fs.readFileSync(new URL(f,root),'utf8');
+test('Cloudflare public build contains discovery pages and distinct private editor links only',()=>{
+ const run=spawnSync(process.execPath,['scripts/build-cloudflare-public.mjs'],{cwd:root,encoding:'utf8'});assert.equal(run.status,0,run.stderr);
+ const output=new URL('dist-public/',root); const names=fs.readdirSync(output); const pages=names.filter(n=>n.endsWith('.html')&&!/^google[a-z0-9]+\.html$/i.test(n));
+ assert.equal(pages.length,16);
+ assert.deepEqual(fs.readdirSync(new URL('src/',output)).sort(),['appearance.js','public-ads.js','public-navigation.js']);
+ assert.equal(fs.existsSync(new URL('metadata-editor.html',output)),false);
+ assert.equal(fs.existsSync(new URL('vendor/mediabunny.min.mjs',output)),false);
+ const sitemap=read('dist-public/sitemap.xml');const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);assert.equal(new Set(urls).size,16);
+ for(const u of urls){let p=new URL(u);assert.equal(p.origin,'https://gemini-veo-watermark-remover.pages.dev');const page=p.pathname==='/'?'index.html':p.pathname.slice(1)+'.html';const h=read('dist-public/'+page);assert.match(h,/rel="canonical"/);assert.ok(h.includes(u),page);assert.doesNotMatch(h,/<input\b[^>]*type\s*=\s*["']?file\b/i);assert.doesNotMatch(h,/12564262|97490de06530a2ff6aca168a79031bf8|src\/metadata-guide-ads\.js|src\/app\.js/);assert.match(h,/\.css\?v=[0-9a-f]{12}/);for(const [,src] of h.matchAll(/<script\b[^>]*src="([^"]+)"/g)){assert.ok(src.startsWith('./src/'),src);assert.ok(fs.existsSync(new URL(src.split('?')[0],output)),src);}}
+ for(const [p,fragment] of [['index.html','#image'],['video.html','#video'],['metadata.html','metadata-editor.html']]) assert.ok(read('dist-public/'+p).includes('https://clearlayer-studio.pages.dev/'+fragment));
+ assert.match(read('dist-public/index.html'),/3519f5ee10b618d093e291fd713778c6/);
+ assert.match(read('dist-public/src/public-ads.js'),/12591321/);
+ assert.match(read('dist-public/src/public-ads.js'),/globalPrivacyControl/);assert.match(read('dist-public/src/public-ads.js'),/ads.*off/);assert.match(read('dist-public/src/public-ads.js'),/input\[type=file\]/);
+ assert.match(read('dist-public/_headers'),/X-Frame-Options: DENY/);assert.match(read('dist-public/_redirects'),/clearlayer-studio.pages.dev/);
+ assert.match(read('dist-public/cinema.css'),/#141821/);
+});

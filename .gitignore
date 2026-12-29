@@ -11,3 +11,5 @@ __pycache__/
 *.key
 *.sqlite
 *.db
+
+/dist-public/

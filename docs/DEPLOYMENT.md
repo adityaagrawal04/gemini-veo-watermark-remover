@@ -30,3 +30,8 @@ Search rankings and indexing are not guaranteed. Prefer original, accurate conte
 ## Security and hosting
 
 Do not publish private media, credentials or caches. See `SECURITY-DEPLOYMENT.md` for security controls. Cloudflare Pages supports response headers through a published `_headers` file, unlike GitHub Pages, but test headers carefully because scripts and browser-local media processing have CSP requirements.
+
+## Git-connected Cloudflare public site (production)
+Set the existing Pages project `gemini-veo-watermark-remover` (production branch `main`) to build with `node scripts/build-cloudflare-public.mjs` and publish the `dist-public` directory. Keep the root directory at the repository root. This keeps the public pages and Monetag zone 12591321 separate from the ad-free file-processing workspace at `clearlayer-studio.pages.dev`. Never point this project at the repo root or generic `dist` output.
+
+The public landing/guide/legal templates and public-only ad/navigation modules live in `cloudflare-public/`. Shared CSS, fonts, image assets, favicon and verification files are copied from the repository root; CSS references are fingerprinted with their content. Edit public page layout or copy in the public templates and shared theme in the root CSS. Run `node scripts/build-cloudflare-public.mjs` and `npm test` before promotion. No external ad impressions are needed to test this build.
