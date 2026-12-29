@@ -51,4 +51,4 @@ guaranteed; synthetic tests stub the provider and never generate paid impression
 Run `npm test` and `node scripts/build-cloudflare-public.mjs` before promotion.
 Verify image, MP4, ZIP and metadata downloads from the canonical public landing
 pages, plus response CSP, ad sandbox isolation and regional consent. Keep all
-16 public sitemap pages, and exclude editor and ad slot routes from indexing.
+18 public sitemap pages, and exclude editor and ad slot routes from indexing. The public build combines guide/policy CSS in one content-fingerprinted bundle; editor code and the opaque ad-slot policy are unchanged. The sitemap lists article-specific WebP images and the date of the meaningful December 29 content and schema update. Update lastmod only on substantial future changes.

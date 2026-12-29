@@ -15,9 +15,21 @@ const files=['styles.css','hero.css','optical.css','cinema.css','ad-panel.css','
 for(const f of fs.readdirSync(root))if(/^google[a-z0-9]+\.html$/i.test(f))files.push(f);
 for(const f of files){fs.mkdirSync(path.dirname(path.join(dest,f)),{recursive:true});fs.copyFileSync(path.join(root,f),path.join(dest,f));}
 fs.cpSync(path.join(root,'assets'),path.join(dest,'assets'),{recursive:true});
+// The article and policy pages originally blocked rendering on five/six CSS files.
+// Keep their cascade order and emit a single reusable, content-fingerprinted bundle.
+const guideStack=['styles.css','optical.css','cinema.css','ad-panel.css','public-redesign.css','public-guide-redesign.css'];
+const guideCss=guideStack.map(f=>fs.readFileSync(path.join(dest,f),'utf8')).join('\n');
+fs.writeFileSync(path.join(dest,'guide-styles.css'),guideCss);
+const guideCssHash=createHash('sha256').update(guideCss).digest('hex').slice(0,12);
+
 // Cache-bust from actual shared CSS bytes, including subsequent design-only commits.
 for(const f of fs.readdirSync(dest).filter(x=>x.endsWith('.html'))){
  const target=path.join(dest,f);let h=fs.readFileSync(target,'utf8');
+ if(h.includes('public-guide-redesign.css')){
+   let first=true;
+   h=h.replace(/<link rel="stylesheet" href="\.\/(?:styles|optical|cinema|ad-panel|public-redesign|public-guide-redesign)\.css(?:\?v=[\w-]+)?">/g,()=>{if(!first)return '';first=false;return '<link rel="stylesheet" href="./guide-styles.css?v='+guideCssHash+'">';});
+ }
+
  if(!['ad-slot.html','workspace.html'].includes(f)){
    h=h.replace(/<meta[^>]*http-equiv="Content-Security-Policy"[^>]*>/i,`<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://api.country.is; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">`);
  }
@@ -30,7 +42,7 @@ for(const f of fs.readdirSync(dest).filter(x=>x.endsWith('.html'))){
     .replace("Monetag's In-Page Push tag loads from nap5k.com on the public information pages only","Monetag's Multitag loads from quge5.com in isolated advertising frames on public information pages only");
  }
 
- h=h.replace(/((?:\.\/|\/)?(?:tool-styles|styles|hero|optical|cinema|ad-panel|public-redesign|public-guide-redesign|workspace)\.css)(?:\?v=[\w-]+)?(?=["'])/g,(all,url)=>{
+ h=h.replace(/((?:\.\/|\/)?(?:guide-styles|tool-styles|styles|hero|optical|cinema|ad-panel|public-redesign|public-guide-redesign|workspace)\.css)(?:\?v=[\w-]+)?(?=["'])/g,(all,url)=>{
  const css=fs.readFileSync(path.join(dest,path.basename(url)));return url+'?v='+createHash('sha256').update(css).digest('hex').slice(0,12);
  });
  if(/<input\b[^>]*type\s*=\s*["']?file\b|<script\b[^>]*src\s*=\s*["'][^"']*(?:app\.js|metadata-app\.js|metadata-guide-ads\.js|ad-panel\.js)/i.test(h))throw Error('Public page contains processing or legacy advertising script: '+f);
@@ -44,7 +56,7 @@ fs.mkdirSync(editor,{recursive:true});
 for(const item of ['assets','vendor','src','index.html','video.html','metadata-editor.html','tool-styles.css','styles.css','hero.css','optical.css','cinema.css','editor-redesign.css','favicon-96.png','favicon.ico','apple-touch-icon.png','LICENSE','LICENSE-MIT-LEGACY.md','THIRD-PARTY-NOTICES.md']){
  fs.cpSync(path.join(ed,item),path.join(editor,item),{recursive:true});
 }
-const info=['about','contact','privacy','terms-of-service','disclaimer','batch-media-editing-guide','clearlayer-video-performance','compare-local-watermark-metadata-removers','gemini-nano-banana-watermark-guide','google-flow-veo-video-guide','image-format-guide','remove-photo-location-metadata','video-export-troubleshooting'];
+const info=['about','contact','privacy','terms-of-service','disclaimer','guides','mobile-watermark-remover-guide','batch-media-editing-guide','clearlayer-video-performance','compare-local-watermark-metadata-removers','gemini-nano-banana-watermark-guide','google-flow-veo-video-guide','image-format-guide','remove-photo-location-metadata','video-export-troubleshooting'];
 for(const name of ['index.html','video.html','metadata-editor.html']){
  const f=path.join(editor,name);let h=fs.readFileSync(f,'utf8');
  h=h.replace(/href="\.\/metadata\.html(?:#file-desk)?"/g,'href="./metadata-editor.html#file-desk"');

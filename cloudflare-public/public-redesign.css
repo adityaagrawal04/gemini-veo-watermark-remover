@@ -704,3 +704,13 @@ html[data-theme="light"] .tilt-card::after {
 .site-footer .brand{white-space:normal}
 @media(max-width:760px){.brand .site-brand-wordmark{font-size:.95rem}.brand .site-brand-wordmark>span{font-size:.67rem}}
 @media(max-width:900px){.header-inner{flex-wrap:wrap;padding:10px 0}.tool-switcher{order:3;width:100%;justify-content:space-between}.tool-tab{flex:1;justify-content:center}}
+
+.workflow-answer{margin:24px auto;padding:20px 24px;border-top:1px solid var(--border);color:var(--muted)}
+.workflow-answer h2{font-size:1.3rem;color:var(--text);margin:0 0 10px}
+.workflow-answer p{max-width:820px;margin:8px 0;line-height:1.55}
+.workflow-answer a,.guide-library-link{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+
+.not-found-page{min-height:55vh;max-width:780px;padding-block:70px;color:var(--text)}
+.not-found-page h1{font-family:var(--font-display);font-size:clamp(40px,7vw,72px);line-height:1;letter-spacing:-.01em;margin:10px 0 18px}
+.not-found-page p{max-width:620px;color:var(--muted);line-height:1.6}
+.not-found-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
