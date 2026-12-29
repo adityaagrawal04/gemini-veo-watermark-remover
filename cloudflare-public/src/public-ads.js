@@ -1,4 +1,4 @@
-// Monetag In-Page Push, provider-issued script for zone 12591321.
+// Monetag Multitag, provider-issued script for zone 328755.
 // Public landing pages only. Provider code runs in an opaque sandbox, not the first-party document.
 const KEY='clearlayer.public-ad-consent.v1',OFF='clearlayer.ads.off',MAX=180*86400000;
 // Automatic India delivery stops when current consent configuration expires.
@@ -17,7 +17,7 @@ function load(){
  const rail=document.createElement('aside');rail.className='public-ad-rail';rail.hidden=false;rail.setAttribute('aria-label','Sponsored content');
  const label=document.createElement('div');label.className='public-ad-label';label.textContent='Sponsored content';
  const frame=document.createElement('iframe');frame.title='Sponsored content';frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('referrerpolicy','no-referrer');frame.setAttribute('allow',"camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'; clipboard-read 'none'; clipboard-write 'none'; usb 'none'");
- frame.src='/ad-slot.html?v=2#'+token;
+ frame.src='/ad-slot.html?v=3#'+token;
  rail.append(label,frame);
  const parent=choice?.parentElement||document.querySelector('main')||document.body;
  const anchor=parent.querySelector('.hero-grid')?.parentElement;

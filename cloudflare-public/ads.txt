@@ -1,2 +1,2 @@
-# Monetag In-Page Push (zone 12591321) on public information pages only.
+# Monetag Multitag (zone 328755) on public information pages only.
 # No authorized-seller records have been supplied by the network.

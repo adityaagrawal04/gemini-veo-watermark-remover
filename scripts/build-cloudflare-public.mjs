@@ -37,9 +37,7 @@ for(const f of fs.readdirSync(dest).filter(x=>x.endsWith('.html'))){
  if(f==='privacy.html'){
   h=h.replace('the media editors open within this website in an isolated browser frame on a dedicated processing origin.','all media editors are served on this same website in ad-free processing documents.')
     .replace('A separate, restricted browser origin isolates the actual file-processing document.','Advertising scripts run exclusively in an opaque, sandboxed iframe on the information pages, not in the editing document.')
-    .replace('normal Monetag In-Page Push advertising','Monetag In-Page Push advertising')
-    .replace('The public advertising page and private workspace use different web origins.','The advertising frame is assigned an opaque origin by the browser; it cannot read the website or editor documents.')
-    .replace("Monetag's In-Page Push tag loads from nap5k.com on the public information pages only","Monetag's In-Page Push tag loads from nap5k.com in isolated advertising frames on public information pages only");
+    .replace('The public advertising page and private workspace use different web origins.','The advertising frame is assigned an opaque origin by the browser; it cannot read the website or editor documents.');
  }
 
  h=h.replace(/((?:\.\/|\/)?(?:guide-styles|tool-styles|styles|hero|optical|cinema|ad-panel|public-redesign|public-guide-redesign|workspace)\.css)(?:\?v=[\w-]+)?(?=["'])/g,(all,url)=>{
@@ -67,7 +65,7 @@ for(const name of ['index.html','video.html','metadata-editor.html']){
  h=h.replaceAll('href="https://gemini-veo-watermark-remover.pages.dev/"','href="/"').replaceAll('/clearlayer-video-performance.html','/video-performance').replaceAll('/clearlayer-video-performance','/video-performance');
  h=h.replace(/(\.\/src\/(?:app|metadata-app|navigation)\.js)(?:\?v=[\w-]+)?(?=["'])/g,(_,url)=>url+'?v='+createHash('sha256').update(fs.readFileSync(path.join(editor,url))).digest('hex').slice(0,12));
 
- if(/<script[^>]*src="[^"]*(?:public-ads|nap5k|ad-panel|metadata-guide-ads)\.?(?:js)?|name="monetag"/i.test(h))throw Error('Ad script on editor '+name);
+ if(/<script[^>]*src="[^"]*(?:public-ads|nap5k|quge5|ad-panel|metadata-guide-ads)\.?(?:js)?|name="monetag"/i.test(h))throw Error('Ad script on editor '+name);
  fs.writeFileSync(f,h);
 }
 let headers=fs.readFileSync(path.join(dest,'_headers'),'utf8');
