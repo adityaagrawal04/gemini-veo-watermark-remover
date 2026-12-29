@@ -1,4 +1,4 @@
-// The public landing pages use normal links; media is edited on another origin.
+// The public landing pages use normal links; the editor opens on the same public domain in an isolated frame.
 if(location.pathname==='/'&&location.hash==='#video'){const u=new URL('/video',location.href);u.search=location.search;location.replace(u.href);}
 const t=document.querySelector('.mobile-menu'), n=document.getElementById('globalLinks');if(t&&n){t.onclick=()=>{const open=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',String(open));n.classList.toggle('menu-open',open);};n.addEventListener('click',()=>{t.setAttribute('aria-expanded','false');n.classList.remove('menu-open');});}const m=document.querySelector('.tools-menu');document.addEventListener('click',e=>{if(m?.open&&!m.contains(e.target))m.open=false;});m?.addEventListener('click',e=>{if(e.target.closest('a'))m.open=false;});
 // Honor the explicit no-ad diagnostic flag throughout navigation on this tab.

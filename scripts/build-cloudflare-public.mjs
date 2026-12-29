@@ -16,7 +16,7 @@ fs.cpSync(path.join(root,'assets'),path.join(dest,'assets'),{recursive:true});
 // Cache-bust from actual shared CSS bytes, including subsequent design-only commits.
 for(const f of fs.readdirSync(dest).filter(x=>x.endsWith('.html'))){
  const target=path.join(dest,f);let h=fs.readFileSync(target,'utf8');
- h=h.replace(/((?:\.\/|\/)?(?:tool-styles|styles|hero|optical|cinema|ad-panel|public-redesign|public-guide-redesign)\.css)(?:\?v=[\w-]+)?(?=["'])/g,(all,url)=>{
+ h=h.replace(/((?:\.\/|\/)?(?:tool-styles|styles|hero|optical|cinema|ad-panel|public-redesign|public-guide-redesign|workspace)\.css)(?:\?v=[\w-]+)?(?=["'])/g,(all,url)=>{
  const css=fs.readFileSync(path.join(dest,path.basename(url)));return url+'?v='+createHash('sha256').update(css).digest('hex').slice(0,12);
  });
  if(/<input\b[^>]*type\s*=\s*["']?file\b|<script\b[^>]*src\s*=\s*["'][^"']*(?:app\.js|metadata-app\.js|metadata-guide-ads\.js|ad-panel\.js)/i.test(h))throw Error('Public page contains processing or legacy advertising script: '+f);

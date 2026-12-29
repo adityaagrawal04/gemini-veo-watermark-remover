@@ -34,3 +34,16 @@ header and add the following:
   opt-out/GPC and metadata editing, and use provider-authorized testing only.
 
 The current deployment is not represented as having these HTTP headers.
+
+## Current Cloudflare production boundary
+The public landing pages and guides load the Monetag provider tag only under
+the configured consent and regional rules and do not contain media inputs.
+The same public hostname serves the ad-free `/workspace` shell with a restrictive
+CSP and an iframe sandbox allowing only scripts, its separate origin and
+downloads. The separate processor's response policy permits framing only by
+the exact production public origin; its scripts are first-party only. The
+shell validates the sender's origin and window for navigation/readiness events;
+the processing bridge never sends selected file information. This keeps the
+user on one public address without exposing the editing document to scripts on
+advertising pages. The private origin remains noindex, and the workspace shell
+is excluded from the sitemap.
