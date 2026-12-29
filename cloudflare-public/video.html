@@ -107,10 +107,10 @@
           <p class="hero-lead reveal in-view" id="hero-lead">Frame-by-frame local correction for compatible MP4, MOV and WebM clips. Review alignment and export MP4; compatible single-track audio retained.</p>
 
           <div class="hero-cta-row reveal in-view">
-            <a class="primary-cta magnetic" id="primary-launch-btn" href="/workspace?tool=video">
+            <a class="primary-cta magnetic" id="primary-launch-btn" href="/workspace?tool=video" data-direct-video-picker>
               <span class="cta-shimmer" aria-hidden="true"></span>
               <svg viewbox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5.5A1.5 1.5 0 014.5 4h3l1.5 1.8h6.5A1.5 1.5 0 0117 7.3v7.2a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 013 14.5v-9z" stroke="currentColor" stroke-width="1.6"></path></svg>
-              <span id="primary-launch-label">OPEN VIDEO EDITOR</span>
+              <span id="primary-launch-label">CHOOSE VIDEO</span>
               <span class="arrow">→</span>
             </a>
             <a class="secondary-cta" href="#tools">Explore tools</a>
@@ -124,7 +124,7 @@
             </div>
             <div>
               <strong>Zero-upload private workspace</strong>
-              <span id="workspace-note">Open the editor here on Gemini Veo Watermark Remover. Your media never leaves device memory.</span>
+              <span id="workspace-note">Choose a video directly here. Your media never leaves device memory.</span>
             </div>
           </div>
         </div>
@@ -239,12 +239,15 @@
 
           <div class="stage-footer-note">
             <span id="stage-footer-hint">Illustrative sample only · Use the private editor for your own files</span>
-            <a href="/workspace?tool=video" id="stage-direct-link">Launch editor →</a>
+            <a href="/workspace?tool=video" id="stage-direct-link" data-direct-video-picker>Choose video →</a>
           </div>
         </div>
       </div>
     </section>
 
+    <section id="direct-video-panel" class="container direct-video-panel" aria-label="Local video editor">
+      <iframe id="direct-video-frame" title="Private video editor" src="/workbench/video.html" loading="eager" referrerpolicy="no-referrer" allow="camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'; usb 'none'"></iframe>
+    </section>
     <!-- Endless Kinetic Marquee -->
     <section class="marquee-wrap" aria-label="Supported formats and guarantees">
       <div class="marquee-track">
@@ -543,5 +546,5 @@
     </div>
   </footer>
 
-  <script type="module" src="./src/public-redesign.js"></script><script type="module" src="./src/public-ads.js?v=2"></script><script type="module" src="./src/public-navigation.js?v=2"></script></body>
+  <script type="module" src="./src/public-redesign.js"></script><script type="module" src="./src/public-ads.js?v=2"></script><script type="module" src="./src/public-navigation.js?v=2"></script><script type="module" src="./src/direct-video-picker.js?v=1"></script></body>
 </html>

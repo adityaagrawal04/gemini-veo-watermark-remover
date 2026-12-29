@@ -73,5 +73,15 @@ for(const page of fs.readdirSync(dest).filter(f=>f.endsWith('.html')&&!['ad-slot
  const routes=page==='index.html'?['/','/index.html']:['/'+page,'/'+page.slice(0,-5)];
  for(const route of routes)headers+='\n'+route+'\n  X-Frame-Options: DENY\n  Content-Security-Policy: frame-ancestors \'none\'\n';
 }
+// A dedicated same-origin workbench may be framed only by this site. Keep all
+// /editor/* documents unframeable and leave opaque ad-slot restrictions intact.
+const workbench=path.join(dest,'workbench');fs.mkdirSync(workbench,{recursive:true});
+let embedded=fs.readFileSync(path.join(editor,'video.html'),'utf8');
+embedded=embedded.replace(/(href|src)="\.\//g,'$1="/editor/')
+ .replace('<body class="watermark-page video-page dark-theme">','<body class="watermark-page video-page dark-theme embedded-video">')
+ .replace('</head>','<link rel="stylesheet" href="/editor/embedded-video.css?v=1"></head>');
+fs.copyFileSync(path.join(root,'embedded-video.css'),path.join(editor,'embedded-video.css'));
+fs.writeFileSync(path.join(workbench,'video.html'),embedded);
+headers+="\n/workbench/*\n  X-Robots-Tag: noindex, nofollow\n  X-Frame-Options: SAMEORIGIN\n  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' https://api.github.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'self'\n";
 fs.writeFileSync(path.join(dest,'_headers'),headers);
 console.log('Cloudflare output: '+dest+' (one project; public pages, isolated ad slots and first-party local editor)');
