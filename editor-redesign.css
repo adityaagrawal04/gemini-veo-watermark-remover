@@ -39,3 +39,9 @@ body.dark-theme .ref-workbench .upload-zone{background:linear-gradient(125deg,#2
 body.dark-theme .ref-workbench .ref-drop-card.desk-card{border-radius:16px!important}
 body .nav.global-nav .nav-tool-tabs,body.dark-theme .nav.global-nav .nav-tool-tabs{border-radius:999px!important}
 body .nav.global-nav .nav-tool-tabs>a,body.dark-theme .nav.global-nav .nav-tool-tabs>a{border-radius:999px!important}
+
+/* Site identity matches the public wordmark. */
+body .ref-topbar .brand .site-brand-wordmark,body .site-footer .brand .site-brand-wordmark{display:inline-block;font-size:16px;line-height:1.05;letter-spacing:-.2px;font-weight:600}
+body .ref-topbar .brand .site-brand-wordmark>span,body .site-footer .brand .site-brand-wordmark>span{display:block;font-size:11px;line-height:1.22;letter-spacing:.05px}
+body .ref-topbar .brand-by{display:none}
+@media(max-width:460px){body .ref-topbar .brand .site-brand-wordmark{font-size:15px}body .ref-topbar .brand .site-brand-wordmark>span{font-size:10px}}

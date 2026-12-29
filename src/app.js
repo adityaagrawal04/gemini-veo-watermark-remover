@@ -120,7 +120,7 @@ async function addFiles(files){if(aborter)return;if(items.length>=queueLimit()){
  const slots=queueLimit()-items.length;const fresh=valid.slice(0,slots).map(file=>({file,name:file.name,kind:/^video\//.test(file.type)||/\.(mp4|webm|mov)$/i.test(file.name)?'video':'image'}));items.push(...fresh);await select(fresh[0]);if(valid.length>slots)status('Added '+slots+' file(s). Maximum two media files per batch.','warn');}
 function cleanItem(i){i.cachedOutput=null;pausePreview(i);i.removed=true;i.bitmap?.close();if(i.video){i.video.pause();i.video.onseeked=null;i.video.removeAttribute('src');i.video.load();}if(i.url)URL.revokeObjectURL(i.url);i.ready=false;}
 function clear(){$('batchResults').replaceChildren();$('batchResults').hidden=true;$('progressWrap').hidden=true;$('recoverExport').hidden=true;$('recoverExport').onclick=null;pausePreview(current);loadToken++;renderToken++;scanToken++;clearTimeout(timer);loading=false;for(const i of items)cleanItem(i);items=[];current=null;before.width=after.width=1;$('files').value='';$('canvasWrap').hidden=true;$('cropBox').hidden=true;$('empty').hidden=false;$('videoFrame').hidden=true;$('videoQualityWrap').hidden=true;$('qualityWrap').hidden=true;$('dimensions').textContent='No file selected';$('exportName').textContent='No media selected';$('workspaceFile').textContent='No file selected';$('workspaceDims').textContent='';$('exportDetails').textContent='Ready when you are.';$('match').textContent='Ready';status('Choose a file to begin.');queue();}
-function nameFor(item,mime){return item.name.replace(/\.[^.]+$/,'')+'-clearlayer.'+ext[mime];}
+function nameFor(item,mime){return item.name.replace(/\.[^.]+$/,'')+'-cleaned.'+ext[mime];}
 async function exportImage(item,mime,quality){
  await prepare(item);const c=document.createElement('canvas'),crop=isCrop(item)?getCrop(item):null;c.width=crop?.width||item.w;c.height=crop?.height||item.h;const ctx=c.getContext('2d',{willReadFrequently:true});if(crop)ctx.drawImage(item.bitmap,crop.x,crop.y,crop.width,crop.height,0,0,crop.width,crop.height);else{ctx.drawImage(item.bitmap,0,0);await processRegion(ctx,boxFor(item.base,item.w,item.h,item.settings));}
  const blob=await new Promise(r=>c.toBlob(r,mime,quality));if(!blob||blob.type!==mime)throw new Error('Browser cannot export this image format. Try PNG.');c.width=1;return blob;
@@ -244,7 +244,7 @@ async function batch(mode='zip'){
   }else{
    showProgress(.95,'Packaging two files');const zip=await zipFiles(outputs,aborter.signal);
    if(aborter.signal.aborted)throw new DOMException('Cancelled','AbortError');
-   download(zip,'clearlayer-media.zip');completeExport('Two-file ZIP ready.');
+   download(zip,'gemini-veo-media.zip');completeExport('Two-file ZIP ready.');
   }
  }catch(e){if(processing)offerRecovery(e,processing,outputMime(processing));exportFailure(e,true);}finally{busy(false);}
 }

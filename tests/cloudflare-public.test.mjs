@@ -23,6 +23,13 @@ test('Cloudflare public build contains one public deployment contains discovery,
  const allHtml=[...pages,...['editor/index.html','editor/video.html','editor/metadata-editor.html']];
  for(const p of allHtml)assert.doesNotMatch(read('dist-public/'+p),/clearlayer-studio\.pages\.dev/);
 
+ const brand='Gemini Veo Watermark Remover';
+ const allTitles=new Set();
+ for(const u of urls){const p=new URL(u);const name=p.pathname==='/'?'index.html':p.pathname.slice(1)+'.html';const h=read('dist-public/'+name);assert.doesNotMatch(h,/\bClearLayer\b/);assert.ok(h.includes('<meta property="og:site_name" content="'+brand+'">'));assert.ok(h.includes('rel="canonical" href="'+u+'"'));const title=h.match(/<title>(.*?)<\/title>/)?.[1];assert.ok(title&&!allTitles.has(title));allTitles.add(title);}
+ const json=[...read('dist-public/index.html').matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].map(x=>JSON.parse(x[1]));
+ assert.deepEqual(json.find(x=>x['@type']==='WebSite'),{'@context':'https://schema.org','@type':'WebSite',name:brand,url:'https://gemini-veo-watermark-remover.pages.dev/'});
+ assert.match(read('dist-public/_redirects'),/clearlayer-video-performance \/video-performance 301/);assert.ok(urls.includes('https://gemini-veo-watermark-remover.pages.dev/video-performance'));assert.equal(fs.existsSync(new URL('clearlayer-video-performance.html',output)),false);
+ for(const f of ['editor/index.html','editor/video.html','editor/metadata-editor.html','privacy.html','terms-of-service.html','disclaimer.html','about.html'])assert.doesNotMatch(read('dist-public/'+f),/\bClearLayer\b/);
  assert.match(read('dist-public/cinema.css'),/#141821/);
  for(const [f,mode] of [['index.html','image'],['video.html','video'],['metadata.html','metadata']]){const h=read('dist-public/'+f);assert.match(h,new RegExp('data-mode="'+mode+'"'));assert.match(h,/class="hero-grid"|class="container hero-grid"/);assert.match(h,/demo-canvas/);assert.match(h,/Illustrative sample only/);assert.doesNotMatch(h,/AVG ΔE|local-preview-input/);}
  assert.match(read('dist-public/src/public-redesign.js'),/getContext\('webgl'/);assert.match(read('dist-public/src/public-ads.js'),/location.hostname==='gemini-veo-watermark-remover.pages.dev'/);

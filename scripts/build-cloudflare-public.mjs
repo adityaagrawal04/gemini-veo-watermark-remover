@@ -10,6 +10,7 @@ const dest=path.join(root,'dist-public');
 const overlay=path.join(root,'cloudflare-public');
 fs.rmSync(dest,{recursive:true,force:true});fs.mkdirSync(dest);
 fs.cpSync(overlay,dest,{recursive:true});
+fs.renameSync(path.join(dest,'clearlayer-video-performance.html'),path.join(dest,'video-performance.html'));
 const files=['styles.css','hero.css','optical.css','cinema.css','ad-panel.css','tool-styles.css','favicon-96.png','favicon.ico','apple-touch-icon.png','LICENSE','LICENSE-MIT-LEGACY.md','THIRD-PARTY-NOTICES.md','SECURITY-DEPLOYMENT.md','.nojekyll','src/appearance.js','vendor/MEDIABUNNY-LICENSE.txt'];
 for(const f of fs.readdirSync(root))if(/^google[a-z0-9]+\.html$/i.test(f))files.push(f);
 for(const f of files){fs.mkdirSync(path.dirname(path.join(dest,f)),{recursive:true});fs.copyFileSync(path.join(root,f),path.join(dest,f));}
@@ -47,9 +48,11 @@ const info=['about','contact','privacy','terms-of-service','disclaimer','batch-m
 for(const name of ['index.html','video.html','metadata-editor.html']){
  const f=path.join(editor,name);let h=fs.readFileSync(f,'utf8');
  h=h.replace(/href="\.\/metadata\.html(?:#file-desk)?"/g,'href="./metadata-editor.html#file-desk"');
- h=h.replace(/href="\.\/"(?=[^>]*(?:aria-label="ClearLayer home"|class="brand"))/g,'href="/"');
- for(const guide of info)h=h.replaceAll('href="./'+guide+'.html"','href="/'+guide+'"');
- h=h.replaceAll('href="https://gemini-veo-watermark-remover.pages.dev/"','href="/"');
+ h=h.replace(/href="\.\/"(?=[^>]*(?:aria-label="Gemini Veo Watermark Remover home"|class="brand"))/g,'href="/"');
+ for(const guide of info)h=h.replaceAll('href="./'+guide+'.html"','href="/'+(guide==='clearlayer-video-performance'?'video-performance':guide)+'"');
+ h=h.replaceAll('href="https://gemini-veo-watermark-remover.pages.dev/"','href="/"').replaceAll('/clearlayer-video-performance.html','/video-performance').replaceAll('/clearlayer-video-performance','/video-performance');
+ h=h.replace(/(\.\/src\/(?:app|metadata-app|navigation)\.js)(?:\?v=[\w-]+)?(?=["'])/g,(_,url)=>url+'?v='+createHash('sha256').update(fs.readFileSync(path.join(editor,url))).digest('hex').slice(0,12));
+
  if(/<script[^>]*src="[^"]*(?:public-ads|nap5k|ad-panel|metadata-guide-ads)\.?(?:js)?|name="monetag"/i.test(h))throw Error('Ad script on editor '+name);
  fs.writeFileSync(f,h);
 }

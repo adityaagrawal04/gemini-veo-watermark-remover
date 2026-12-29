@@ -49,5 +49,5 @@ async function run(){
 $('metaFiles').onchange=e=>{add(e.target.files);e.target.value='';};$('metaFrontAdd').onclick=()=>$('metaFiles').click();
 for(const drop of [document.querySelector('.desk-card'),$('metaDrop')]){for(const type of ['dragenter','dragover'])drop.addEventListener(type,e=>{e.preventDefault();drop.classList.add('drag');});for(const type of ['dragleave','drop'])drop.addEventListener(type,e=>{e.preventDefault();drop.classList.remove('drag');});drop.addEventListener('drop',e=>add(e.dataTransfer.files));}
 $('metaClear').onclick=()=>{queue=[];results=[];$('metaResults').replaceChildren();refresh();status('Queue cleared. Choose files.');};$('metaRun').onclick=run;
-$('metaZip').onclick=async()=>{if(busy||results.length<2)return;busy=true;refresh();try{status('Packaging cleaned files…');download(await zipFiles(results),'clearlayer-metadata.zip');status('ZIP ready.');}catch(e){status(e.message,'error');}finally{busy=false;refresh();}};
+$('metaZip').onclick=async()=>{if(busy||results.length<2)return;busy=true;refresh();try{status('Packaging cleaned files…');download(await zipFiles(results),'gemini-veo-metadata.zip');status('ZIP ready.');}catch(e){status(e.message,'error');}finally{busy=false;refresh();}};
 refresh();initSponsor();

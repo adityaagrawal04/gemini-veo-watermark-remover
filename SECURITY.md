@@ -1,6 +1,6 @@
 # Security policy
 
-The current supported public website is release 74. ClearLayer is a browser-local media editor, not a confidentiality or forensic anonymity guarantee.
+The current supported public website is release 74. Gemini Veo Watermark Remover is a browser-local media editor, not a confidentiality or forensic anonymity guarantee.
 
 Report suspected vulnerabilities privately to the repository owner via GitHub private vulnerability reporting if enabled. Otherwise request a secure reporting channel. Do not include secrets, personal images or exploit details in public issues. Provide affected version, browser, and a minimal safe reproduction.
 

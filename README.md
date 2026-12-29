@@ -1,18 +1,18 @@
-# ClearLayer — Fast, Free Gemini, Nano Banana & Veo Watermark Remover Online
+# Gemini Veo Watermark Remover — Free Online Image & Video Tools
 
-**Built for speed, privacy and efficiency.** ClearLayer is a high-performance, free online watermark remover for compatible visible Gemini, Nano Banana and Google Flow/Veo image and video overlays, with an integrated EXIF and metadata cleaner. Preview and export directly in your browser — no media uploads, registration, installation or paid processing API.
+**Built for speed, privacy and efficiency.** Gemini Veo Watermark Remover is a high-performance, free online watermark remover for compatible visible Gemini, Nano Banana and Google Flow/Veo image and video overlays, with an integrated EXIF and metadata cleaner. Preview and export directly in your browser — no media uploads, registration, installation or paid processing API.
 
 <div align="center">
 
-### [▶ Open ClearLayer — Official website](https://gemini-veo-watermark-remover.pages.dev/)
+### [▶ Open Gemini Veo Watermark Remover — Official website](https://gemini-veo-watermark-remover.pages.dev/)
 
 [Image watermark remover](https://gemini-veo-watermark-remover.pages.dev/#image) · [Veo video watermark remover](https://gemini-veo-watermark-remover.pages.dev/video.html) · [EXIF & metadata remover](https://gemini-veo-watermark-remover.pages.dev/metadata.html)
 
-[![ClearLayer website](https://img.shields.io/badge/Website-Open%20ClearLayer-2454df?style=for-the-badge)](https://gemini-veo-watermark-remover.pages.dev/)
+[![Gemini Veo Watermark Remover website](https://img.shields.io/badge/Website-Open%20Gemini%20Veo%20Watermark%20Remover-2454df?style=for-the-badge)](https://gemini-veo-watermark-remover.pages.dev/)
 
 ![Local processing](https://img.shields.io/badge/Media%20processing-100%25%20local-16803c?style=flat-square) ![Price](https://img.shields.io/badge/Price-Free-16803c?style=flat-square) ![Media upload](https://img.shields.io/badge/Media%20uploads-None-2563eb?style=flat-square) ![Video](https://img.shields.io/badge/Video%20input-Up%20to%201%20GB-2563eb?style=flat-square)
 
-[![ClearLayer's actual web interface showing image, video and metadata tool navigation, upload area and local processing notice](docs/home-preview.jpg)](https://gemini-veo-watermark-remover.pages.dev/)
+[![Gemini Veo Watermark Remover's actual web interface showing image, video and metadata navigation, interactive sample and local processing notice](docs/home-preview.jpg)](https://gemini-veo-watermark-remover.pages.dev/)
 
 </div>
 
@@ -34,7 +34,7 @@
 | Two 1080 × 1920 clips, 10 seconds total, 30 fps | **~19 seconds** | 150 frames and AAC audio per clip |
 | 720 × 1280 clip, 10 seconds, 24 fps, Deep overlap repair | **17 seconds** | All 240 frames and identical encoded AAC audio |
 
-These are existing controlled project benchmarks, not independent competitor rankings. Actual performance depends on hardware, browser, codec, clip complexity and settings. [Read the benchmark methodology](https://gemini-veo-watermark-remover.pages.dev/clearlayer-video-performance.html).
+These are existing controlled project benchmarks, not independent competitor rankings. Actual performance depends on hardware, browser, codec, clip complexity and settings. [Read the benchmark methodology](https://gemini-veo-watermark-remover.pages.dev/video-performance).
 
 ## Start editing online
 
@@ -46,29 +46,29 @@ No terminal, installation, registration or paid generation API is required to us
 | Google Flow & Veo video watermark remover | Preview a video frame, adjust alignment and render a compatible MP4 with frame-by-frame visible overlay correction. | [Remove video watermark](https://gemini-veo-watermark-remover.pages.dev/video.html) |
 | Photo & video metadata remover | Inspect and remove recognized EXIF, GPS, XMP, IPTC and compatible container metadata without re-encoding the encoded media. | [Remove metadata](https://gemini-veo-watermark-remover.pages.dev/metadata.html) |
 
-### How to use ClearLayer
+### How to use Gemini Veo Watermark Remover
 
 1. Open the relevant free online tool above and choose **Try sample** or select media you are authorized to edit.
 2. Check the before/after preview and make any needed adjustments. For metadata, use the private editor to inspect detected fields.
 3. Review the result and download a new file. The original file stays unchanged.
 
-## See ClearLayer in action
+## See Gemini Veo Watermark Remover in action
 
 ### Gemini and Nano Banana image watermark remover
 
-[![ClearLayer image editor showing a real before-and-after comparison, correction controls and export panel](docs/editor-preview.jpg)](https://gemini-veo-watermark-remover.pages.dev/#image)
+[![Gemini Veo Watermark Remover image editor showing a real before-and-after comparison, correction controls and export panel](docs/editor-preview.jpg)](https://gemini-veo-watermark-remover.pages.dev/#image)
 
 The browser-based image editor uses an inverse alpha estimate for compatible translucent overlays. Zoomed corner previews help identify alignment and check the result at useful detail. You can also choose edge cropping when that better suits the authorized edit.
 
 ### Google Flow and Veo video watermark remover
 
-[![ClearLayer's video editor showing frame preview, watermark correction and video export controls](docs/video-preview.jpg)](https://gemini-veo-watermark-remover.pages.dev/video.html)
+[![Gemini Veo Watermark Remover's video editor showing frame preview, watermark correction and video export controls](docs/video-preview.jpg)](https://gemini-veo-watermark-remover.pages.dev/video.html)
 
 Compatible video clips can be decoded locally, previewed along the timeline and exported as MP4. Clip-wide calibration follows compatible stable or moving overlays, with individual frame checks and an optional **Deep overlap repair** mode for stubborn double marks. Deep repair processes one original video at a time; standard mode supports two queued videos. Video is re-encoded; source codec, compression and audio-track compatibility affect the result.
 
 ### EXIF, GPS and video metadata remover
 
-[![ClearLayer private metadata inspector showing detected fields, preserved information, cleaned files and ZIP download](docs/metadata-preview.jpg)](https://gemini-veo-watermark-remover.pages.dev/metadata.html)
+[![Gemini Veo Watermark Remover private metadata inspector showing detected fields, preserved information, cleaned files and ZIP download](docs/metadata-preview.jpg)](https://gemini-veo-watermark-remover.pages.dev/metadata.html)
 
 The metadata cleaner provides an inspection report and removes recognized personal or descriptive tags from supported photos and videos. Required orientation, color information and playback data are preserved where the parser supports them. Technical or unknown tags may remain.
 
@@ -96,7 +96,7 @@ For watermark editing, image file-size limits depend on device memory (up to 768
 
 ## Performance engineering and video quality
 
-ClearLayer is engineered to reduce unnecessary work: local processing eliminates the media upload stage, targeted reads reduce unnecessary overlay analysis, and cached exports avoid repeating identical renders. The following project test results document performance and output integrity.
+Gemini Veo Watermark Remover is engineered to reduce unnecessary work: local processing eliminates the media upload stage, targeted reads reduce unnecessary overlay analysis, and cached exports avoid repeating identical renders. The following project test results document performance and output integrity.
 
 | Controlled test | Observed result |
 | --- | --- |
@@ -104,7 +104,7 @@ ClearLayer is engineered to reduce unnecessary work: local processing eliminates
 | Real 10-second 720 × 1280 clip, 24 fps, Deep overlap repair | 17 seconds in a desktop browser; all 240 frames and identical encoded AAC audio |
 | Automated regression suite | The deployed regression suite covers stable overlay calibration, mid-clip double marks, unmarked-frame protection, large MP4 metadata, consent isolation and release integrity |
 
-Read the [performance benchmark and methodology](https://gemini-veo-watermark-remover.pages.dev/clearlayer-video-performance.html) and [comparison of local watermark and metadata tools](https://gemini-veo-watermark-remover.pages.dev/compare-local-watermark-metadata-removers.html). Actual speed depends on hardware, source video, codec and export settings.
+Read the [performance benchmark and methodology](https://gemini-veo-watermark-remover.pages.dev/video-performance) and [comparison of local watermark and metadata tools](https://gemini-veo-watermark-remover.pages.dev/compare-local-watermark-metadata-removers.html). Actual speed depends on hardware, source video, codec and export settings.
 
 ### Still seeing a second sparkle in a video?
 
@@ -112,15 +112,15 @@ Open the original clip in the [video watermark remover](https://gemini-veo-water
 
 ## How the watermark correction works
 
-For a compatible translucent overlay, ClearLayer uses an inverse alpha-compositing estimate rather than generative inpainting. This preserves the original frame geometry in overlay mode, but the estimate depends on opacity, geometry, compression and alignment. For supported metadata editing, the utility changes recognized metadata structures instead of re-encoding the media.
+For a compatible translucent overlay, Gemini Veo Watermark Remover uses an inverse alpha-compositing estimate rather than generative inpainting. This preserves the original frame geometry in overlay mode, but the estimate depends on opacity, geometry, compression and alignment. For supported metadata editing, the utility changes recognized metadata structures instead of re-encoding the media.
 
 Read the [technical architecture](docs/ARCHITECTURE.md) for implementation details.
 
 ## Frequently asked questions
 
-**Is ClearLayer free to use online?** Yes, the website does not require a subscription or sign-up to use the editors.
+**Is Gemini Veo Watermark Remover free to use online?** Yes, the website does not require a subscription or sign-up to use the editors.
 
-**Does it remove every logo or an invisible SynthID watermark?** No. ClearLayer is designed for compatible visible overlay patterns and does not target invisible AI provenance.
+**Does it remove every logo or an invisible SynthID watermark?** No. Gemini Veo Watermark Remover is designed for compatible visible overlay patterns and does not target invisible AI provenance.
 
 **Will video retain its audio?** Compatible single-track audio can be retained in the local MP4 export; unsupported track combinations may prevent export.
 
@@ -138,15 +138,15 @@ Read the [technical architecture](docs/ARCHITECTURE.md) for implementation detai
 
 ## Website, privacy and support
 
-[Official ClearLayer website](https://gemini-veo-watermark-remover.pages.dev/) · [Live tools](https://gemini-veo-watermark-remover.pages.dev/) · [About the project](https://gemini-veo-watermark-remover.pages.dev/about.html) · [Contact & support](https://gemini-veo-watermark-remover.pages.dev/contact.html)
+[Official Gemini Veo Watermark Remover website](https://gemini-veo-watermark-remover.pages.dev/) · [Live tools](https://gemini-veo-watermark-remover.pages.dev/) · [About the project](https://gemini-veo-watermark-remover.pages.dev/about.html) · [Contact & support](https://gemini-veo-watermark-remover.pages.dev/contact.html)
 
 [Privacy Policy](https://gemini-veo-watermark-remover.pages.dev/privacy.html) · [Terms of Service](https://gemini-veo-watermark-remover.pages.dev/terms-of-service.html) · [Disclaimer & DMCA](https://gemini-veo-watermark-remover.pages.dev/disclaimer.html)
 
-[Report a reproducible issue](https://github.com/adityaagrawal04/gemini-veo-watermark-remover/issues) · [Support ClearLayer](https://buymeacoffee.com/adityaagrawal04)
+[Report a reproducible issue](https://github.com/adityaagrawal04/gemini-veo-watermark-remover/issues) · [Support Gemini Veo Watermark Remover](https://buymeacoffee.com/adityaagrawal04)
 
 ## Project documentation
 
-For developers and reviewers, see the [architecture](docs/ARCHITECTURE.md), [deployment and SEO guide](docs/DEPLOYMENT.md), [test report](TEST-REPORT.md), [changelog](CHANGELOG.md) and [security policy](SECURITY.md). The website is the recommended way to use ClearLayer. The official public website is **[gemini-veo-watermark-remover.pages.dev](https://gemini-veo-watermark-remover.pages.dev/)**, hosted on Cloudflare Pages. The `main` branch contains the source and tests. The legacy `gh-pages` branch and GitHub Pages URL are not the official website and should not be used for canonical links. The screenshots above are historical interface captures; see the live website for the current design.
+For developers and reviewers, see the [architecture](docs/ARCHITECTURE.md), [deployment and SEO guide](docs/DEPLOYMENT.md), [test report](TEST-REPORT.md), [changelog](CHANGELOG.md) and [security policy](SECURITY.md). The website is the recommended way to use Gemini Veo Watermark Remover. The official public website is **[gemini-veo-watermark-remover.pages.dev](https://gemini-veo-watermark-remover.pages.dev/)**, hosted on Cloudflare Pages. The `main` branch contains the source and tests. The legacy `gh-pages` branch and GitHub Pages URL are not the official website and should not be used for canonical links. The screenshots above show the current interface; see the live website to use the tools.
 
 ## Third-party credits
 
