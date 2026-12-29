@@ -721,3 +721,8 @@ html[data-theme="light"] .tilt-card::after {
 .direct-video-panel.is-open{position:relative;inset:auto;height:auto;overflow:visible;visibility:visible;pointer-events:auto;margin:28px auto;scroll-margin-top:100px}
 .direct-video-panel iframe{width:100%;height:570px;display:block;border:0;border-radius:16px;background:#141821}
 [data-direct-video-picker][aria-disabled="true"],[data-direct-image-picker][aria-disabled="true"],[data-direct-metadata-picker][aria-disabled="true"]{opacity:.7;cursor:wait;pointer-events:none}
+
+.sponsor-offer{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:14px 0;padding:10px 14px;border:1px solid rgba(120,130,150,.3);border-radius:10px;background:transparent;font:13px/1.4 system-ui,sans-serif}
+.sponsor-offer span{opacity:.8}
+.sponsor-offer a{display:inline-flex;align-items:center;min-height:38px;padding:7px 14px;border:1px solid currentColor;border-radius:7px;color:inherit;font-weight:600;text-decoration:none}
+.sponsor-offer a:hover,.sponsor-offer a:focus-visible{outline:2px solid currentColor;outline-offset:2px}

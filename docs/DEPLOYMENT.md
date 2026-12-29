@@ -46,7 +46,7 @@ remains in the first-party editor modules. Advertising is confined to an
 opaque sandboxed frame on eligible public landing pages and guides. The
 editor contains no ad code; all file bytes stay on the user's device. The
 provider tag is the Monetag Multitag zone 328755 (standalone In-Page Push is not loaded). Popunder, push notification and other formats requiring permissions beyond the isolated frame may not work; there is no root service worker. Real ad fill is not
-guaranteed; synthetic tests stub the provider and never generate paid impressions.
+guaranteed; synthetic tests stub the provider and never generate paid impressions. The separate Monetag Direct Link 12600385 appears as a labeled sponsored offer on eligible pages and opens a new tab only when explicitly chosen. It requires no provider code in the editor, no service worker, and no media information.
 
 Run `npm test` and `node scripts/build-cloudflare-public.mjs` before promotion.
 Verify image, MP4, ZIP and metadata downloads from the canonical public landing

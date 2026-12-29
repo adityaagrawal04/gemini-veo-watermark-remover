@@ -31,3 +31,8 @@
 .guide-library-card span{font-size:.83rem;color:var(--accent);font-weight:600}
 .guide-library-card:hover,.guide-library-card:focus-visible{border-color:var(--accent)}
 @media(max-width:640px){.guide-library-grid{grid-template-columns:1fr}.guide-evidence{margin:16px 0}.guide-evidence figcaption{padding:8px 12px}}
+
+.sponsor-offer{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:14px 0;padding:10px 14px;border:1px solid rgba(120,130,150,.3);border-radius:10px;background:transparent;font:13px/1.4 system-ui,sans-serif}
+.sponsor-offer span{opacity:.8}
+.sponsor-offer a{display:inline-flex;align-items:center;min-height:38px;padding:7px 14px;border:1px solid currentColor;border-radius:7px;color:inherit;font-weight:600;text-decoration:none}
+.sponsor-offer a:hover,.sponsor-offer a:focus-visible{outline:2px solid currentColor;outline-offset:2px}

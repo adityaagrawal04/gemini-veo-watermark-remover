@@ -15,13 +15,19 @@ test('Cloudflare public build contains one public deployment contains discovery,
  assert.match(read('dist-public/ad-slot.html'),/content="328755"/);
  assert.doesNotMatch(read('dist-public/src/ad-slot.js'),/12591321|nap5k/);
  assert.match(read('dist-public/privacy.html'),/Multitag loads from quge5.com/);
+ const publicAds=read('dist-public/src/public-ads.js');
+ assert.match(publicAds,/https:\/\/uplcm\.com\/4\/12600385/);
+ assert.match(publicAds,/link.target='_blank'/);assert.match(publicAds,/sponsored nofollow noopener noreferrer/);
+ assert.match(publicAds,/link.referrerPolicy='no-referrer'/);assert.match(publicAds,/Open sponsored offer in a new tab/);
+ assert.doesNotMatch(publicAds,/window\.open|link\.click\(/);
+ assert.match(read('dist-public/privacy.html'),/only when you choose that link/);
  assert.match(read('dist-public/src/public-ads.js'),/ad-slot.html\?v=3#/);
  assert.match(read('dist-public/index.html'),/public-ads.js\?v=[0-9a-f]{12}/);
  assert.match(read('dist-public/src/public-ads.js'),/globalPrivacyControl/);assert.match(read('dist-public/src/public-ads.js'),/ads.*off/);assert.match(read('dist-public/src/public-ads.js'),/input\[type=file\]/);
  assert.match(read('dist-public/_headers'),/X-Frame-Options: DENY/);assert.match(read('dist-public/_redirects'),/\/editor\/metadata-editor/);assert.doesNotMatch(read('dist-public/_redirects'),/https:\/\//);
  const headers=read('dist-public/_headers');assert.match(headers,/sandbox allow-scripts; frame-ancestors 'self'/);assert.match(headers,/worker-src 'none'/);assert.equal(fs.existsSync(new URL('sw.js',output)),false);assert.match(headers,/\/editor\/\*[\s\S]*?frame-src 'none'/);
  assert.match(read('dist-public/index.html'),/script-src 'self';/);assert.doesNotMatch(read('dist-public/index.html'),/script-src 'self' https:/);
- for(const p of ['index.html','video.html','metadata-editor.html']){const h=read('dist-public/editor/'+p);assert.match(h,/<input[^>]*type="file"/);assert.match(h,/frame-src 'none'/);assert.match(h,/noindex,nofollow/);assert.doesNotMatch(h,/embed-bridge|public-ads|nap5k|quge5|ad-panel\.js|name="monetag"/);}
+ for(const p of ['index.html','video.html','metadata-editor.html']){const h=read('dist-public/editor/'+p);assert.match(h,/<input[^>]*type="file"/);assert.match(h,/frame-src 'none'/);assert.match(h,/noindex,nofollow/);assert.doesNotMatch(h,/embed-bridge|public-ads|nap5k|quge5|uplcm|ad-panel\.js|name="monetag"/);}
  for(const f of ['src/app.js','src/video.js','src/engine.js','src/metadata-app.js','src/metadata.js','src/deep-overlap.js','vendor/mediabunny.min.mjs'])assert.deepEqual(fs.readFileSync(new URL(f,root)),fs.readFileSync(new URL('dist-public/editor/'+f,root)),f);
  assert.equal(fs.existsSync(new URL('editor/src/ad-panel.js',output)),false);
  assert.equal(fs.existsSync(new URL('editor/src/embed-bridge.js',output)),false);
@@ -32,7 +38,7 @@ test('Cloudflare public build contains one public deployment contains discovery,
   assert.doesNotMatch(direct,/<input\b[^>]*type\s*=\s*["']?file\b/i);
   assert.match(workbench,/embedded-video/);assert.match(workbench,/<input[^>]*type="file"/);
   assert.match(workbench,/noindex,nofollow/);
-  assert.doesNotMatch(workbench,/public-ads|nap5k|quge5|ad-panel\.js|name="monetag"/);
+  assert.doesNotMatch(workbench,/public-ads|nap5k|quge5|uplcm|ad-panel\.js|name="monetag"/);
  }
  assert.match(headers,/\/workbench\/\*[\s\S]*?X-Frame-Options: SAMEORIGIN[\s\S]*?frame-ancestors 'self'/);
  assert.doesNotMatch(sitemap,/workbench/);

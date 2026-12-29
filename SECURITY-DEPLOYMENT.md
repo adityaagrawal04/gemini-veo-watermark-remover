@@ -44,7 +44,7 @@ top navigation, popup, forms or downloads are granted. Root-level service worker
 enforces CSP sandbox allow-scripts even if opened directly. Provider code
 cannot access the website origin, file inputs, media previews or storage.
 The processing documents are noindex and excluded from the public sitemap.
-Actual ad fill and provider compatibility remain to be observed.
+The labeled Direct Link is an external anchor with sponsored, nofollow, noopener and noreferrer attributes. It opens only on a visitor click and is never wired to file selection or export. It shares no media or filenames. Actual ad fill and provider compatibility remain to be observed.
 
 The direct video picker uses a dedicated ad-free same-origin workbench under
 /workbench/. Only this route allows same-origin framing. All /editor/* documents

@@ -7,12 +7,30 @@ const choice=document.getElementById('advertising-choices'),allow=document.getEl
 let off=new URL(location.href).searchParams.get('ads')==='off';try{if(off)sessionStorage.setItem(OFF,'1');else off=sessionStorage.getItem(OFF)==='1';}catch{}
 const gpc=navigator.globalPrivacyControl===true;let loaded=false;
 const production=location.hostname==='gemini-veo-watermark-remover.pages.dev';
+// Provider-issued Direct Link. This is a normal, explicitly sponsored external link, not executable ad code.
+const SPONSOR_URL='https://uplcm.com/4/12600385';
 function preference(){let raw=null;try{raw=localStorage.getItem(KEY);}catch{}if(!raw)try{raw=sessionStorage.getItem(KEY);}catch{}try{const p=JSON.parse(raw||'null');return p?.decision==='reject'?'reject':p?.decision==='allow'&&Date.now()-p.time<MAX?'allow':null;}catch{return null;}}
 function save(decision){const value=JSON.stringify({decision,time:Date.now()});try{localStorage.setItem(KEY,value);return true;}catch{}try{sessionStorage.setItem(KEY,value);return true;}catch{return false;}}
 function show(){if(choice){choice.hidden=false;choice.scrollIntoView({behavior:'smooth',block:'nearest'});}}
+function sponsor(anchor,position='after'){
+ if(!anchor)return;
+ const panel=document.createElement('aside');panel.className='sponsor-offer';panel.setAttribute('aria-label','Sponsored offer');
+ const label=document.createElement('span');label.textContent='Sponsored content';
+ const link=document.createElement('a');link.href=SPONSOR_URL;link.target='_blank';link.rel='sponsored nofollow noopener noreferrer';link.referrerPolicy='no-referrer';link.textContent='Open sponsored offer ↗';link.setAttribute('aria-label','Open sponsored offer in a new tab');
+ panel.append(label,link);
+ if(position==='before')anchor.before(panel);else anchor.after(panel);
+}
 function load(){
  if(!production||loaded||off||gpc||preference()==='reject'||document.querySelector('input[type=file]')||location.pathname.startsWith('/editor/'))return;
  loaded=true;if(choice)choice.hidden=true;
+ // Keep the sponsor independent of the Multitag frame, including when that frame has no fill.
+ // The actual upload/export buttons do not open an ad or pass a filename to the sponsor.
+ const hero=document.querySelector('.hero-cta-row');
+ if(hero){
+  sponsor(hero);
+  sponsor(document.querySelector('.direct-video-panel iframe'),'before');
+ }else if(choice){sponsor(choice,'before');}
+
  const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);const token=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
  const rail=document.createElement('aside');rail.className='public-ad-rail';rail.hidden=false;rail.setAttribute('aria-label','Sponsored content');
  const label=document.createElement('div');label.className='public-ad-label';label.textContent='Sponsored content';
