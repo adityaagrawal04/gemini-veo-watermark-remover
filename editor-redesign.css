@@ -45,3 +45,16 @@ body .ref-topbar .brand .site-brand-wordmark,body .site-footer .brand .site-bran
 body .ref-topbar .brand .site-brand-wordmark>span,body .site-footer .brand .site-brand-wordmark>span{display:block;font-size:11px;line-height:1.22;letter-spacing:.05px}
 body .ref-topbar .brand-by{display:none}
 @media(max-width:460px){body .ref-topbar .brand .site-brand-wordmark{font-size:15px}body .ref-topbar .brand .site-brand-wordmark>span{font-size:10px}}
+
+/* The injected visual occupies a named row on narrow screens, not an implicit
+   second column. This prevents a one-character-wide editor heading on phones. */
+@media(max-width:999px){
+ body.watermark-page:not(.has-files) .ref-workbench.utility-hero,
+ body.metadata-page:not(.meta-has-files) .ref-workbench.utility-hero{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-areas:"heading" "bar" "upload" "visual" "steps"!important;
+  grid-auto-columns:minmax(0,1fr)!important;column-gap:0!important;row-gap:10px!important;
+ }
+ .ref-workbench .ref-heading,.ref-workbench .ref-heading>div,.ref-workbench .ref-drop-card,.ref-workbench .private-demo-stage,.ref-workbench .ref-visual{min-width:0!important;max-width:100%!important}
+ .ref-workbench .ref-heading h1{word-break:normal!important;overflow-wrap:normal!important;max-width:100%;text-wrap:balance}
+}

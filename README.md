@@ -36,6 +36,10 @@
 
 These are existing controlled project benchmarks, not independent competitor rankings. Actual performance depends on hardware, browser, codec, clip complexity and settings. [Read the benchmark methodology](https://gemini-veo-watermark-remover.pages.dev/video-performance).
 
+## Practical guides and troubleshooting
+
+[Browse the complete help library](https://gemini-veo-watermark-remover.pages.dev/guides) for step-by-step Gemini/Nano Banana image and Flow/Veo video editing, measured export tests, batch editing, format choice and EXIF/GPS privacy. [Mobile compatibility guide](https://gemini-veo-watermark-remover.pages.dev/mobile-watermark-remover-guide) explains how to test Android and iPhone browser support without assuming a particular encoder or speed.
+
 ## Start editing online
 
 No terminal, installation, registration or paid generation API is required to use the website.
@@ -146,7 +150,7 @@ Read the [technical architecture](docs/ARCHITECTURE.md) for implementation detai
 
 ## Project documentation
 
-For developers and reviewers, see the [architecture](docs/ARCHITECTURE.md), [deployment and SEO guide](docs/DEPLOYMENT.md), [test report](TEST-REPORT.md), [changelog](CHANGELOG.md) and [security policy](SECURITY.md). The website is the recommended way to use Gemini Veo Watermark Remover. The official public website is **[gemini-veo-watermark-remover.pages.dev](https://gemini-veo-watermark-remover.pages.dev/)**, hosted on Cloudflare Pages. The `main` branch contains the source and tests. The legacy `gh-pages` branch and GitHub Pages URL are not the official website and should not be used for canonical links. The screenshots above show the current interface; see the live website to use the tools.
+For developers and reviewers, see the [architecture](docs/ARCHITECTURE.md), [deployment and SEO guide](docs/DEPLOYMENT.md), [site-wide SEO audit](docs/SEO-AUDIT.md), [test report](TEST-REPORT.md), [changelog](CHANGELOG.md) and [security policy](SECURITY.md). The website is the recommended way to use Gemini Veo Watermark Remover. The official public website is **[gemini-veo-watermark-remover.pages.dev](https://gemini-veo-watermark-remover.pages.dev/)**, hosted on Cloudflare Pages. The `main` branch contains the source and tests. The legacy `gh-pages` branch and GitHub Pages URL are not the official website and should not be used for canonical links. The screenshots above show the current interface; see the live website to use the tools.
 
 ## Third-party credits
 
