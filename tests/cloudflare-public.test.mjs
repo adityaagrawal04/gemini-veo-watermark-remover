@@ -4,7 +4,7 @@ test('Cloudflare public build contains one public deployment contains discovery,
  const run=spawnSync(process.execPath,['scripts/build-cloudflare-public.mjs'],{cwd:root,encoding:'utf8'});assert.equal(run.status,0,run.stderr);
  const output=new URL('dist-public/',root); const names=fs.readdirSync(output); const pages=names.filter(n=>n.endsWith('.html')&&!/^google[a-z0-9]+\.html$/i.test(n));
  assert.equal(pages.length,21);
- assert.deepEqual(fs.readdirSync(new URL('src/',output)).sort(),['ad-slot.js','appearance.js','direct-video-picker.js','public-ads.js','public-guide-redesign.js','public-navigation.js','public-redesign.js','workspace.js']);
+ assert.deepEqual(fs.readdirSync(new URL('src/',output)).sort(),['ad-slot.js','appearance.js','direct-video-picker.js','ga4.js','public-ads.js','public-guide-redesign.js','public-navigation.js','public-redesign.js','workspace.js']);
  assert.equal(fs.existsSync(new URL('metadata-editor.html',output)),false);
  assert.equal(fs.existsSync(new URL('vendor/mediabunny.min.mjs',output)),false);
  const sitemap=read('dist-public/sitemap.xml');const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);assert.equal(new Set(urls).size,18);
@@ -26,7 +26,7 @@ test('Cloudflare public build contains one public deployment contains discovery,
  assert.match(read('dist-public/src/public-ads.js'),/globalPrivacyControl/);assert.match(read('dist-public/src/public-ads.js'),/ads.*off/);assert.match(read('dist-public/src/public-ads.js'),/input\[type=file\]/);
  assert.match(read('dist-public/_headers'),/X-Frame-Options: DENY/);assert.match(read('dist-public/_redirects'),/\/editor\/metadata-editor/);assert.doesNotMatch(read('dist-public/_redirects'),/https:\/\//);
  const headers=read('dist-public/_headers');assert.match(headers,/sandbox allow-scripts; frame-ancestors 'self'/);assert.match(headers,/worker-src 'none'/);assert.equal(fs.existsSync(new URL('sw.js',output)),false);assert.match(headers,/\/editor\/\*[\s\S]*?frame-src 'none'/);
- assert.match(read('dist-public/index.html'),/script-src 'self';/);assert.doesNotMatch(read('dist-public/index.html'),/script-src 'self' https:/);
+ assert.match(read('dist-public/index.html'),/script-src 'self' https:\/\/www\.googletagmanager\.com;/);assert.doesNotMatch(read('dist-public/index.html'),/script-src 'self' https:;/);
  for(const p of ['index.html','video.html','metadata-editor.html']){const h=read('dist-public/editor/'+p);assert.match(h,/<input[^>]*type="file"/);assert.match(h,/frame-src 'none'/);assert.match(h,/noindex,nofollow/);assert.doesNotMatch(h,/embed-bridge|public-ads|nap5k|quge5|uplcm|ad-panel\.js|name="monetag"/);}
  for(const f of ['src/app.js','src/video.js','src/engine.js','src/metadata-app.js','src/metadata.js','src/deep-overlap.js','vendor/mediabunny.min.mjs'])assert.deepEqual(fs.readFileSync(new URL(f,root)),fs.readFileSync(new URL('dist-public/editor/'+f,root)),f);
  assert.equal(fs.existsSync(new URL('editor/src/ad-panel.js',output)),false);

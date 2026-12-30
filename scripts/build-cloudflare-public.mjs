@@ -31,7 +31,11 @@ for(const f of fs.readdirSync(dest).filter(x=>x.endsWith('.html'))){
  }
 
  if(!['ad-slot.html','workspace.html'].includes(f)){
-   h=h.replace(/<meta[^>]*http-equiv="Content-Security-Policy"[^>]*>/i,`<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://api.country.is; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">`);
+   h=h.replace(/<meta[^>]*http-equiv="Content-Security-Policy"[^>]*>/i,`<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://api.country.is https://www.google-analytics.com https://region1.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">`);
+   if(!/^google[a-z0-9]+\.html$/i.test(f)&&!h.includes('./src/ga4.js')){
+     const gaHash=createHash('sha256').update(fs.readFileSync(path.join(dest,'src/ga4.js'))).digest('hex').slice(0,12);
+     h=h.replace('</head>',`<script src="./src/ga4.js?v=${gaHash}" defer></script>\n</head>`);
+   }
  }
  h=h.replaceAll('/workspace?tool=image','/editor/#image').replaceAll('/workspace?tool=video','/editor/#video').replaceAll('/workspace?tool=metadata','/editor/metadata-editor.html#file-desk');
  if(f==='privacy.html'){
