@@ -59,7 +59,8 @@ test('Cloudflare public build contains one public deployment contains discovery,
  assert.match(read('dist-public/_redirects'),/clearlayer-video-performance \/video-performance 301/);assert.ok(urls.includes('https://gemini-veo-watermark-remover.pages.dev/video-performance'));assert.equal(fs.existsSync(new URL('clearlayer-video-performance.html',output)),false);
  for(const f of ['editor/index.html','editor/video.html','editor/metadata-editor.html','privacy.html','terms-of-service.html','disclaimer.html','about.html'])assert.doesNotMatch(read('dist-public/'+f),/\bClearLayer\b/);
  // Search crawlability, guide visuals and stylesheet optimization.
- assert.equal((sitemap.match(/<lastmod>2026-12-29<\/lastmod>/g)||[]).length,18);
+ assert.equal((sitemap.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)||[]).length,18);
+ const lastmod=new Map([...sitemap.matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)].map(m=>[m[1],m[2]]));
  assert.equal((sitemap.match(/<image:loc>/g)||[]).length,9);
  const images=new Set();let guideCount=0;
  for(const u of urls){
@@ -67,11 +68,15 @@ test('Cloudflare public build contains one public deployment contains discovery,
   assert.equal((h.match(/<h1\b/g)||[]).length,1,f);assert.match(h,/href="\/guides"/);assert.doesNotMatch(h,/<meta[^>]*name="robots"[^>]*noindex/i);
   const tags=[...h.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].map(m=>JSON.parse(m[1]));
   const a=tags.find(x=>x['@type']==='Article');
-  if(a){guideCount++;assert.equal(a.mainEntityOfPage,u);assert.equal(a.dateModified,'2026-12-29');const im=a.image[0];assert.equal(im.width,1200);assert.equal(im.height,675);assert.ok(!images.has(im.url));images.add(im.url);const path=new URL(im.url).pathname;assert.ok(h.includes('src="'+path+'"'));assert.match(h,new RegExp('src="'+path+'".*?alt="[^"]+"'));assert.ok(fs.statSync(new URL('dist-public'+path,root)).size<=115000);}
+  if(a){guideCount++;assert.equal(a.mainEntityOfPage,u);assert.equal(a.dateModified,lastmod.get(u));assert.ok(h.includes('time datetime="'+a.dateModified+'"'));const im=a.image[0];assert.equal(im.width,1200);assert.equal(im.height,675);assert.ok(!images.has(im.url));images.add(im.url);const path=new URL(im.url).pathname;assert.ok(h.includes('src="'+path+'"'));assert.match(h,new RegExp('src="'+path+'".*?alt="[^"]+"'));assert.ok(fs.statSync(new URL('dist-public'+path,root)).size<=115000);}
   if(!['index.html','video.html','metadata.html'].includes(f)){assert.equal((h.match(/<link rel="stylesheet"/g)||[]).length,1,f);assert.match(h,/guide-styles\.css\?v=[0-9a-f]{12}/);}
  }
  assert.equal(guideCount,9);assert.equal(images.size,9);assert.match(read('dist-public/404.html'),/noindex,follow/);assert.doesNotMatch(sitemap,/404|ad-slot|\/editor\//);assert.match(read('dist-public/404.html'),/Page not found/);
  assert.match(read('dist-public/cinema.css'),/#141821/);
+ assert.match(read('dist-public/index.html'),/<title>Gemini Watermark Remover/);
+ assert.match(read('dist-public/video.html'),/<title>Gemini Video Watermark Remover/);
+ assert.match(read('dist-public/video-export-troubleshooting.html'),/Export failed at 0%/);
+ assert.match(read('dist-public/video-performance.html'),/December 31: shared preview and export calibration/);
  for(const [f,mode] of [['index.html','image'],['video.html','video'],['metadata.html','metadata']]){const h=read('dist-public/'+f);assert.match(h,new RegExp('data-mode="'+mode+'"'));assert.match(h,/class="hero-grid"|class="container hero-grid"/);assert.match(h,/demo-canvas/);assert.match(h,/Illustrative sample only/);assert.doesNotMatch(h,/AVG ΔE|local-preview-input/);}
  assert.match(read('dist-public/src/public-redesign.js'),/getContext\('webgl'/);assert.match(read('dist-public/src/public-ads.js'),/location.hostname==='gemini-veo-watermark-remover.pages.dev'/);
 });

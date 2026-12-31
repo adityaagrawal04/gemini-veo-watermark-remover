@@ -1,6 +1,6 @@
-# Gemini Veo Watermark Remover — Free Online Image & Video Tools
+# Gemini Watermark Remover — Free Image & Veo Video Editor
 
-**Built for speed, privacy and efficiency.** Gemini Veo Watermark Remover is a high-performance, free online watermark remover for compatible visible Gemini, Nano Banana and Google Flow/Veo image and video overlays, with an integrated EXIF and metadata cleaner. Preview and export directly in your browser — no media uploads, registration, installation or paid processing API.
+**Gemini Veo Watermark Remover** is a free online Gemini watermark remover for compatible visible Nano Banana image and Flow/Veo video overlays. Edit your original PNG, JPG, WebP or compatible MP4, MOV and WebM in your browser. Preview and export without uploading media, registering or installing software. A separate tool inspects and removes supported EXIF/GPS and container metadata.
 
 <div align="center">
 
@@ -33,8 +33,9 @@
 | --- | --- | --- |
 | Two 1080 × 1920 clips, 10 seconds total, 30 fps | **~19 seconds** | 150 frames and AAC audio per clip |
 | 720 × 1280 clip, 10 seconds, 24 fps, Deep overlap repair | **17 seconds** | All 240 frames and identical encoded AAC audio |
+| 720 × 1280 clip, 10 seconds, 24 fps, normal High-quality export (Dec 31) | **~3.4 seconds preview analysis + ~7 seconds export** | All 240 frames and AAC audio; no confident residual at tested corner |
 
-These are existing controlled project benchmarks, not independent competitor rankings. Actual performance depends on hardware, browser, codec, clip complexity and settings. [Read the benchmark methodology](https://gemini-veo-watermark-remover.pages.dev/video-performance).
+These controlled project benchmarks ran in desktop Chromium (the Dec 31 run used a mobile-sized viewport, not a physical phone). The private sample is not published. Actual performance depends on hardware, browser, codec, clip complexity and settings; these are not competitor rankings. [Read the benchmark methodology](https://gemini-veo-watermark-remover.pages.dev/video-performance).
 
 ## Practical guides and troubleshooting
 
@@ -68,7 +69,7 @@ The browser-based image editor uses an inverse alpha estimate for compatible tra
 
 [![Gemini Veo Watermark Remover's video editor showing frame preview, watermark correction and video export controls](docs/video-preview.jpg)](https://gemini-veo-watermark-remover.pages.dev/video)
 
-Compatible video clips can be decoded locally, previewed along the timeline and exported as MP4. Clip-wide calibration follows compatible stable or moving overlays, with individual frame checks and an optional **Deep overlap repair** mode for stubborn double marks. Deep repair processes one original video at a time; standard mode supports two queued videos. Video is re-encoded; source codec, compression and audio-track compatibility affect the result.
+Compatible video clips can be decoded locally, previewed along the timeline and exported as MP4. Preview and export share sparse clip-wide calibration for compatible stable marks, with individual frame checks and adaptive matching for changing positions. Optional **Deep overlap repair** handles repeatable second marks. Deep repair processes one original video at a time; standard mode supports two queued videos. Video is re-encoded; source codec, compression and audio-track compatibility affect the result.
 
 ### EXIF, GPS and video metadata remover
 
@@ -125,6 +126,8 @@ Read the [technical architecture](docs/ARCHITECTURE.md) for implementation detai
 **Is Gemini Veo Watermark Remover free to use online?** Yes, the ad-supported website does not require a subscription or sign-up to use the editors.
 
 **Does it remove every logo or an invisible SynthID watermark?** No. Gemini Veo Watermark Remover is designed for compatible visible overlay patterns and does not target invisible AI provenance.
+
+**Why does the video preview sometimes look unchanged, or export fail at 0%?** Allow the initial clip-wide check to finish and scrub multiple frames. A compatible mark may be uncertain or unsupported. If a stale browser tab reports a missing module, reload the current editor and choose the file again; if a temporary file read fails, select a local copy from Downloads. [Video troubleshooting](https://gemini-veo-watermark-remover.pages.dev/video-export-troubleshooting).
 
 **Will video retain its audio?** Compatible single-track audio can be retained in the local MP4 export; unsupported track combinations may prevent export.
 
