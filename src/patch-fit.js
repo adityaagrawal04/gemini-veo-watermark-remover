@@ -63,3 +63,25 @@ export function fitKnownLuma(luma,stride,x,y,alpha,size,options={}){
  const start=y*stride+x;
  return fitSamples(alpha,size,options,i=>luma[start+Math.floor(i/size)*stride+i%size]);
 }
+
+// Median contour evidence across independently decoded samples suppresses
+// transient texture edges. This is only used for a fixed known geometry.
+export function fitTemporalLuma(lumas,stride,x,y,alpha,size){
+ if(lumas.length<8||size<12)return null;
+ const points=geometry(alpha,size),values=[],bins=[],start=y*stride+x;
+ const offset=i=>start+Math.floor(i/size)*stride+i%size;
+ for(const p of points){
+  const lo=offset(p.lo),hi=offset(p.hi),base=offset(p.base),votes=[];
+  for(const l of lumas){const raw=(l[hi]-l[lo])/p.delta/Math.max(24,255-l[base]);const t=raw/(1+p.min*raw);if(Number.isFinite(t))votes.push(t);}
+  if(votes.length<lumas.length*.8)continue;
+  votes.sort((a,b)=>a-b);values.push(votes[Math.floor(votes.length/2)]);bins.push(p.sector);
+ }
+ if(values.length<18)return null;
+ const sorted=values.slice().sort((a,b)=>a-b),gain=sorted[Math.floor(sorted.length/2)];
+ if(gain<.12||gain>1.45)return null;
+ const tolerance=Math.max(.12,gain*.39);let inliers=0,sectors=0;
+ for(let i=0;i<values.length;i++)if(Math.abs(values[i]-gain)<=tolerance){inliers++;sectors|=1<<bins[i];}
+ let coverage=0;for(let bits=sectors;bits;bits&=bits-1)coverage++;
+ const score=inliers/values.length;
+ return score>=.86&&coverage===8?{gain,score,coverage}:null;
+}

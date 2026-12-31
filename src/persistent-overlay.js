@@ -1,7 +1,7 @@
 // Video-wide calibration for a fixed, translucent visible overlay.
 // Every frame must independently support the calibrated shape. Only the
 // estimated geometry and opacity are shared; no blind edits on a miss.
-import {fitKnownLuma} from './patch-fit.js?v=68';
+import {fitKnownLuma,fitTemporalLuma} from './patch-fit.js?v=74';
 import {invertPixels} from './engine.js';
 const median=a=>{const b=[...a].sort((x,y)=>x-y);return b[Math.floor(b.length/2)];};
 export function cornerLuma(rgba){return Float32Array.from({length:rgba.length/4},(_,i)=>Math.min(rgba[4*i],rgba[4*i+1],rgba[4*i+2]));}
@@ -21,11 +21,27 @@ export function calibratePersistent(samples,boxes,region){
   const merit=coherent.length+strong.length*.5;
   if(!best||merit>best.merit)best={...box,gain,merit};
  }
+ if(best)return best;
+ // A high-texture background can obscure the contour in individual frames
+ // despite the same translucent mark recurring throughout the clip. Require
+ // strong temporal contour agreement, independently plausible majority fits
+ // and at least two strong single-frame matches before relaxing frame checks.
+ for(const box of boxes){
+  if(!inBounds(box,region))continue;
+  const temporal=fitTemporalLuma(samples.map(s=>s.luma),region.size,box.x-region.x,box.y-region.y,box.mask,box.size);
+  if(!temporal)continue;
+  const fits=samples.map(s=>fit(s.luma,region.size,box,region,{minGain:.12,minAgreement:.40,minCoverage:8})).filter(Boolean);
+  const coherent=fits.filter(f=>Math.abs(f.gain-temporal.gain)<=Math.max(.12,temporal.gain*.30));
+  const strong=coherent.filter(f=>f.score>=.85);
+  if(coherent.length<Math.ceil(samples.length*.75)||strong.length<2)continue;
+  const gain=median(strong.map(f=>f.gain)),merit=coherent.length+temporal.score;
+  if(!best||merit>best.merit)best={...box,gain,merit,temporal:true};
+ }
  return best;
 }
 export function matchPersistent(luma,profile,region){
  if(!profile)return null;
- const f=fit(luma,region.size,profile,region,{minGain:Math.max(.09,profile.gain*.55),minAgreement:.45,minCoverage:7});
+ const f=fit(luma,region.size,profile,region,{minGain:Math.max(.09,profile.gain*(profile.temporal?.65:.55)),minAgreement:profile.temporal?.35:.45,minCoverage:profile.temporal?8:7});
  if(!f||f.gain>profile.gain*1.45)return null;
  return {...profile,score:f.score};
 }

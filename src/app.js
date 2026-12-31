@@ -8,6 +8,7 @@ import {zipFiles,download} from './zip.js';
 import {initSponsor,maybeOfferSponsor} from './sponsor.js?v=31';
 import {videoLimits,videoLimitText,validateVideoLimits} from './video-limits.js?v=55';
 import {mediaLimits} from './media-limits.js?v=75';
+import {stableVideoSource} from './local-video-source.js?v=1';
 const $=id=>document.getElementById(id);
 const before=$('beforeCanvas'),after=$('afterCanvas'),stage=$('stage');
 const bctx=before.getContext('2d',{willReadFrequently:true}),actx=after.getContext('2d',{willReadFrequently:true});
@@ -59,7 +60,7 @@ function setView(){const n=Number($('split').value);after.style.clipPath=view===
 function fit(){if(!current?.ready)return;const container=$('canvasWrap').clientWidth||640;const w=Math.min(container,580*current.w/current.h);
  stage.style.setProperty('--media-w',Math.floor(w)+'px');stage.style.setProperty('--ratio',current.w/current.h);}
 function drawSource(item){before.width=after.width=item.w;before.height=after.height=item.h;bctx.drawImage(item.kind==='video'?item.video:item.bitmap,0,0,item.w,item.h);actx.drawImage(before,0,0);previousBox=null;}
-async function render(){const token=++renderToken,item=current;if(!item?.ready)return;if(isCrop(item)){const b=getCrop(item);actx.drawImage(before,0,0);previousBox=null;$('maskBox').hidden=true;const c=$('cropBox');c.hidden=false;Object.assign(c.style,{left:100*b.x/item.w+'%',top:100*b.y/item.h+'%',width:100*b.width/item.w+'%',height:100*b.height/item.h+'%'});$('match').textContent='Crop '+b.width+' × '+b.height;syncMethod();setView();return;}$('cropBox').hidden=true;let box=boxFor(item.base,item.w,item.h,item.settings);if(autoVideo(item)){item.matcher??=await createVideoMatcher(item.w,item.h);if(token!==renderToken||item!==current)return;const found=item.settings.gain>0?item.matcher.find(bctx):null;box=found?{...found,gain:found.gain*item.settings.gain}:{...box,gain:0};$('match').textContent=found?'Auto match '+found.score.toFixed(2):'No confident match · unchanged';}const mask=await alphaFor(box.size);if(token!==renderToken||item!==current)return;if(previousBox){const {x,y,size}=previousBox;actx.putImageData(bctx.getImageData(x,y,size,size),x,y);}const patch=bctx.getImageData(box.x,box.y,box.size,box.size);invertPixels(patch.data,mask,box.gain);if(autoVideo(item)&&box.score>.975&&item.settings.gain===1)constrainFlatEdge(patch.data,mask);actx.putImageData(patch,box.x,box.y);previousBox=box;const elem=$('maskBox');elem.hidden=!$('showBox').checked||box.gain===0;Object.assign(elem.style,{left:box.x/item.w*100+'%',top:box.y/item.h*100+'%',width:box.size/item.w*100+'%',height:box.size/item.h*100+'%'});setView();drawLoupe(box);}
+async function render(){const token=++renderToken,item=current;if(!item?.ready)return;if(isCrop(item)){const b=getCrop(item);actx.drawImage(before,0,0);previousBox=null;$('maskBox').hidden=true;const c=$('cropBox');c.hidden=false;Object.assign(c.style,{left:100*b.x/item.w+'%',top:100*b.y/item.h+'%',width:100*b.width/item.w+'%',height:100*b.height/item.h+'%'});$('match').textContent='Crop '+b.width+' × '+b.height;syncMethod();setView();return;}$('cropBox').hidden=true;let box=boxFor(item.base,item.w,item.h,item.settings);if(autoVideo(item)){item.matcher??=await createVideoMatcher(item.w,item.h);if(token!==renderToken||item!==current)return;const found=item.settings.gain>0?item.matcher.find(bctx):null;box=found?{...found,gain:found.gain*item.settings.gain}:{...box,gain:0};$('match').textContent=found?'Auto match '+found.score.toFixed(2):'Preview uncertain · export checks clip';}const mask=await alphaFor(box.size);if(token!==renderToken||item!==current)return;if(previousBox){const {x,y,size}=previousBox;actx.putImageData(bctx.getImageData(x,y,size,size),x,y);}const patch=bctx.getImageData(box.x,box.y,box.size,box.size);invertPixels(patch.data,mask,box.gain);if(autoVideo(item)&&box.score>.975&&item.settings.gain===1)constrainFlatEdge(patch.data,mask);actx.putImageData(patch,box.x,box.y);previousBox=box;const elem=$('maskBox');elem.hidden=!$('showBox').checked||box.gain===0;Object.assign(elem.style,{left:box.x/item.w*100+'%',top:box.y/item.h*100+'%',width:box.size/item.w*100+'%',height:box.size/item.h*100+'%'});setView();drawLoupe(box);}
 function drawLoupe(box){
  if(!loupeOpen||!current?.ready||isCrop(current))return;
  const pad=Math.max(4,Math.round(box.size*.45)),size=Math.min(Math.min(current.w,current.h),box.size+2*pad);
@@ -82,6 +83,7 @@ async function prepare(item){
     if(item.removed)throw new DOMException('File removed','AbortError');
     item.bitmap=bitmap;item.w=bitmap.width;item.h=bitmap.height;bitmap=null;
    }else{
+    if(!item.localCopy){item.file=await stableVideoSource(item.file,mobileDevice);item.localCopy=true;}
     video=document.createElement('video');video.preload='auto';video.muted=true;video.playsInline=true;url=URL.createObjectURL(item.file);
     await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>finish(new Error('Video preview timed out.')),18000);function finish(error){clearTimeout(timeout);video.onloadeddata=video.onerror=null;error?reject(error):resolve();}video.onloadeddata=()=>finish();video.onerror=()=>finish(new Error('Video could not be decoded by this browser.'));video.src=url;});
     dimensions(video.videoWidth,video.videoHeight);
@@ -108,7 +110,7 @@ async function select(item){
  if(item.kind==='video'&&(typeof VideoEncoder==='undefined'||typeof VideoDecoder==='undefined'))status('Video preview is available. MP4 export requires WebCodecs in a compatible desktop browser.','warn');
  else if(item.kind==='video'&&(navigator.deviceMemory&&navigator.deviceMemory<=4)&&item.file.size>100*1048576)status('Large video on this device. Fast or Quick encoding reduces memory and processing time; keep the tab open.','warn');
  else if(isCrop(item))status('Shaded area is discarded on export.');
- else if(autoVideo(item))status('Automatic frame-by-frame detection. Uncertain frames are left unchanged; scrub to check other scenes.');
+ else if(autoVideo(item))status('The preview checks individual frames. Export also compares the overlay across the full clip; uncertain frames remain unchanged.');
  else if(item.preset==='auto')status(imageAutoMessage(item),item.autoConfidence?'':'warn');
  else status('Review the correction before downloading.');
  $('studio').scrollIntoView({behavior:'smooth',block:'start'});
@@ -150,7 +152,7 @@ function exportFailure(e,batch=false){
  const message=cancelled?(batch?'Batch cancelled.':'Export cancelled.')+(e.encodedVideoRetained?' The completed MP4 is retained; retry or turn off metadata cleanup to download it.':''):e.message||String(e);
  $('progressWrap').dataset.state=cancelled?'cancelled':'error';
  $('progressPhase').textContent=cancelled?'Cancelled':e.encodedBlob?'Metadata cleanup failed':'Export failed';
- $('progressTime').textContent=cancelled?(e.encodedVideoRetained?message:''):message+(!e.encodedBlob&&mobileDevice?' · Keep the page open and try Fast encoding.':'');
+ $('progressTime').textContent=cancelled?(e.encodedVideoRetained?message:''):message+(!e.encodedBlob&&mobileDevice&&!/network error|local video|selected video|read the selected/i.test(message)?' · Keep the page open and try Fast encoding.':'');
  status(message,cancelled?'':'error');
 }
 function completeExport(message){
@@ -189,7 +191,7 @@ async function makeOutput(item,mime,signal,update){
  if(finishedVideo){blob=finishedVideo;update(.97,'Using completed video');}
  else if(item.kind==='image')blob=await exportImage(item,mime,(item.quality??95)/100);
  else{
-  const {renderVideo}=await import('./video.js?v=73');
+  const {renderVideo}=await import('./video.js?v=74');
   blob=await renderVideo(item.file,boxFor(item.base,item.w,item.h,item.settings),{width:item.w,height:item.h,quality:item.videoQuality||defaultVideoQuality,autoMatch:autoVideo(item),deepOverlap:deepActive(item),crop:isCrop(item)?getCrop(item):null,signal,onProgress:update});
  }
  if(signal.aborted)throw new DOMException('Cancelled','AbortError');
