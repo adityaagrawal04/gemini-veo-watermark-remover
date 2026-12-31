@@ -36,6 +36,27 @@ async function scanPersistent({VideoSampleSink,vt,patchCtx,region,w,h,vStart,dur
  const duplicate=calibrateOpeningDuplicate(opening,profile,region);
  return {profile,duplicate,reference:openingReference(referenceSample,profile,duplicate,region)};
 }
+// Preview uses the same sparse, video-wide calibration as export. Decode
+// only small corner patches; the selected media never leaves the browser.
+export async function calibrateVideoPreview(file,w,h,signal){
+ if(typeof VideoDecoder==='undefined')return null;
+ const {Input,BlobSource,ALL_FORMATS,VideoSampleSink}=await library();
+ const input=new Input({source:new BlobSource(file),formats:ALL_FORMATS});
+ const region=videoSearchRegion(w,h),canvas=document.createElement('canvas');
+ canvas.width=canvas.height=region.size;
+ const check=()=>{if(signal?.aborted)throw new DOMException('Preview cancelled','AbortError');};
+ try{
+  check();const tracks=await input.getVideoTracks();if(tracks.length!==1)return null;
+  const vt=tracks[0],duration=await input.computeDuration(),vStart=await vt.getFirstTimestamp();
+  let fps=30;try{const stats=await vt.computePacketStats(120);if(stats.averagePacketRate)fps=stats.averagePacketRate;}catch{}
+  return await scanPersistent({VideoSampleSink,vt,patchCtx:canvas.getContext('2d',{willReadFrequently:true,alpha:false}),region,w,h,vStart,duration,fps,check});
+ }finally{input.dispose?.();canvas.width=canvas.height=1;}
+}
+export function matchCalibrationPreview(ctx,w,h,calibration){
+ if(!calibration?.profile)return null;
+ const region=videoSearchRegion(w,h),patch=ctx.getImageData(region.x,region.y,region.size,region.size);
+ return matchPersistent(cornerLuma(patch.data),calibration.profile,region);
+}
 async function scanDeepOverlap({VideoSampleSink,vt,patchCtx,region,w,h,calibrated,check,report,duration}){
  const plan=createDeepPlan(),maskSets=new Map();let matcher=null,previous=calibrated?.duplicate||null,frames=0,lastUpdate=0;
  for await(const sample of new VideoSampleSink(vt).samples()){
@@ -121,8 +142,8 @@ export async function renderVideo(file,box,options={}){
    audio.close();
   }
   const auto=!!(!crop&&options.autoMatch&&box.gain>0);
-  let calibrated=null;
-  if(auto){report(.04,'Checking overlay across clip');try{calibrated=await scanPersistent({VideoSampleSink,vt,patchCtx,region,w,h,vStart,duration,fps,check});}catch(e){if(e.name==='AbortError')throw e;}}
+  let calibrated=auto?options.calibration??null:null;
+  if(auto&&options.calibration===undefined){report(.04,'Checking overlay across clip');try{calibrated=await scanPersistent({VideoSampleSink,vt,patchCtx,region,w,h,vStart,duration,fps,check});}catch(e){if(e.name==='AbortError')throw e;}}
   const deep=auto&&box.gain===1&&options.deepOverlap?await scanDeepOverlap({VideoSampleSink,vt,patchCtx,region,w,h,calibrated,check,report,duration}):null;
   let matcher=auto&&!calibrated&&!deep?await createVideoMatcher(w,h):null;
   let duplicate=calibrated?.duplicate||null;

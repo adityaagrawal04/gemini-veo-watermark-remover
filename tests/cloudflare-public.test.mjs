@@ -34,11 +34,15 @@ test('Cloudflare public build contains one public deployment contains discovery,
  for(const [mode,page,label] of [['video','video.html','CHOOSE VIDEO'],['image','index.html','CHOOSE IMAGE'],['metadata','metadata.html','CHOOSE FILES']]){
   const direct=read('dist-public/'+page),workbench=read('dist-public/workbench/'+mode+'.html');
   assert.ok(direct.includes('data-direct-'+mode+'-picker'));assert.ok(direct.includes(label));
-  assert.ok(direct.includes('src="/workbench/'+mode+'.html"'));
+  assert.match(direct,new RegExp('src="/workbench/'+mode+'\\.html\\?release=[a-f0-9]{16}"'));
   assert.doesNotMatch(direct,/<input\b[^>]*type\s*=\s*["']?file\b/i);
   assert.match(workbench,/embedded-video/);assert.match(workbench,/<input[^>]*type="file"/);
   assert.match(workbench,/noindex,nofollow/);
   assert.doesNotMatch(workbench,/public-ads|nap5k|quge5|uplcm|ad-panel\.js|name="monetag"/);
+  const entry=workbench.match(/src="(\/editor\/releases\/[0-9a-f]{16}\/src\/(?:app|metadata-app)\.js)"/)?.[1];assert.ok(entry);
+  const release=entry.split('/src/')[0];
+  for(const f of ['src/patch-fit.js','src/persistent-overlay.js','src/video.js','src/app.js','vendor/mediabunny.min.mjs','assets/sparkle-48.png'])assert.deepEqual(fs.readFileSync(new URL('dist-public'+release+'/'+f,root)),fs.readFileSync(new URL('dist-public/editor/'+f,root)));
+  assert.ok(!workbench.includes('src="/editor/src/'));
  }
  assert.match(headers,/\/workbench\/\*[\s\S]*?X-Frame-Options: SAMEORIGIN[\s\S]*?frame-ancestors 'self'/);
  assert.doesNotMatch(sitemap,/workbench/);

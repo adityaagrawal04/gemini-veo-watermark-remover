@@ -60,6 +60,21 @@ fs.mkdirSync(editor,{recursive:true});
 for(const item of ['assets','vendor','src','index.html','video.html','metadata-editor.html','tool-styles.css','styles.css','hero.css','optical.css','cinema.css','editor-redesign.css','favicon-96.png','favicon.ico','apple-touch-icon.png','LICENSE','LICENSE-MIT-LEGACY.md','THIRD-PARTY-NOTICES.md']){
  fs.cpSync(path.join(ed,item),path.join(editor,item),{recursive:true});
 }
+// A release-specific PATH (not just a query parameter) pins every editor
+// module and relative dependency to one build. This prevents stale cached
+// transitive imports from mixing incompatible exports across deployments.
+const releaseHasher=createHash('sha256');
+function hashTree(dir,prefix=''){
+ for(const entry of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){
+  const name=prefix+entry.name,full=path.join(dir,entry.name);
+  if(entry.isDirectory())hashTree(full,name+'/');
+  else{releaseHasher.update(name+'\0');releaseHasher.update(fs.readFileSync(full));releaseHasher.update('\0');}
+ }
+}
+for(const dir of ['src','vendor','assets'])hashTree(path.join(editor,dir),dir+'/');
+const release=releaseHasher.digest('hex').slice(0,16),releaseDir=path.join(editor,'releases',release);
+fs.mkdirSync(releaseDir,{recursive:true});
+for(const dir of ['src','vendor','assets'])fs.cpSync(path.join(editor,dir),path.join(releaseDir,dir),{recursive:true});
 const info=['about','contact','privacy','terms-of-service','disclaimer','guides','mobile-watermark-remover-guide','batch-media-editing-guide','clearlayer-video-performance','compare-local-watermark-metadata-removers','gemini-nano-banana-watermark-guide','google-flow-veo-video-guide','image-format-guide','remove-photo-location-metadata','video-export-troubleshooting'];
 for(const name of ['index.html','video.html','metadata-editor.html']){
  const f=path.join(editor,name);let h=fs.readFileSync(f,'utf8');
@@ -67,7 +82,7 @@ for(const name of ['index.html','video.html','metadata-editor.html']){
  h=h.replace(/href="\.\/"(?=[^>]*(?:aria-label="Gemini Veo Watermark Remover home"|class="brand"))/g,'href="/"');
  for(const guide of info)h=h.replaceAll('href="./'+guide+'.html"','href="/'+(guide==='clearlayer-video-performance'?'video-performance':guide)+'"');
  h=h.replaceAll('href="https://gemini-veo-watermark-remover.pages.dev/"','href="/"').replaceAll('/clearlayer-video-performance.html','/video-performance').replaceAll('/clearlayer-video-performance','/video-performance');
- h=h.replace(/(\.\/src\/(?:app|metadata-app|navigation)\.js)(?:\?v=[\w-]+)?(?=["'])/g,(_,url)=>url+'?v='+createHash('sha256').update(fs.readFileSync(path.join(editor,url))).digest('hex').slice(0,12));
+ h=h.replace(/src="\.\/src\/([^"?#]+\.js)(?:\?v=[\w-]+)?"/g,(_,name)=>'src="./releases/'+release+'/src/'+name+'"');
 
  if(/<script[^>]*src="[^"]*(?:public-ads|nap5k|quge5|ad-panel|metadata-guide-ads)\.?(?:js)?|name="monetag"/i.test(h))throw Error('Ad script on editor '+name);
  fs.writeFileSync(f,h);
@@ -89,5 +104,12 @@ for(const [mode,source] of [['image','index.html'],['video','video.html'],['meta
 }
 fs.copyFileSync(path.join(root,'embedded-video.css'),path.join(editor,'embedded-video.css'));
 headers+="\n/workbench/*\n  X-Robots-Tag: noindex, nofollow\n  X-Frame-Options: SAMEORIGIN\n  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' https://api.github.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'self'\n";
+// Pin the workbench URL so an old HTML response cannot load an old entrypoint.
+for(const [page,mode] of [['index.html','image'],['video.html','video'],['metadata.html','metadata']]){
+ const f=path.join(dest,page);let h=fs.readFileSync(f,'utf8');
+ h=h.replace('src="/workbench/'+mode+'.html"','src="/workbench/'+mode+'.html?release='+release+'"');
+ fs.writeFileSync(f,h);
+}
+headers+="\n/editor/releases/*\n  Cache-Control: public, max-age=31536000, immutable\n";
 fs.writeFileSync(path.join(dest,'_headers'),headers);
 console.log('Cloudflare output: '+dest+' (one project; public pages, isolated ad slots and first-party local editor)');
