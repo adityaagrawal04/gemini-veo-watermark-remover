@@ -1,7 +1,7 @@
 // Independent WebCodecs/MediaBunny adapter. MediaBunny v1.52.3 (MPL-2.0).
 import {alphaFor,invertPixels,presetFor} from './engine.js';
-import {calibratePersistent,matchPersistent,calibrateOpeningDuplicate,matchOpeningDuplicate,correctCorner,cornerLuma,openingReference,restoreOpeningDuplicate} from './persistent-overlay.js?v=72';
-import {findSecondaryNear,createDeepPlan,nearbyReference} from './deep-overlap.js?v=73';
+import {calibratePersistent,matchPersistent,calibrateOpeningDuplicate,matchOpeningDuplicate,correctCorner,cornerLuma,openingReference,restoreOpeningDuplicate} from './persistent-overlay.js?v=74';
+import {findSecondaryNear,createDeepPlan,nearbyReference} from './deep-overlap.js?v=74';
 import {createVideoMatcher,constrainFlatEdge,videoSearchRegion} from './video-match.js?v=68';
 import {videoOutputSize} from './crop.js?v=53';
 import {videoLimits,validateVideoLimits} from './video-limits.js?v=55';
@@ -188,6 +188,8 @@ export async function renderVideo(file,box,options={}){
   check();report(.93,'Flushing video encoder');video.close();
   check();report(.95,'Finalizing MP4');await output.finalize();check();const blob=writer.finish();
   report(.97,'MP4 encoded');return blob;
- }catch(error){try{await output?.cancel();}catch{}if(error.name==='AbortError')throw error;throw new Error(phase+': '+(error.message||String(error)),{cause:error});}
+ }catch(error){try{await output?.cancel();}catch{}if(error.name==='AbortError')throw error;const detail=error.message||String(error);
+  const localRead=phase==='Preparing export'&&/network error|notreadableerror|file not found|file could not be read/i.test(detail);
+  throw new Error(phase+': '+(localRead?'Browser reported a local-file or network error. Save the video to Downloads and select that local copy again.':detail),{cause:error});}
  finally{writer?.clear();input.dispose?.();if(patchCanvas)patchCanvas.width=patchCanvas.height=1;if(c)c.width=c.height=1;}
 }

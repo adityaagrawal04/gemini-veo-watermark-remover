@@ -39,3 +39,16 @@ test('motion-matched opening repair uses only neighboring texture and rejects un
  const different=new Uint8ClampedArray(a.length).fill(230);
  assert.equal(restoreOpeningDuplicate(a,different,box,second,region),null);
 });
+
+test('temporal contour consensus identifies a persistent mark against changing texture without accepting unmarked or sparse textures',()=>{
+ const textured=i=>{const a=blank(i);if(i>=3)for(let j=0;j<a.length/4;j++){
+  const x=j%96,y=Math.floor(j/96),noise=Math.round(12*Math.sin(x*.73+i*1.7)+10*Math.cos(y*.82+i*.63)+6*Math.sin((x+y)*.52+i*2.83));
+  for(let c=0;c<3;c++)a[j*4+c]=Math.max(0,Math.min(255,a[j*4+c]+noise));
+ }return a;};
+ const samples=Array.from({length:12},(_,i)=>entry(blend(textured(i),box)));
+ const p=calibratePersistent(samples,[box,{...box,x:40,y:40}],region);
+ assert.ok(p);assert.equal(p.temporal,true);assert.equal(p.x,box.x);assert.ok(Math.abs(p.gain-.6)<.08);
+ assert.ok(matchPersistent(cornerLuma(blend(textured(6),box)),p,region));
+ assert.equal(calibratePersistent(Array.from({length:12},(_,i)=>entry(textured(i))),[box],region),null);
+ assert.equal(calibratePersistent(Array.from({length:12},(_,i)=>entry(i<5?blend(textured(i),box):textured(i))),[box],region),null);
+});
